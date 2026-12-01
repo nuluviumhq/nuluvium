@@ -38,3 +38,13 @@ Listed stock tokens (21, each at the Uniswap v3 USDG tier that gave the most tok
 
 Done 2026-12-01: the Safe batch is executed (Safe nonce 1). Router owner = Safe, no pending owner; the Safe holds the
 Entrypoint `OWNER_ROLE` and the deployer holds none (checked on chain).
+
+## Services (deployed 2026-12-01)
+
+| Service | URL | Worker |
+|---|---|---|
+| Approved-set provider (owner-only allowlist, caps 100 / 1,000 USDG) | https://asp-mainnet.nuluvium.com | darkpool-asp-mainnet |
+| Relayer 1 | https://relayer-mainnet.nuluvium.com | darkpool-relayer-mainnet |
+| Relayer 2 | https://relayer2-mainnet.nuluvium.com | darkpool-relayer-2-mainnet |
+
+Relayer fee: 0.10 USDG per piece (minimum fee; gas costs about 0.08 USDG worth at 0.02 gwei). No protocol fee on Router v1.

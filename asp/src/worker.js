@@ -315,7 +315,7 @@ export default {
 
     if (pathname === "/") {
       const latest = await env.ASP_SETS.get(LATEST_KEY, "json");
-      return json({ service: "Nuluvium ASP (testnet)", chainId: Number(env.CHAIN_ID), pool: env.POOL, latest });
+      return json({ service: `Nuluvium ASP (${env.CHAIN_ID === "4663" ? "mainnet" : "testnet"})`, chainId: Number(env.CHAIN_ID), pool: env.POOL, latest });
     }
 
     const match = pathname.match(/^\/sets\/(b[a-z2-7]{58})$/);
