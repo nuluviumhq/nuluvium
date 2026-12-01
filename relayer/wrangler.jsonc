@@ -78,6 +78,76 @@
         "ALERT_BALANCE_WEI": "1500000000000000",
         "ALERT_EVERY_HOURS": "12"
       }
+    },
+    // MAINNET phase C (owner-only, docs/phase-c-plan.md): Router v1, no registry, no protocol fee.
+    // ROUTER is the address the mainnet fork rehearsal predicted; check it against
+    // contracts/deployments/4663.json after the deploy. Secrets: RELAYER_KEY = MAINNET_RELAYER_KEY, PRIVATE_RPC_URL (mainnet).
+    // Deploy (user OK): npx -y wrangler@4 deploy --env mainnet
+    "mainnet": {
+      "name": "darkpool-relayer-mainnet",
+      "routes": [{ "pattern": "relayer-mainnet.nuluvium.com", "custom_domain": true }],
+      "workers_dev": false,
+      "observability": { "enabled": false },
+      "durable_objects": {
+        "bindings": [{ "name": "RELAY_QUEUE", "class_name": "RelayQueue" }]
+      },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RelayQueue"] }],
+      "triggers": { "crons": ["*/30 * * * *"] },
+      "vars": {
+        "RELAYER_NAME": "mainnet relayer 1",
+        "CHAIN_ID": "4663",
+        "RPC_URL": "https://rpc.mainnet.chain.robinhood.com",
+        "ROUTER": "0x70E7d97bD23f4A1f60CEE47317Ed6617DD7F8FF2",
+        "PROTOCOL_FEE_BPS": "0",
+        "RELAYER_SHARE_BPS": "0",
+        // Uniswap QuoterV2 on Robinhood Chain (real prices).
+        "QUOTER": "0x33e885eD0Ec9bF04EcfB19341582aADCb4c8A9E7",
+        "MAX_SLIPPAGE_BPS": "500",
+        // ETH price stays fixed here; at 0.02 gwei a piece costs about 0.00002 ETH, so the 0.10 USDG
+        // minimum fee decides the fee either way.
+        "GAS_PER_PIECE": "900000",
+        "ETH_USD_CENTS": "350000",
+        "FEE_MARGIN_PERCENT": "120",
+        "MINIMUM_FEE": "100000",
+        "MINIMUM_BALANCE_WEI": "500000000000000",
+        "ALERT_BALANCE_WEI": "1500000000000000",
+        "ALERT_EVERY_HOURS": "12"
+      }
+    },
+    // MAINNET phase C (owner-only, docs/phase-c-plan.md): Router v1, no registry, no protocol fee.
+    // ROUTER is the address the mainnet fork rehearsal predicted; check it against
+    // contracts/deployments/4663.json after the deploy. Secrets: RELAYER_KEY = MAINNET_RELAYER2_KEY, PRIVATE_RPC_URL (mainnet).
+    // Deploy (user OK): npx -y wrangler@4 deploy --env mainnet2
+    "mainnet2": {
+      "name": "darkpool-relayer-2-mainnet",
+      "routes": [{ "pattern": "relayer2-mainnet.nuluvium.com", "custom_domain": true }],
+      "workers_dev": false,
+      "observability": { "enabled": false },
+      "durable_objects": {
+        "bindings": [{ "name": "RELAY_QUEUE", "class_name": "RelayQueue" }]
+      },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RelayQueue"] }],
+      "triggers": { "crons": ["*/30 * * * *"] },
+      "vars": {
+        "RELAYER_NAME": "mainnet relayer 2",
+        "CHAIN_ID": "4663",
+        "RPC_URL": "https://rpc.mainnet.chain.robinhood.com",
+        "ROUTER": "0x70E7d97bD23f4A1f60CEE47317Ed6617DD7F8FF2",
+        "PROTOCOL_FEE_BPS": "0",
+        "RELAYER_SHARE_BPS": "0",
+        // Uniswap QuoterV2 on Robinhood Chain (real prices).
+        "QUOTER": "0x33e885eD0Ec9bF04EcfB19341582aADCb4c8A9E7",
+        "MAX_SLIPPAGE_BPS": "500",
+        // ETH price stays fixed here; at 0.02 gwei a piece costs about 0.00002 ETH, so the 0.10 USDG
+        // minimum fee decides the fee either way.
+        "GAS_PER_PIECE": "900000",
+        "ETH_USD_CENTS": "350000",
+        "FEE_MARGIN_PERCENT": "120",
+        "MINIMUM_FEE": "100000",
+        "MINIMUM_BALANCE_WEI": "500000000000000",
+        "ALERT_BALANCE_WEI": "1500000000000000",
+        "ALERT_EVERY_HOURS": "12"
+      }
     }
   }
 }

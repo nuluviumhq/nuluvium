@@ -42,6 +42,7 @@ const START_DELAY_SECONDS = 30;
 const networkName = process.env.NULUVIUM_NETWORK ?? "robinhood-testnet";
 const baseNetwork = NETWORKS[networkName];
 if (!baseNetwork) throw new Error(`unknown NULUVIUM_NETWORK ${networkName}`);
+if (baseNetwork.config.deployBlock === 0n) throw new Error(`${baseNetwork.name} is not deployed yet`);
 // Own RPC (e.g. Alchemy): needed where the public *.robinhood.com RPC is unreachable (some ISPs
 // block the domain) or rate-limited. Alchemy accepts at most 10,000 blocks per log query.
 const rpcOverride = process.env.NULUVIUM_RPC_URL;

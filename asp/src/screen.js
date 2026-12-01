@@ -19,6 +19,7 @@ export const REASONS = Object.freeze({
   SOURCE_DENYLISTED: "funds came from an address on the Nuluvium denylist",
   OVER_DEPOSIT_CAP: "deposit above the per-deposit cap",
   OVER_TOTAL_CAP: "approved total would exceed the total cap",
+  NOT_ALLOWLISTED: "depositor not on the allowlist of this run",
 });
 
 /** Reason text → stable code (the REASONS key), published with every rejection so apps can explain it. */
@@ -96,6 +97,8 @@ export function screenDeposits(deposits, rules) {
     if (rules.sanctioned.has(depositor)) reason = REASONS.SANCTIONED;
     else if (rules.issuerBlocked.has(depositor)) reason = REASONS.ISSUER_BLOCKED;
     else if (rules.denylist.has(depositor)) reason = REASONS.DENYLISTED;
+    // Owner-only and invited runs: when an allowlist is set, every other depositor is refused.
+    else if (rules.allowlist?.size && !rules.allowlist.has(depositor)) reason = REASONS.NOT_ALLOWLISTED;
     if (!reason && checkSources) reason = screenSources(deposit, rules);
     if (!reason && deposit.value > rules.perDepositCap) reason = REASONS.OVER_DEPOSIT_CAP;
     else if (!reason && approvedTotal + deposit.value > rules.totalCap) reason = REASONS.OVER_TOTAL_CAP;

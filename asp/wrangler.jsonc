@@ -40,5 +40,39 @@
     "GITHUB_BRANCH": "main",
     // Read once when PINATA_JWT is first set, to pin the sets posted before IPFS pinning.
     "ARCHIVE_INDEX_URL": "https://raw.githubusercontent.com/nuluviumhq/approved-sets/main/index.json"
+  },
+  "env": {
+    // MAINNET phase C (owner-only, docs/phase-c-plan.md). Secrets: POSTMAN_KEY = MAINNET_POSTMAN_KEY,
+    // PRIVATE_RPC_URL (Alchemy mainnet). No GitHub archive or IPFS pinning in this run.
+    // ENTRYPOINT and POOL are fixed by the CreateX salts (seen in the mainnet fork rehearsal);
+    // DEPLOY_BLOCK and ALLOWLIST are set right after the deploy. Deploy (user OK): --env mainnet
+    "mainnet": {
+      "name": "darkpool-asp-mainnet",
+      "routes": [{ "pattern": "asp-mainnet.nuluvium.com", "custom_domain": true }],
+      "workers_dev": false,
+      "triggers": { "crons": ["* * * * *"] },
+      "observability": { "enabled": true },
+      "kv_namespaces": [{ "binding": "ASP_SETS", "id": "8a1e3a763f6542c6a6515e03f7781c17" }],
+      "vars": {
+        "CHAIN_ID": "4663",
+        "RPC_URL": "https://rpc.mainnet.chain.robinhood.com",
+        "ENTRYPOINT": "0x53434dc7a0aaad3F60c5a57774837dbce64a3Bf7",
+        "POOL": "0x46c999f2E8932568508EcdBB75e8A31fc626646b",
+        "USDG": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+        "DEPLOY_BLOCK": "SET_AFTER_DEPLOY",
+        // Shared by all 21 listed stock tokens (ACCESS_CONTROLLED_REGISTRY(), checked 2026-12-01).
+        "ISSUER_REGISTRY": "0xe10b6f6B275de231345c20D14Ab812db62151b00",
+        "OFAC_LIST_URL": "https://raw.githubusercontent.com/0xB10C/ofac-sanctioned-digital-currency-addresses/lists/sanctioned_addresses_ETH.txt",
+        // Owner-only caps in USDG units: $100 per deposit, $1,000 in total.
+        "PER_DEPOSIT_CAP": "100000000",
+        "TOTAL_CAP": "1000000000",
+        "DENYLIST": "",
+        // Only the owner's depositing wallet(s); every other deposit is refused (NOT_ALLOWLISTED).
+        "ALLOWLIST": "SET_BEFORE_DEPLOY",
+        "GITHUB_REPO": "",
+        "GITHUB_BRANCH": "main",
+        "ARCHIVE_INDEX_URL": ""
+      }
+    }
   }
 }

@@ -9,7 +9,7 @@
 //   routing   one piece end to end, or a whole plan on schedule
 //   exit      ragequit a deposit back to its wallet; sell a fresh address's tokens for USDG
 
-export { ROBINHOOD_TESTNET, type NetworkConfig } from "./config.ts";
+export { ROBINHOOD_MAINNET, ROBINHOOD_TESTNET, type NetworkConfig } from "./config.ts";
 export { KEY_MESSAGE_VERSION, depositAccount, freshAccount, isValidMnemonic, keyMessage, keysFromMnemonic, keysFromSignature, newMnemonic, type UserKeys } from "./keys.ts";
 export { changeSecrets, depositSecrets, noteAfterWithdrawal, nullifierHash, recoverNotes, type Note } from "./notes.ts";
 export { planPieces, secureRandom, type PlanInput, type PlannedPiece } from "./planner.ts";

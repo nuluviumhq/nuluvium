@@ -163,6 +163,8 @@ export async function runOnce(env, { dryRun = false } = {}) {
   const { approved, rejected, waiting, approvedTotal } = screenDeposits(deposits, {
     sanctioned,
     denylist: addressSet(env.DENYLIST),
+    // Unset or empty: everyone may deposit (testnet). Set: only these depositors (mainnet phase C).
+    allowlist: addressSet(env.ALLOWLIST),
     issuerBlocked,
     perDepositCap: BigInt(env.PER_DEPOSIT_CAP),
     totalCap: BigInt(env.TOTAL_CAP),

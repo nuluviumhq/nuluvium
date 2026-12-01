@@ -10,7 +10,8 @@ export type ReasonCode =
   | "SOURCE_ISSUER_BLOCKED"
   | "SOURCE_DENYLISTED"
   | "OVER_DEPOSIT_CAP"
-  | "OVER_TOTAL_CAP";
+  | "OVER_TOTAL_CAP"
+  | "NOT_ALLOWLISTED";
 
 const CODE_BY_TEXT: Record<string, ReasonCode> = {
   "depositor on the OFAC sanctions list": "SANCTIONED",
@@ -21,11 +22,13 @@ const CODE_BY_TEXT: Record<string, ReasonCode> = {
   "funds came from an address on the Nuluvium denylist": "SOURCE_DENYLISTED",
   "deposit above the per-deposit cap": "OVER_DEPOSIT_CAP",
   "approved total would exceed the total cap": "OVER_TOTAL_CAP",
+  "depositor not on the allowlist of this run": "NOT_ALLOWLISTED",
 };
 
 /** Short label (stats) and the depositor's explanation with what to do next (app). */
 export const REASON_COPY: Record<ReasonCode, { label: string; explain: string }> = {
   OVER_DEPOSIT_CAP: { label: "Above the per-deposit cap", explain: "Above the 1,000 tUSDG cap per deposit. Take it back, then deposit 1,000 or less." },
+  NOT_ALLOWLISTED: { label: "Not on the allowlist", explain: "This run only accepts invited wallets, and this one is not on the list. Take it back; nothing is lost." },
   OVER_TOTAL_CAP: { label: "Beta total full", explain: "The beta total is full, so new deposits wait their turn. Take it back; nothing is lost." },
   SANCTIONED: { label: "Depositor on the OFAC list", explain: "The depositing wallet is on the OFAC sanctions list. It can only be taken back." },
   ISSUER_BLOCKED: { label: "Depositor blocked by the issuer", explain: "The stock token issuer blocks the depositing wallet. It can only be taken back." },

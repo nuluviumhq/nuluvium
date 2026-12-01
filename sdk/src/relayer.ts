@@ -221,7 +221,7 @@ const stringFields = (order: Order) => Object.fromEntries(Object.entries(order).
 
 export function signOrder(account: HDAccount, config: NetworkConfig, order: Order): Promise<Hex> {
   return account.signTypedData({
-    domain: { name: "Nuluvium Router", version: "2", chainId: config.chainId, verifyingContract: config.router },
+    domain: { name: "Nuluvium Router", version: config.routerVersion, chainId: config.chainId, verifyingContract: config.router },
     types: {
       Order: [
         { name: "owner", type: "address" },

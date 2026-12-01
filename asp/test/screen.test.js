@@ -140,3 +140,13 @@ test("a deposit made from minted USDG (no flagged sender) passes", () => {
   const result = screenDeposits([traced(deposit(ALICE, 10, 1), [["0x0000000000000000000000000000000000000000", 10]])], sourceRules());
   assert.equal(result.approved.length, 1);
 });
+
+test("allowlist: only listed depositors pass when it is set (owner-only mainnet run)", () => {
+  const allowlist = new Set([ALICE.toLowerCase()]);
+  const result = screenDeposits([deposit(ALICE, 50, 31), deposit(BOB, 50, 32)], rules({ allowlist }));
+  assert.deepEqual(result.approved.map((d) => d.label), [31n]);
+  assert.equal(result.rejected[0].code, "NOT_ALLOWLISTED");
+  // Unset or empty: everyone passes, as on testnet.
+  const open = screenDeposits([deposit(BOB, 50, 33)], rules({ allowlist: new Set() }));
+  assert.equal(open.approved.length, 1);
+});

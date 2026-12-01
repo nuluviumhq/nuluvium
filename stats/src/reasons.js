@@ -9,6 +9,7 @@ const CODE_BY_TEXT = {
   "funds came from an address on the Nuluvium denylist": "SOURCE_DENYLISTED",
   "deposit above the per-deposit cap": "OVER_DEPOSIT_CAP",
   "approved total would exceed the total cap": "OVER_TOTAL_CAP",
+  "depositor not on the allowlist of this run": "NOT_ALLOWLISTED",
 };
 
 /** @param {{reason: string, code?: string}} item @returns {string} the code, or "OTHER" for an unknown text */

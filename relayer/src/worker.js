@@ -52,9 +52,12 @@ const routerAbi = parseAbi([
 
 const registryAbi = parseAbi(["function isActive(address relayer) view returns (bool)"]);
 
-/** Whether this relayer's key is active in the RelayerRegistry (Router v2 refuses it otherwise). */
-const isActive = (env, publicClient, address) =>
-  publicClient.readContract({ address: env.REGISTRY, abi: registryAbi, functionName: "isActive", args: [address] });
+/**
+ * Whether this relayer's key is active in the RelayerRegistry (Router v2 refuses it otherwise).
+ * Router v1 (mainnet phase C) has no registry: REGISTRY is unset and any relayer may send.
+ */
+const isActive = async (env, publicClient, address) =>
+  env.REGISTRY ? publicClient.readContract({ address: env.REGISTRY, abi: registryAbi, functionName: "isActive", args: [address] }) : true;
 
 const quoterAbi = parseAbi([
   "struct QuoteExactInputSingleParams { address tokenIn; address tokenOut; uint256 amountIn; uint24 fee; uint160 sqrtPriceLimitX96; }",
@@ -239,7 +242,7 @@ export default {
       return json({
         chainId: Number(env.CHAIN_ID),
         router: env.ROUTER,
-        registry: env.REGISTRY,
+        registry: env.REGISTRY || null,
         relayer: account.address, // put this as feeRecipient in the withdrawal; relay fee 0
         name: env.RELAYER_NAME,
         // null when the registry could not be read just now
