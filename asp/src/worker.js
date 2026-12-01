@@ -25,6 +25,18 @@ const entrypointAbi = parseAbi([
   "function latestRoot() view returns (uint256)",
   "function updateRoot(uint256 root, string ipfsCID) returns (uint256)",
 ]);
+// A fresh Entrypoint has no root yet and latestRoot() reverts with NoRootsAvailable(); read that as 0
+// so the first run can post the first root (mainnet hit this on 2026-12-01).
+const NO_ROOTS_AVAILABLE = "0xa42a714f";
+async function readLatestRoot(publicClient, entrypoint) {
+  try {
+    return await publicClient.readContract({ address: entrypoint, abi: entrypointAbi, functionName: "latestRoot" });
+  } catch (error) {
+    const signature = error?.walk?.((cause) => typeof cause?.signature === "string")?.signature ?? "";
+    if (signature === NO_ROOTS_AVAILABLE || String(error?.shortMessage ?? "").includes(NO_ROOTS_AVAILABLE)) return 0n;
+    throw error;
+  }
+}
 const rootUpdatedEvent = parseAbiItem("event RootUpdated(uint256 _root, string _ipfsCID, uint256 _timestamp)");
 const registryAbi = parseAbi(["function isBlocked(address account) view returns (bool)"]);
 
@@ -172,7 +184,7 @@ export async function runOnce(env, { dryRun = false } = {}) {
   });
 
   const root = approvedRoot(approved.map((deposit) => deposit.label));
-  const onchainRoot = await publicClient.readContract({ address: env.ENTRYPOINT, abi: entrypointAbi, functionName: "latestRoot" });
+  const onchainRoot = await readLatestRoot(publicClient, env.ENTRYPOINT);
   const summary = {
     deposits: deposits.length,
     approved: approved.length,
