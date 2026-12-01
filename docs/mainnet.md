@@ -35,3 +35,6 @@ Listed stock tokens (21, each at the Uniswap v3 USDG tier that gave the most tok
 3. Safe batch `contracts/deployments/4663-safe-batch.json` (Transaction Builder in app.safe.global,
    both owners sign): Router `acceptOwnership()` and Entrypoint `revokeRole(OWNER_ROLE, deployer)`.
    After it, the deployer holds no role.
+
+Done 2026-12-01: the Safe batch is executed (Safe nonce 1). Router owner = Safe, no pending owner; the Safe holds the
+Entrypoint `OWNER_ROLE` and the deployer holds none (checked on chain).
