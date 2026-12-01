@@ -62,10 +62,8 @@ export const ROBINHOOD_TESTNET: NetworkConfig = {
 
 /**
  * Robinhood Chain mainnet, phase C (owner-only run, small caps; docs/phase-c-plan.md): Router v1,
- * no registry, no protocol fee. Entrypoint, pool and scope are fixed by the CreateX salts (mainnet
- * fork rehearsal 2026-12-01); the router and the deploy block are confirmed from
- * contracts/deployments/4663.json after the deploy. deployBlock 0 means "not deployed yet": clients
- * refuse to use this network until it is set.
+ * no registry, no protocol fee. Deployed 2026-12-01 (contracts/deployments/4663.json); owner: the
+ * Safe 2-of-2 0x6989882E4000b101696B02d81D5BC714171D9dd6.
  */
 export const ROBINHOOD_MAINNET: NetworkConfig = {
   chainId: 4_663,
@@ -75,7 +73,7 @@ export const ROBINHOOD_MAINNET: NetworkConfig = {
   pool: "0x46c999f2E8932568508EcdBB75e8A31fc626646b",
   usdg: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
   scope: 13682659716543466542946129181970375048908930175606642975055904513151937729705n,
-  deployBlock: 0n,
+  deployBlock: 127_286_634n,
   router: "0x70E7d97bD23f4A1f60CEE47317Ed6617DD7F8FF2",
   routerVersion: "1",
   previousRouters: [],

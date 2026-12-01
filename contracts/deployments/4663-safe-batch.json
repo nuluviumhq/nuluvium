@@ -1,0 +1,30 @@
+{
+  "version": "1.0",
+  "chainId": "4663",
+  "createdAt": 1796123051681,
+  "meta": {
+    "name": "Nuluvium mainnet handover",
+    "description": "Accept Router ownership; revoke the deployer OWNER_ROLE on the Entrypoint (the Safe already has it)",
+    "txBuilderVersion": "1.18.0",
+    "createdFromSafeAddress": "0x6989882E4000b101696B02d81D5BC714171D9dd6",
+    "createdFromOwnerAddress": ""
+  },
+  "transactions": [
+    {
+      "to": "0x70E7d97bD23f4A1f60CEE47317Ed6617DD7F8FF2",
+      "value": "0",
+      "data": "0x79ba5097",
+      "contractMethod": null,
+      "contractInputsValues": null,
+      "_decoded": "NuluviumRouter.acceptOwnership()"
+    },
+    {
+      "to": "0x53434dc7a0aaad3F60c5a57774837dbce64a3Bf7",
+      "value": "0",
+      "data": "0xd547741fb19546dff01e856fb3f010c267a7b1c60363cf8a4664e21cc89c26224620214e0000000000000000000000001966de6169550391fcf479418397c5a81cc57b1d",
+      "contractMethod": null,
+      "contractInputsValues": null,
+      "_decoded": "Entrypoint.revokeRole(OWNER_ROLE, deployer 0x1966dE6169550391Fcf479418397c5A81Cc57B1d)"
+    }
+  ]
+}

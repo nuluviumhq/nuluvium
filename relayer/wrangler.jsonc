@@ -80,8 +80,7 @@
       }
     },
     // MAINNET phase C (owner-only, docs/phase-c-plan.md): Router v1, no registry, no protocol fee.
-    // ROUTER is the address the mainnet fork rehearsal predicted; check it against
-    // contracts/deployments/4663.json after the deploy. Secrets: RELAYER_KEY = MAINNET_RELAYER_KEY, PRIVATE_RPC_URL (mainnet).
+    // Router v1 deployed 2026-12-01 (contracts/deployments/4663.json). Secrets: RELAYER_KEY = MAINNET_RELAYER_KEY, PRIVATE_RPC_URL (mainnet).
     // Deploy (user OK): npx -y wrangler@4 deploy --env mainnet
     "mainnet": {
       "name": "darkpool-relayer-mainnet",
@@ -115,8 +114,7 @@
       }
     },
     // MAINNET phase C (owner-only, docs/phase-c-plan.md): Router v1, no registry, no protocol fee.
-    // ROUTER is the address the mainnet fork rehearsal predicted; check it against
-    // contracts/deployments/4663.json after the deploy. Secrets: RELAYER_KEY = MAINNET_RELAYER2_KEY, PRIVATE_RPC_URL (mainnet).
+    // Router v1 deployed 2026-12-01 (contracts/deployments/4663.json). Secrets: RELAYER_KEY = MAINNET_RELAYER2_KEY, PRIVATE_RPC_URL (mainnet).
     // Deploy (user OK): npx -y wrangler@4 deploy --env mainnet2
     "mainnet2": {
       "name": "darkpool-relayer-2-mainnet",
