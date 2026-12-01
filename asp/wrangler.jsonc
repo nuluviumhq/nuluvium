@@ -69,7 +69,7 @@
         "TOTAL_CAP": "1000000000",
         "DENYLIST": "",
         // Only the owner's depositing wallet(s); every other deposit is refused (NOT_ALLOWLISTED).
-        "ALLOWLIST": "SET_BEFORE_DEPLOY",
+        "ALLOWLIST": "0x8529647E92Ba648A8bCD9764D02682fEa9947146",
         "GITHUB_REPO": "",
         "GITHUB_BRANCH": "main",
         "ARCHIVE_INDEX_URL": ""
