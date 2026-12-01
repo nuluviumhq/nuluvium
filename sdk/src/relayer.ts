@@ -3,7 +3,7 @@
 // which pays the sending relayer its gas fee plus half of the 0.1% protocol fee (the rest to the
 // treasury Safe). Traders never hold or pay NLV: both fees come out of the USDG side of the piece.
 
-import { parseAbi, parseSignature, type Address, type Hex, type PublicClient } from "viem";
+import { domainSeparator, parseAbi, parseSignature, type Address, type Hex, type PublicClient } from "viem";
 import type { HDAccount } from "viem/accounts";
 import { erc20Abi, publicClientFor } from "./chain.ts";
 import type { NetworkConfig } from "./config.ts";
@@ -239,6 +239,26 @@ export function signOrder(account: HDAccount, config: NetworkConfig, order: Orde
   });
 }
 
+/**
+ * The token's EIP-712 name and version. Most tokens publish them through eip712Domain() (EIP-5267);
+ * USDG on mainnet does not, so the fallback reads name() and version() (default "1") and accepts them
+ * only if they rebuild the token's DOMAIN_SEPARATOR, so a wrong guess never signs a permit.
+ */
+export async function permitDomain(client: PublicClient, chainId: number, token: Address) {
+  try {
+    const [, name, version] = await client.readContract({ address: token, abi: erc20Abi, functionName: "eip712Domain" });
+    return { name, version };
+  } catch {
+    const name = await client.readContract({ address: token, abi: erc20Abi, functionName: "name" });
+    const version = await client.readContract({ address: token, abi: erc20Abi, functionName: "version" }).catch(() => "1");
+    const separator = await client.readContract({ address: token, abi: erc20Abi, functionName: "DOMAIN_SEPARATOR" });
+    if (domainSeparator({ domain: { name, version, chainId, verifyingContract: token } }) !== separator) {
+      throw new Error(`Cannot work out the permit domain of token ${token}`);
+    }
+    return { name, version };
+  }
+}
+
 /** EIP-2612 permit for `value` of `token` to `spender`, using the token's own EIP-712 domain. */
 export async function signPermit(
   account: HDAccount,
@@ -249,7 +269,7 @@ export async function signPermit(
   value: bigint,
   deadline: bigint,
 ) {
-  const [, name, version] = await client.readContract({ address: token, abi: erc20Abi, functionName: "eip712Domain" });
+  const { name, version } = await permitDomain(client, config.chainId, token);
   const nonce = await client.readContract({ address: token, abi: erc20Abi, functionName: "nonces", args: [account.address] });
   const signature = parseSignature(
     await account.signTypedData({

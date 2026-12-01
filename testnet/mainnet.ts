@@ -53,7 +53,7 @@ try {
     for (;;) {
       const open = await openOrders();
       if (open.length === 0) break;
-      const waiting = open.flatMap((order) => order.pieces).filter((piece) => piece.status !== "sent" && piece.status !== "failed").length;
+      const waiting = open.flatMap((order) => order.pieces).filter((piece) => !["done", "failed", "cancelled"].includes(piece.status)).length;
       console.log(`${new Date().toISOString()}  ${open.length} open order(s), ${waiting} piece(s) still to send`);
       await new Promise((resolve) => setTimeout(resolve, 60_000));
     }
