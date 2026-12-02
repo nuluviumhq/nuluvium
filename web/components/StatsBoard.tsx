@@ -22,17 +22,26 @@ interface Window {
   usdg: Amount;
   sells: number;
   sellUsdg: Amount;
-  byToken: Record<string, { pieces: number; usdg: Amount }>;
+  /** null while the detail is withheld (see Stats.detail). */
+  byToken: Record<string, { pieces: number; usdg: Amount }> | null;
 }
 interface Stats {
   network: string;
+  /** Absent in testnet summaries from before mainnet. */
+  chainId?: number;
   updatedAt: number;
   caughtUp: boolean;
   poolUsdg: Amount;
   crowd: { deposits: number; approvedDeposits: number | null; approvedDepositors: number | null };
   flows: { deposited: Amount; withdrawnToPieces: Amount; takenBack: Amount };
-  routed: Record<"24h" | "7d" | "all", Window>;
-  pieceSizes: Array<{ from: number; to: number | null; pieces: number }>;
+  /** The 24 h and 7 d windows are null while the detail is withheld. */
+  routed: { "24h": Window | null; "7d": Window | null; all: Window };
+  pieceSizes: Array<{ from: number; to: number | null; pieces: number }> | null;
+  /**
+   * While fewer than minDepositors distinct addresses have deposited, the windows, the per-token
+   * split and the piece sizes are withheld (stats/src/privacy.js): they would describe one person.
+   */
+  detail?: { shown: boolean; minDepositors: number };
   /** codes: refusals by stable code (summaries from before 2026-11-24 have only reasons, by text). */
   cleanFunds: { approved: number; rejected: number; waiting: number; reasons: Record<string, number>; codes?: Record<string, number> } | null;
   relayer: {
@@ -149,7 +158,11 @@ export function StatsBoard() {
   }
 
   const approved = stats.crowd.approvedDeposits;
-  const tokens = Object.entries(stats.routed.all.byToken);
+  const tokens = Object.entries(stats.routed.all.byToken ?? {});
+  const withheld = stats.detail?.shown === false;
+  const mainnet = stats.chainId === 4663;
+  const day = stats.routed["24h"];
+  const week = stats.routed["7d"];
   const relayers = stats.relayer.relayers?.length
     ? stats.relayer.relayers.map((entry, index) => ({ name: entry.name ?? `relayer ${index + 1}`, eth: entry.ethBalance }))
     : [{ name: "relayer", eth: stats.relayer.ethBalance }];
@@ -157,24 +170,29 @@ export function StatsBoard() {
 
   const pieces = (
     <div className="stat-tab">
-      <ColumnChart
-        caption="Buy pieces by size, USDG per piece, all time"
-        columns={stats.pieceSizes.map((bucket) => ({ label: bucket.to === null ? `${bucket.from}+` : `${bucket.from}–${bucket.to}`, value: bucket.pieces, shown: count(bucket.pieces) }))}
-      />
+      {stats.pieceSizes ? (
+        <ColumnChart
+          caption="Buy pieces by size, USDG per piece, all time"
+          columns={stats.pieceSizes.map((bucket) => ({ label: bucket.to === null ? `${bucket.from}+` : `${bucket.from}–${bucket.to}`, value: bucket.pieces, shown: count(bucket.pieces) }))}
+        />
+      ) : null}
       <div className="stat-figures">
         <div className="scroll-x">
           <table className="rows narrow">
             <thead><tr><th></th><th>24 hours</th><th>7 days</th><th>All time</th></tr></thead>
             <tbody>
-              <tr><td>Pieces</td><td>{count(stats.routed["24h"].pieces)}</td><td>{count(stats.routed["7d"].pieces)}</td><td>{count(stats.routed.all.pieces)}</td></tr>
-              <tr><td>USDG routed</td><td>{usdg(stats.routed["24h"].usdg)}</td><td>{usdg(stats.routed["7d"].usdg)}</td><td>{usdg(stats.routed.all.usdg)}</td></tr>
-              <tr><td>Sells</td><td>{count(stats.routed["24h"].sells)}</td><td>{count(stats.routed["7d"].sells)}</td><td>{count(stats.routed.all.sells)}</td></tr>
-              <tr><td>USDG from sells</td><td>{usdg(stats.routed["24h"].sellUsdg)}</td><td>{usdg(stats.routed["7d"].sellUsdg)}</td><td>{usdg(stats.routed.all.sellUsdg)}</td></tr>
+              <tr><td>Pieces</td><td>{day ? count(day.pieces) : "–"}</td><td>{week ? count(week.pieces) : "–"}</td><td>{count(stats.routed.all.pieces)}</td></tr>
+              <tr><td>USDG routed</td><td>{day ? usdg(day.usdg) : "–"}</td><td>{week ? usdg(week.usdg) : "–"}</td><td>{usdg(stats.routed.all.usdg)}</td></tr>
+              <tr><td>Sells</td><td>{day ? count(day.sells) : "–"}</td><td>{week ? count(week.sells) : "–"}</td><td>{count(stats.routed.all.sells)}</td></tr>
+              <tr><td>USDG from sells</td><td>{day ? usdg(day.sellUsdg) : "–"}</td><td>{week ? usdg(week.sellUsdg) : "–"}</td><td>{usdg(stats.routed.all.sellUsdg)}</td></tr>
             </tbody>
           </table>
         </div>
         {tokens.length > 0 ? (
           <p className="fine">By token, all time: {tokens.map(([symbol, item]) => `${symbol} ${count(item.pieces)} pieces, ${usdg(item.usdg)} USDG`).join(" · ")}.</p>
+        ) : null}
+        {withheld ? (
+          <p className="fine">The 24-hour and 7-day figures, the split by token and the piece sizes are shown once {stats.detail?.minDepositors} different wallets have deposited. With fewer, they would describe one person&#39;s trades.</p>
         ) : null}
         <p className="fine">Orders are split into pieces of random size, so no single trade shows the order&#39;s full amount.</p>
       </div>
@@ -217,7 +235,7 @@ export function StatsBoard() {
           A piece hides among the approved deposits it could have come from. {approved !== null && approved < SMALL_CROWD
             ? `With ${approved} of them, the crowd is small and privacy is weak: timing and amounts can still point a piece to its deposit. It grows with every user.`
             : "The bigger this number, the harder it is to tell which deposit paid for a piece."}{" "}
-          Deposits and take-backs are public; which deposit paid for which piece is not. Every deposit is checked against sanctions lists, the stock issuer&#39;s blocklist and the beta caps.
+          Deposits and take-backs are public; which deposit paid for which piece is not. Every deposit is checked against sanctions lists and the stock issuer&#39;s blocklist{mainnet ? "" : ", and in practice mode the caps"}.
         </p>
       </div>
     </div>
@@ -235,14 +253,18 @@ export function StatsBoard() {
           rows={[
             ["Gas fee per piece now", stats.relayer.currentFee ? <>{usdg(stats.relayer.currentFee)} <small>USDG</small></> : "–"],
             ["Gas fees taken, all time", <>{usdg(stats.relayer.feesTotal)} <small>USDG</small></>],
-            ["Protocol fee, 0.1% per piece", stats.protocol ? <>{formatUnits(stats.protocol.feesTotal, 6, 4)} <small>USDG</small></> : "–"],
-            ["Of which to relayers", stats.protocol ? <>{formatUnits(stats.protocol.toRelayers, 6, 4)} <small>USDG</small></> : "–"],
-            ["Of which to the treasury Safe", stats.protocol ? <>{formatUnits(stats.protocol.toTreasury, 6, 4)} <small>USDG</small></> : "–"],
+            ...(mainnet
+              ? ([["Protocol fee", "None on mainnet"]] as Array<[string, React.ReactNode]>)
+              : ([
+                  ["Protocol fee, 0.1% per piece", stats.protocol ? <>{formatUnits(stats.protocol.feesTotal, 6, 4)} <small>USDG</small></> : "–"],
+                  ["Of which to relayers", stats.protocol ? <>{formatUnits(stats.protocol.toRelayers, 6, 4)} <small>USDG</small></> : "–"],
+                  ["Of which to the treasury Safe", stats.protocol ? <>{formatUnits(stats.protocol.toTreasury, 6, 4)} <small>USDG</small></> : "–"],
+                ] as Array<[string, React.ReactNode]>)),
             ["Transactions sent", count(stats.relayer.swaps)],
             ...gasRows(stats.relayer),
           ]}
         />
-        <p className="fine">The protocol fee counts Router v2 pieces only (from 23 Nov 2026); it is paid in USDG from each piece, half to the relayer that sent it and half to the treasury Safe. Success rate and timing are not measured: the relayers keep no logs on purpose, so failed attempts are not recorded anywhere.</p>
+        <p className="fine">{mainnet ? "Mainnet runs Router v1: each piece pays only the gas fee to its relayer." : "The protocol fee counts Router v2 pieces only (from 23 Nov 2026); it is paid in USDG from each piece, half to the relayer that sent it and half to the treasury Safe."} Success rate and timing are not measured: the relayers keep no logs on purpose, so failed attempts are not recorded anywhere.</p>
       </div>
     </div>
   );

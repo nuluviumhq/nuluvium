@@ -130,7 +130,7 @@ export function HomeSections() {
         <div className="wrap tape-grid">
           <div className="tape-copy">
             <p className="mono">One real order</p>
-            <h2 className="statement-title">One order.<br />Five addresses.</h2>
+            <h2 className="statement-title">One order.<br />Two addresses.</h2>
             <p className="lead">The first order on mainnet, with real money: 10 USDG of NVDA in two pieces of random size at random times, each from a fresh address the buyer&#39;s wallet never touched.</p>
             <dl className="tape-facts">
               <div><dt className="mono">Pieces</dt><dd>2</dd></div>

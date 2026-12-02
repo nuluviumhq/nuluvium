@@ -52,8 +52,8 @@ export default function Page() {
           </section>
 
           <div className="wrap">
-            <section className="markets" aria-label="Planned for mainnet">
-              <p className="mono">Planned for mainnet</p>
+            <section className="markets" aria-label="Live on mainnet">
+              <p className="mono">Live on mainnet · 21 stock tokens</p>
               {/* One-colour marks identify the underlying stocks only (components/stockMarks.tsx). */}
               <div className="market">
                 <NvidiaMark />
