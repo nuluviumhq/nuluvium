@@ -65,6 +65,9 @@ function chainFor(env) {
   });
 }
 
+/** A cap in USDG units; unset or empty means no cap. */
+const capOf = (value) => (value ? BigInt(value) : null);
+
 const addressSet = (text) =>
   new Set(
     (text ?? "")
@@ -175,11 +178,11 @@ export async function runOnce(env, { dryRun = false } = {}) {
   const { approved, rejected, waiting, approvedTotal } = screenDeposits(deposits, {
     sanctioned,
     denylist: addressSet(env.DENYLIST),
-    // Unset or empty: everyone may deposit (testnet). Set: only these depositors (mainnet phase C).
+    // Unset or empty: everyone may deposit. Set: only these depositors (an invited or owner-only run).
     allowlist: addressSet(env.ALLOWLIST),
     issuerBlocked,
-    perDepositCap: BigInt(env.PER_DEPOSIT_CAP),
-    totalCap: BigInt(env.TOTAL_CAP),
+    perDepositCap: capOf(env.PER_DEPOSIT_CAP),
+    totalCap: capOf(env.TOTAL_CAP),
     sourceShareBps: SOURCE_SHARE_BPS,
   });
 
@@ -208,8 +211,8 @@ export async function runOnce(env, { dryRun = false } = {}) {
     pool: env.POOL,
     root: root.toString(),
     rules: {
-      perDepositCap: env.PER_DEPOSIT_CAP,
-      totalCap: env.TOTAL_CAP,
+      perDepositCap: env.PER_DEPOSIT_CAP || null,
+      totalCap: env.TOTAL_CAP || null,
       checks: Object.values(REASONS),
       // One hop back: USDG the depositor received up to the deposit block (newest transfers first).
       sourceCheck: {

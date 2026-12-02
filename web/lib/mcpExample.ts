@@ -7,7 +7,7 @@ export const MCP_EXAMPLE = `{
       "args": ["-y", "@nuluvium/mcp"],
       "env": {
         "NULUVIUM_MNEMONIC": "\${NULUVIUM_MNEMONIC}",
-        "NULUVIUM_NETWORK": "robinhood-testnet"
+        "NULUVIUM_NETWORK": "robinhood-mainnet"
       }
     }
   }

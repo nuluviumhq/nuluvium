@@ -4,6 +4,7 @@
 // file the person downloads on Account, still encrypted the same way.
 
 import type { UserKeys } from "@nuluvium/sdk";
+import { activeNetworkId } from "./network";
 
 export type PieceStatus = "scheduled" | "sending" | "done" | "failed" | "cancelled";
 export type OrderStatus = "scheduled" | "routing" | "done" | "cancelled" | "failed";
@@ -47,7 +48,9 @@ export function orderStatus(order: Order): OrderStatus {
 export const isOpen = (order: Order) => ["scheduled", "routing"].includes(orderStatus(order));
 export const piecesDone = (order: Order) => order.pieces.filter((piece) => piece.status === "done").length;
 
-const STORAGE_PREFIX = "nuluvium-orders-v1:";
+// Practice keeps the key it had before mainnet; mainnet orders live under their own key, so an email
+// login (same keys on both networks) never sees the other network's orders.
+const storagePrefix = () => (activeNetworkId() === "mainnet" ? "nuluvium-orders-v1:mainnet:" : "nuluvium-orders-v1:");
 const encoder = new TextEncoder();
 
 async function storageKey(keys: UserKeys): Promise<CryptoKey> {
@@ -78,7 +81,7 @@ async function encryptOrders(orders: Order[], keys: UserKeys): Promise<string> {
 
 function readStored(address: string): string | null {
   try {
-    return localStorage.getItem(STORAGE_PREFIX + address.toLowerCase());
+    return localStorage.getItem(storagePrefix() + address.toLowerCase());
   } catch {
     return null;
   }
@@ -98,7 +101,7 @@ export async function loadOrders(address: string, keys: UserKeys): Promise<Order
 export async function saveOrders(address: string, keys: UserKeys, orders: Order[]): Promise<void> {
   const stored = await encryptOrders(orders, keys);
   try {
-    localStorage.setItem(STORAGE_PREFIX + address.toLowerCase(), stored);
+    localStorage.setItem(storagePrefix() + address.toLowerCase(), stored);
   } catch {
     // Storage blocked (private window): the schedule lives for this visit only.
   }

@@ -44,7 +44,8 @@ export function PanelTabs({ tabs }: { tabs: Array<{ label: string; panel: ReactN
   );
 }
 
-const STATS_URL = "https://stats.nuluvium.com/stats";
+// Mainnet totals (stats Worker --env mainnet); the testnet totals are summed up in /updates/testnet-recap.
+const STATS_URL = "https://stats-mainnet.nuluvium.com/stats";
 
 interface LiveFigures {
   poolUsdg: string;

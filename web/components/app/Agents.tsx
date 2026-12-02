@@ -13,7 +13,7 @@ const MCP_CONFIG = `{
       "args": ["-y", "@nuluvium/mcp"],
       "env": {
         "NULUVIUM_MNEMONIC": "\${NULUVIUM_MNEMONIC}",
-        "NULUVIUM_NETWORK": "robinhood-testnet"
+        "NULUVIUM_NETWORK": "robinhood-mainnet"
       }
     }
   }
@@ -64,7 +64,7 @@ export function Agents() {
               <div><span className="name"><span className="n">03</span>Ask in plain words</span><span className="claim-state">&quot;3 pieces over 10 min&quot;</span></div>
             </div>
             <button className="button full" type="button" onClick={() => void copyConfig()}>Copy MCP config</button>
-            <p className="fine">The agent&#39;s secret makes its own shielded balance and fresh addresses, and never leaves its machine. Testnet. Run <code>npx -y @nuluvium/mcp --prepare</code> once first: it installs the server and its circuit files.</p>
+            <p className="fine">The agent&#39;s secret makes its own shielded balance and fresh addresses, and never leaves its machine. Mainnet uses real USDG; set NULUVIUM_NETWORK to robinhood-testnet to practise with test tokens. Run <code>npx -y @nuluvium/mcp --prepare</code> once first: it installs the server and its circuit files.</p>
           </section>
         </div>
 
@@ -72,11 +72,11 @@ export function Agents() {
           <section className="box" aria-label="MCP configuration">
             <div className="box-head"><h2 className="title">MCP configuration</h2><span className="mono soft">Claude Code, .mcp.json</span></div>
             <pre className="code tinted"><code>{MCP_CONFIG}</code></pre>
-            <p className="fine">Set NULUVIUM_MNEMONIC in the agent&#39;s environment, not in the file. Where your network blocks robinhood.com, also set NULUVIUM_RPC_URL to your own testnet RPC.</p>
+            <p className="fine">Set NULUVIUM_MNEMONIC in the agent&#39;s environment, not in the file. Where your network blocks robinhood.com, also set NULUVIUM_RPC_URL to your own RPC for that network.</p>
           </section>
 
           <section className="box" aria-label="Tools an agent can call">
-            <div className="box-head"><h2 className="title">Tools an agent can call</h2><span className="mono soft">Live on testnet</span></div>
+            <div className="box-head"><h2 className="title">Tools an agent can call</h2><span className="mono soft">Live on mainnet</span></div>
             <div className="scroll-x">
               <table className="rows narrow">
                 <thead><tr><th>Tool</th><th>What it does</th></tr></thead>

@@ -9,7 +9,8 @@ import { useEffect, useState } from "react";
 import { PanelTabs } from "@/components/layoutsClient";
 import { REASON_COPY, reasonCode, type ReasonCode } from "@/lib/reasons";
 
-const STATS_URL = "https://stats.nuluvium.com/stats";
+// Mainnet totals (stats Worker --env mainnet); the testnet totals are summed up in /updates/testnet-recap.
+const STATS_URL = "https://stats-mainnet.nuluvium.com/stats";
 /** Below this many approved deposits, the page says plainly that privacy is weak. */
 const SMALL_CROWD = 50;
 /** Each relayer sends one Telegram alert below this gas balance (relayer/src, gas float alert). */

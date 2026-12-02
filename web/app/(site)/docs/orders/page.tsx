@@ -10,8 +10,8 @@ export default function Page() {
   return (
     <DocsPage slug="orders" variant="timeline" lead="One order, split into pieces and spread over time, each piece from its own fresh address.">
       <DocSection n={1} title="Choose the order">
-        <p>On Trade, pick the token, the amount in tUSDG, the number of pieces (3, 5 or 8) and the time window (10 minutes, 30 minutes, 2 hours or 6 hours). The form shows about what you receive, the relayer fee for all pieces and the 0.1% protocol fee before you route.</p>
-        <p>On the testnet the only token is MSTK, a mock stock at a fixed price of 180 tUSDG.</p>
+        <p>On Trade, pick the token, the amount in USDG, the number of pieces (3, 5 or 8) and the time window (10 minutes, 30 minutes, 2 hours or 6 hours). The form shows about what you receive, and the relayer fee for all pieces before you route (in practice mode also the 0.1% protocol fee).</p>
+        <p>Mainnet lists 21 stock tokens, each priced from its Uniswap v3 USDG pool. In practice mode the only token is MSTK, a mock stock at a fixed price of 180 tUSDG.</p>
       </DocSection>
       <DocSection n={2} title="Route it">
         <p>Choose Route order. The app plans random piece sizes and random times inside the window, so the pieces do not look alike. At each time, your browser makes the proof for that piece and hands it to the relayer, which sends it on chain. The tokens land at a fresh address made from your keys.</p>
@@ -29,15 +29,14 @@ export default function Page() {
       <DocSection n={6} title="Sell and move out">
         <p>Holdings, on the Orders page, lists every fresh address of yours that holds something. It is rebuilt from your keys and the chain, so it also shows pieces sent from another browser.</p>
         <ul>
-          <li>Sell: a fresh address sells all of one stock token for USDG in a single swap. It signs the order and the relayer sends it, so you pay no gas and get no wallet prompt; the relayer fee and the 0.1% protocol fee come out of the USDG. The USDG stays on that fresh address, and the sale is not linked to you.</li>
-          <li>Export key: shows the private key of one fresh address, to import it into a wallet such as Rabby or MetaMask and move what it holds. The key controls only that address. Sending it gas from your own wallet links the two on chain; on testnet, use the faucet.</li>
+          <li>Sell: a fresh address sells all of one stock token for USDG in a single swap. It signs the order and the relayer sends it, so you pay no gas and get no wallet prompt; the relayer fee (and in practice mode the 0.1% protocol fee) comes out of the USDG. The USDG stays on that fresh address, and the sale is not linked to you.</li>
+          <li>Export key: shows the private key of one fresh address, to import it into a wallet such as Rabby or MetaMask and move what it holds. The key controls only that address. Sending it gas from your own wallet links the two on chain; in practice mode, use the faucet.</li>
         </ul>
       </DocSection>
       <DocSection n={7} title="Not yet">
         <ul>
           <li>Selling in pieces over a window: a sale is one swap per fresh address, at once.</li>
           <li>Moving tokens or USDG out of a fresh address without gas, or back into your shielded balance.</li>
-          <li>Real stock tokens: the testnet uses a mock. Mainnet will price each piece from a Uniswap quote.</li>
         </ul>
       </DocSection>
     </DocsPage>

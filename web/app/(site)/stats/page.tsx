@@ -7,7 +7,7 @@ import { LiveTicker } from "@/components/layoutsClient";
 
 export const metadata: Metadata = {
   title: "Stats",
-  description: "Public totals for Nuluvium on testnet: crowd size, shielded balance, routed volume, piece sizes, the clean-funds check and the relayer.",
+  description: "Public totals for Nuluvium on Robinhood Chain mainnet: crowd size, shielded balance, routed volume, piece sizes, the clean-funds check and the relayer.",
 };
 
 export default function Page() {
@@ -18,7 +18,7 @@ export default function Page() {
         <div className="wrap">
           <section className="library-hero">
             <div className="inner">
-              <p className="mono">Stats · live from testnet</p>
+              <p className="mono">Stats · live from mainnet</p>
               <h1>Totals, never people.</h1>
               <p className="lead">How big the crowd is, how much is shielded and how much has been routed. Counted from public data, over everyone at once.</p>
             </div>

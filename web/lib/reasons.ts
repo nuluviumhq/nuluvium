@@ -27,7 +27,7 @@ const CODE_BY_TEXT: Record<string, ReasonCode> = {
 
 /** Short label (stats) and the depositor's explanation with what to do next (app). */
 export const REASON_COPY: Record<ReasonCode, { label: string; explain: string }> = {
-  OVER_DEPOSIT_CAP: { label: "Above the per-deposit cap", explain: "Above the 1,000 tUSDG cap per deposit. Take it back, then deposit 1,000 or less." },
+  OVER_DEPOSIT_CAP: { label: "Above the per-deposit cap", explain: "Above the 1,000 cap per deposit in practice mode. Take it back, then deposit 1,000 or less." },
   NOT_ALLOWLISTED: { label: "Not on the allowlist", explain: "This run only accepts invited wallets, and this one is not on the list. Take it back; nothing is lost." },
   OVER_TOTAL_CAP: { label: "Beta total full", explain: "The beta total is full, so new deposits wait their turn. Take it back; nothing is lost." },
   SANCTIONED: { label: "Depositor on the OFAC list", explain: "The depositing wallet is on the OFAC sanctions list. It can only be taken back." },

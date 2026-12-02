@@ -8,7 +8,7 @@ import { useState } from "react";
 import { formatUsdg } from "@/lib/chain";
 import { STATUS_CLASS, STATUS_LABEL, marble, shortTime } from "@/lib/format";
 import { isOpen, orderStatus, piecesDone, type Order, type OrderStatus } from "@/lib/orders";
-import { TOKENS } from "@/lib/tokens";
+import { useNetwork } from "@/lib/useNetwork";
 import { explorerAddress, explorerTx, shortAddress } from "@/lib/wallet";
 import { Holdings } from "./Holdings";
 import { useSession } from "./session";
@@ -28,6 +28,7 @@ const matches = (order: Order, filter: Filter) =>
 
 export function Orders() {
   const { session, openLogin, toast, orders, cancelOrder } = useSession();
+  const { tokens, usdg } = useNetwork();
   const [filter, setFilter] = useState<Filter>("all");
   const visible = orders.filter((order) => matches(order, filter));
   const fills = orders.flatMap((order) => order.pieces.filter((piece) => piece.status === "done").map((piece) => ({ order, piece })));
@@ -115,7 +116,7 @@ export function Orders() {
               <thead><tr><th>Order</th><th>When</th><th>Spent</th><th>Received</th><th>Fresh address</th><th>Transaction</th></tr></thead>
               <tbody>
                 {fills.map(({ order, piece }) => {
-                  const token = TOKENS.find((item) => item.symbol === order.token);
+                  const token = tokens.find((item) => item.symbol === order.token);
                   const received = token && piece.received ? (Number(BigInt(piece.received)) / 10 ** token.decimals).toFixed(4) : "?";
                   return (
                     <tr key={`${order.id}-${piece.number}`}>

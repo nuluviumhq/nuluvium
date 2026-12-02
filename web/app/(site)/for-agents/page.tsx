@@ -19,7 +19,7 @@ export default function Page() {
       <main>
           <div className="wrap">
             <GiantHero
-              kicker="Agents · live on testnet"
+              kicker="Agents · live on mainnet"
               lines={["Your agent’s", "strategy, kept", "to itself."]}
               lead="An agent that trades from one wallet publishes its rules one trade at a time. Through Nuluvium, one tool call routes each order through fresh addresses, split and spread over time."
               action={<Link className="button outline" href="/app/agents">Set up an agent</Link>}
@@ -54,7 +54,7 @@ export default function Page() {
 
             <section className="pair">
               <div className="box">
-                <div className="box-head"><h2 className="title">Tools</h2><span className="mono soft">Live on testnet</span></div>
+                <div className="box-head"><h2 className="title">Tools</h2><span className="mono soft">Live on mainnet</span></div>
                 <div className="scroll-x">
                   <table className="rows narrow">
                     <thead><tr><th>Tool</th><th>What it does</th></tr></thead>

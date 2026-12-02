@@ -1,12 +1,13 @@
 "use client";
 
-// Live testnet figures for the landing crowd scene, read from the stats Worker (same source as
+// Live mainnet figures for the landing crowd scene, read from the stats Worker (same source as
 // /stats). Totals only: the stats Worker never returns addresses.
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CountUp } from "@/components/homeInteractive";
 
-const STATS_URL = "https://stats.nuluvium.com/stats";
+// Mainnet totals (stats Worker --env mainnet); the testnet totals are summed up in /updates/testnet-recap.
+const STATS_URL = "https://stats-mainnet.nuluvium.com/stats";
 /** Same threshold as /stats: below this many approved deposits we say plainly that privacy is weak. */
 const SMALL_CROWD = 50;
 
@@ -55,7 +56,7 @@ export function LiveFigures() {
       </dl>
       <p className="live-note">
         <span className="live-dot" aria-hidden="true" />
-        {stats ? `Testnet, updated ${ago(stats.updatedAt)}. ` : failed ? "Live figures are unavailable right now. " : "Reading the chain… "}
+        {stats ? `Mainnet, updated ${ago(stats.updatedAt)}. ` : failed ? "Live figures are unavailable right now. " : "Reading the chain… "}
         {approved !== null && approved < SMALL_CROWD
           ? "The crowd is still small, so privacy is weak for now. It grows with every user."
           : "The bigger the crowd, the harder it is to point a piece to its deposit."}{" "}

@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowIcon } from "@/components/icons";
 import type { PrivyState } from "@/lib/privyState";
+import { useNetwork } from "@/lib/useNetwork";
 
 export type PhraseStep = { mode: "choose" } | { mode: "new"; phrase: string; saved: boolean } | { mode: "restore"; text: string };
 
@@ -38,6 +39,7 @@ function emailError(error: unknown, stage: "send" | "code"): string {
 }
 
 export function LoginScreen(props: LoginScreenProps) {
+  const network = useNetwork();
   const { privy, phrase, setPhrase, unlocking, busy, step, error, setError, onBegin, onNewPhrase, onApplyPhrase, onBrowse } = props;
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -135,7 +137,7 @@ export function LoginScreen(props: LoginScreenProps) {
             <ul className="mono">
               <li><span>01</span>Keys are made in this browser</li>
               <li><span>02</span>Privy never sees them</li>
-              <li><span>03</span>Testnet · test tokens only</li>
+              <li><span>03</span>{network.note}</li>
             </ul>
           </div>
         </aside>
@@ -143,7 +145,7 @@ export function LoginScreen(props: LoginScreenProps) {
         <div className="login-panel">
           <div className="login-top">
             <a className="text-link mono back" href="/"><ArrowIcon direction="left" />Back to site</a>
-            <span className="sample network">Testnet</span>
+            <span className="sample network">{network.label}</span>
           </div>
 
           <div className="login-form" ref={form}>

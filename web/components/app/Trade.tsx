@@ -1,7 +1,7 @@
 "use client";
 
 // Trade (ported from prototype/trade.html): the private order ticket, now routing real pieces on
-// testnet. Each piece is a private withdrawal to its own fresh address plus a buy, relayed in one
+// the active network (mainnet, or testnet in practice mode). Each piece is a private withdrawal to its own fresh address plus a buy, relayed in one
 // transaction. Pieces go out from this browser while the tab is open.
 
 import Link from "next/link";
@@ -10,7 +10,7 @@ import { formatUsdg, parseUsdg, protocolFeeOf, quoteOut, readPieceFee, readRecen
 import { STATUS_CLASS, STATUS_LABEL, marble } from "@/lib/format";
 import { isOpen, orderStatus, piecesDone } from "@/lib/orders";
 import { orderLimits } from "@/lib/orderLimits";
-import { TOKENS } from "@/lib/tokens";
+import { useNetwork } from "@/lib/useNetwork";
 import { explorerTx, shortAddress } from "@/lib/wallet";
 import { Choice } from "./Choice";
 import { MIN_PIECE, START_DELAY_SECONDS, friendlyError, useSession } from "./session";
@@ -31,8 +31,9 @@ const formatTokens = (units: bigint, decimals: number) => (Number(units) / 10 **
 
 export function Trade() {
   const { session, requireLogin, toast, orders, balance, placeOrder } = useSession();
+  const { tokens, usdg, protocolFeeBps } = useNetwork();
   const loggedIn = Boolean(session);
-  const [symbol, setSymbol] = useState(TOKENS[0]!.symbol);
+  const [symbol, setSymbol] = useState(tokens[0]!.symbol);
   const [amountText, setAmountText] = useState("10");
   const [pieces, setPieces] = useState(3);
   const [windowLabel, setWindowLabel] = useState(WINDOWS[0]!.label);
@@ -46,11 +47,12 @@ export function Trade() {
     readRecentPieces().then(setRecent, () => setRecent([]));
   }, []);
 
-  const token = TOKENS.find((item) => item.symbol === symbol) ?? TOKENS[0]!;
+  // Falls back to the first token when the network changed after the first render (hydration).
+  const token = tokens.find((item) => item.symbol === symbol) ?? tokens[0]!;
   const amount = parseUsdg(amountText) ?? 0n;
   const fees = feePerPiece === null ? null : feePerPiece * BigInt(pieces);
-  // 0.1% of the order (Router v2 takes it per piece, so the sum can be a few units lower).
-  const protocolFee = protocolFeeOf(amount);
+  // Practice (Router v2): 0.1% of the order, taken per piece, so the sum can be a few units lower. Mainnet (Router v1): none.
+  const protocolFee = protocolFeeOf(amount, protocolFeeBps);
   const spend = fees !== null && amount > fees + protocolFee ? amount - fees - protocolFee : 0n;
   // Quote for the whole order after both fees (each piece gets its own quote when it is sent).
   const [receive, setReceive] = useState<bigint | null>(0n);
@@ -128,7 +130,7 @@ export function Trade() {
             </div>
             {/* What will happen, from the same rules the planner uses (sizes and times are random). */}
             <dl className="plan-list">
-              <div><dt>Pieces</dt><dd>{pieces}, about {amount > 0n ? formatUsdg(amount / BigInt(pieces)) : "…"} tUSDG each; sizes vary, none under {formatUsdg(MIN_PIECE)}</dd></div>
+              <div><dt>Pieces</dt><dd>{pieces}, about {amount > 0n ? formatUsdg(amount / BigInt(pieces)) : "…"} {usdg} each; sizes vary, none under {formatUsdg(MIN_PIECE)}</dd></div>
               <div><dt>Timing</dt><dd>First about {START_DELAY_SECONDS} s after you route, then random times over {windowLabel}, at least {gapSeconds} s apart</dd></div>
               <div><dt>Each piece</dt><dd>Swaps from its own fresh address; the relayer sends it and pays the gas</dd></div>
               <div><dt>Keep open</dt><dd>This tab, until the last piece goes out</dd></div>
@@ -165,7 +167,7 @@ export function Trade() {
                 <thead><tr><th>Token</th><th>Size</th><th>Price</th><th>From</th></tr></thead>
                 <tbody>
                   {(recent ?? []).map((piece) => {
-                    const known = TOKENS.find((item) => item.address.toLowerCase() === piece.token.toLowerCase());
+                    const known = tokens.find((item) => item.address.toLowerCase() === piece.token.toLowerCase());
                     const decimals = known?.decimals ?? 18;
                     const spent = piece.usdgIn - piece.fee - piece.protocolFee;
                     const price = piece.tokenOut > 0n ? (Number(spent) / 1e6) / (Number(piece.tokenOut) / 10 ** decimals) : 0;
@@ -189,7 +191,7 @@ export function Trade() {
         {/* The order ticket: the rail on desktop, first on phones. */}
         <aside className="desk-rail">
             <form className="app-card ledger" aria-label="Order ticket" onSubmit={submit}>
-              <div className="card-head"><h2 className="title">Your order</h2><span className="mono soft">{!loggedIn ? "Not logged in" : maxSpend === undefined ? <span className="skeleton">…</span> : maxSpend === 0n ? "No free deposit" : maxSpend === approved ? `${formatUsdg(maxSpend)} tUSDG ready` : `${formatUsdg(maxSpend)} max per order`}</span></div>
+              <div className="card-head"><h2 className="title">Your order</h2><span className="mono soft">{!loggedIn ? "Not logged in" : maxSpend === undefined ? <span className="skeleton">…</span> : maxSpend === 0n ? "No free deposit" : maxSpend === approved ? `${formatUsdg(maxSpend)} ${usdg} ready` : `${formatUsdg(maxSpend)} max per order`}</span></div>
               <div className="form-rows">
                 <div>
                   <span className="name"><span className="n">01</span>Side</span>
@@ -200,13 +202,13 @@ export function Trade() {
                 </div>
                 <div>
                   <span className="name" id="ticket-token"><span className="n">02</span>Stock token</span>
-                  <Choice labelledBy="ticket-token" value={symbol} onChange={setSymbol} options={TOKENS.map((item) => ({ value: item.symbol, label: item.symbol, hint: "Mock stock" }))} />
+                  <Choice labelledBy="ticket-token" value={token.symbol} onChange={setSymbol} options={tokens.map((item) => ({ value: item.symbol, label: item.symbol, hint: item.name }))} />
                 </div>
                 <label>
                   <span className="name"><span className="n">03</span>Amount</span>
                   <span className="value">
                     <input name="amount" type="text" inputMode="decimal" value={amountText} onChange={(event) => setAmountText(event.target.value)} />
-                    <small>tUSDG</small>
+                    <small>{usdg}</small>
                   </span>
                 </label>
             {loggedIn ? (
@@ -235,12 +237,14 @@ export function Trade() {
                 </div>
                 <div>
                   <span className="name"><span className="n">07</span>Relayer fee, {pieces} pieces</span>
-                  <span className="value">{fees === null ? <span className="skeleton">…</span> : formatUsdg(fees)} <small>tUSDG</small></span>
+                  <span className="value">{fees === null ? <span className="skeleton">…</span> : formatUsdg(fees)} <small>{usdg}</small></span>
                 </div>
-                <div>
-                  <span className="name"><span className="n">08</span>Protocol fee, 0.1%</span>
-                  <span className="value">{formatUsdg(protocolFee)} <small>tUSDG</small></span>
-                </div>
+                {protocolFeeBps > 0n ? (
+                  <div>
+                    <span className="name"><span className="n">08</span>Protocol fee, 0.1%</span>
+                    <span className="value">{formatUsdg(protocolFee)} <small>{usdg}</small></span>
+                  </div>
+                ) : null}
               </div>
               <button className="button full" type="submit" disabled={sending || Boolean(blocker)}>{sending ? "Planning…" : loggedIn ? "Route order" : "Log in to route"}</button>
               {blocker === "waiting" ? (
@@ -255,12 +259,12 @@ export function Trade() {
                 <p className="reason" aria-live="polite">None of your deposits is approved for spending. See their status on <Link className="text-link" href="/app">Overview</Link>; a deposit that was not approved can be taken back there.</p>
               ) : blocker === "short" ? (
                 <p className="reason" aria-live="polite">
-                  One order pays from one deposit, and your largest free one holds {formatUsdg(maxSpend ?? 0n)} tUSDG. Lower the amount (Max fills it) or <Link className="text-link" href="/app">deposit more on Overview</Link>.
+                  One order pays from one deposit, and your largest free one holds {formatUsdg(maxSpend ?? 0n)} {usdg}. Lower the amount (Max fills it) or <Link className="text-link" href="/app">deposit more on Overview</Link>.
                 </p>
           ) : blocker === "small" ? (
-            <p className="reason" aria-live="polite">Each piece is at least {formatUsdg(MIN_PIECE)} tUSDG: {pieces} pieces need {formatUsdg(minAmount)} or more. Raise the amount or pick fewer pieces.</p>
+            <p className="reason" aria-live="polite">Each piece is at least {formatUsdg(MIN_PIECE)} {usdg}: {pieces} pieces need {formatUsdg(minAmount)} or more. Raise the amount or pick fewer pieces.</p>
               ) : null}
-              <p className="fine">Paid from your shielded balance. Each piece swaps from its own fresh address; keep this tab open until the last piece. Each piece accepts at most 1% below a fresh quote taken when it is sent. Testnet: MSTK is a mock stock at a fixed price of 180 tUSDG.</p>
+              <p className="fine">Paid from your shielded balance. Each piece swaps from its own fresh address; keep this tab open until the last piece. Each piece accepts at most 1% below a fresh quote taken when it is sent.{protocolFeeBps > 0n ? " Practice mode: MSTK is a mock stock at a fixed price of 180 tUSDG." : ""}</p>
             </form>
         </aside>
       </div>

@@ -150,3 +150,10 @@ test("allowlist: only listed depositors pass when it is set (owner-only mainnet 
   const open = screenDeposits([deposit(BOB, 50, 33)], rules({ allowlist: new Set() }));
   assert.equal(open.approved.length, 1);
 });
+
+test("no caps: null caps approve any size (mainnet)", () => {
+  const big = { ...deposit(ALICE, 1_000, 1), value: 50_000n * USDG };
+  const result = screenDeposits([big], rules({ perDepositCap: null, totalCap: null }));
+  assert.equal(result.approved.length, 1);
+  assert.equal(result.rejected.length, 0);
+});

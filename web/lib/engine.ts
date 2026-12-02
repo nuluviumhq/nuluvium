@@ -7,7 +7,7 @@ import type { Note, RoutingContext, UserKeys } from "@nuluvium/sdk";
 import { parseAbi } from "viem";
 import { browserConfig, sdk } from "./chain";
 import { loadOrders, saveOrders, type Order, type Piece } from "./orders";
-import { TOKENS } from "./tokens";
+import { tradableTokens } from "./tokens";
 
 const balanceAbi = parseAbi(["function balanceOf(address) view returns (uint256)"]);
 const MAX_ATTEMPTS = 3;
@@ -129,7 +129,7 @@ export class OrderEngine {
     const order = this.orders.find((item) => item.id === orderId);
     const piece = order?.pieces.find((item) => item.number === number);
     if (this.stopped || !order || !piece || piece.status === "cancelled" || piece.status === "done") return;
-    const token = TOKENS.find((item) => item.symbol === order.token);
+    const token = tradableTokens().find((item) => item.symbol === order.token);
     if (!token) return void (await this.update(orderId, number, { status: "failed", error: `unknown token ${order.token}` }));
 
     for (let attempt = 1; ; attempt++) {

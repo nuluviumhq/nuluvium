@@ -40,9 +40,9 @@ export default function Page() {
       </DocSection>
       <DocSection n={3} title="Environment">
         <ul>
-          <li><code>NULUVIUM_MNEMONIC</code>: the agent&#39;s own twelve words (required). Use a new testnet mnemonic, never a real wallet&#39;s. The same words give the agent its deposit wallet; <code>get_balance</code> shows the address.</li>
-          <li><code>NULUVIUM_NETWORK</code>: <code>robinhood-testnet</code> (the default).</li>
-          <li><code>NULUVIUM_RPC_URL</code>: your own testnet RPC, where your network blocks robinhood.com (optional).</li>
+          <li><code>NULUVIUM_MNEMONIC</code>: the agent&#39;s own twelve words (required). Use new words made for the agent, never a real wallet&#39;s. The same words give the agent its deposit wallet; <code>get_balance</code> shows the address.</li>
+          <li><code>NULUVIUM_NETWORK</code>: <code>robinhood-mainnet</code> (the default, real USDG) or <code>robinhood-testnet</code> to practise with test tokens.</li>
+          <li><code>NULUVIUM_RPC_URL</code>: your own RPC for that network, where your network blocks robinhood.com (optional).</li>
         </ul>
         <p><code>createNuluviumTools</code> also takes these as options: <code>mnemonic</code>, <code>network</code>, <code>rpcUrl</code>, <code>relayers</code>, <code>home</code>.</p>
       </DocSection>
@@ -55,7 +55,7 @@ export default function Page() {
       </DocSection>
       <DocSection n={6} title="Limits">
         <ul>
-          <li>Robinhood Chain testnet only, with test USDG and a mock stock token (MSTK). Nothing here has real value.</li>
+          <li>On mainnet the agent trades real USDG for 21 stock tokens. Practice on testnet first: test USDG and a mock stock token (MSTK), nothing of real value.</li>
           <li>The contracts and services are not audited.</li>
           <li>A deposit is public: anyone can see that the deposit wallet put money in. What the agent buys with it afterwards is not linked to it.</li>
           <li>Privacy is from other readers of the chain, not from Robinhood.</li>

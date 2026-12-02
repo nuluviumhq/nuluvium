@@ -22,6 +22,8 @@ interface OnboardGuideProps {
   canDeposit: boolean;
   /** Deposit number being checked, when one is waiting for the clean-funds check. */
   checking: string | null;
+  /** Practice mode gets free test funds; mainnet asks the person to bring USDG and ETH. */
+  practice: boolean;
   onGetFunds: () => void;
   onDeposit: (event: React.MouseEvent) => void;
   onHide: () => void;
@@ -39,7 +41,7 @@ function showMe(id: string) {
   window.setTimeout(() => target.classList.remove("spotlit"), 2400);
 }
 
-export function OnboardGuide({ current, working, depositLabel, canDeposit, checking, onGetFunds, onDeposit, onHide, onFinished }: OnboardGuideProps) {
+export function OnboardGuide({ current, working, depositLabel, canDeposit, checking, practice, onGetFunds, onDeposit, onHide, onFinished }: OnboardGuideProps) {
   const root = useRef<HTMLElement | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -79,12 +81,22 @@ export function OnboardGuide({ current, working, depositLabel, canDeposit, check
         {ORDER.map((step, index) => (
           <li key={step} className={index < at ? "done" : index === at ? "current" : undefined} aria-current={index === at ? "step" : undefined}>
             <span className="dot"><i>{index + 1}</i></span>
-            <span className="name">{NAMES[step]}</span>
+            <span className="name">{step === "funds" && !practice ? "Funds" : NAMES[step]}</span>
           </li>
         ))}
       </ol>
 
-      {current === "funds" ? (
+      {current === "funds" && !practice ? (
+        <div className="guide-body" key="funds">
+          <div>
+            <h2 className="title">Add USDG and a little ETH</h2>
+            <p>Send USDG and about 0.0005 ETH on Robinhood Chain to your wallet. This step ticks itself off when both arrive.</p>
+          </div>
+          <div className="guide-actions">
+            <button className="text-link mono" type="button" onClick={() => showMe(TARGETS.deposit)}>Show me</button>
+          </div>
+        </div>
+      ) : current === "funds" ? (
         <div className="guide-body" key="funds">
           <div>
             <h2 className="title">Get free test funds</h2>
@@ -102,7 +114,7 @@ export function OnboardGuide({ current, working, depositLabel, canDeposit, check
             <p>Your wallet asks twice the first time: allow, then deposit. The deposit itself is public; what it pays for later is not linked to it.</p>
           </div>
           <div className="guide-actions">
-            <button className="button" type="button" disabled={working || !canDeposit} onClick={onDeposit}>Deposit {depositLabel} tUSDG</button>
+            <button className="button" type="button" disabled={working || !canDeposit} onClick={onDeposit}>Deposit {depositLabel} {practice ? "tUSDG" : "USDG"}</button>
             <button className="text-link mono" type="button" onClick={() => showMe(TARGETS.deposit)}>Show me</button>
           </div>
         </div>
@@ -124,7 +136,7 @@ export function OnboardGuide({ current, working, depositLabel, canDeposit, check
         <div className="guide-body" key="order">
           <div>
             <h2 className="title">Route your first private order</h2>
-            <p>Buy a stock token in pieces, each from its own fresh address. Try 10 tUSDG of MSTK in 3 pieces over 5 minutes.</p>
+            <p>Buy a stock token in pieces, each from its own fresh address. {practice ? "Try 10 tUSDG of MSTK in 3 pieces over 5 minutes." : "Try a small amount first, for example 10 USDG of NVDA in 2 pieces."}</p>
           </div>
           <div className="guide-actions">
             <Link className="button" href="/app/trade">Start a private order</Link>

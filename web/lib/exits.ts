@@ -8,8 +8,8 @@
 import type { UserKeys } from "@nuluvium/sdk";
 import { parseAbi, toHex } from "viem";
 import { browserConfig, sdk } from "./chain";
-import { SLIPPAGE_BPS, TOKENS, type TradableToken } from "./tokens";
-import { ensureTestnet, walletClient } from "./wallet";
+import { SLIPPAGE_BPS, tradableTokens, type TradableToken } from "./tokens";
+import { ensureNetwork, walletClient } from "./wallet";
 
 /** Multicall3 at its usual address (present on Robinhood Chain testnet, docs/testnet.md). */
 const MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11";
@@ -41,7 +41,8 @@ export async function readHoldings(keys: UserKeys): Promise<{ holdings: Holding[
   if (places.length === 0) return { holdings: [], empty: 0 };
 
   // One multicall: every token plus tUSDG for every address.
-  const assets = [...TOKENS.map((token) => token.address), config.usdg];
+  const tokens = tradableTokens();
+  const assets = [...tokens.map((token) => token.address), config.usdg];
   const results = await client.multicall({
     multicallAddress: MULTICALL3,
     allowFailure: false,
@@ -52,7 +53,7 @@ export async function readHoldings(keys: UserKeys): Promise<{ holdings: Holding[
     const row = results.slice(index * assets.length, (index + 1) * assets.length) as bigint[];
     return {
       ...place,
-      tokens: Object.fromEntries(TOKENS.map((token, column) => [token.symbol, row[column]!])),
+      tokens: Object.fromEntries(tokens.map((token, column) => [token.symbol, row[column]!])),
       usdg: row[assets.length - 1]!,
     };
   });
@@ -97,7 +98,7 @@ export async function freshPrivateKey(keys: UserKeys, holding: Holding): Promise
  * transaction shows the wallet getting that deposit back. The wallet sends it and pays the gas.
  */
 export async function ragequitDeposit(address: `0x${string}`, keys: UserKeys, depositIndex: bigint): Promise<{ tx: `0x${string}`; value: bigint }> {
-  await ensureTestnet();
+  await ensureNetwork();
   const { createUrlProver, publicClientFor, ragequitNote, recoverNotes } = await sdk();
   const config = await browserConfig();
   const client = publicClientFor(config);

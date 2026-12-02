@@ -16,13 +16,14 @@ import { loadDeviceSecret, saveDeviceSecret } from "@/lib/deviceKeys";
 import { isEmbedded, usePrivyState, type BridgeWallet } from "@/lib/privyState";
 import { LoginScreen, type PhraseStep } from "./LoginScreen";
 import { OrderEngine } from "@/lib/engine";
+import { activeNetwork } from "@/lib/network";
 import { isOpen, type Order } from "@/lib/orders";
-import { SLIPPAGE_BPS, TOKENS } from "@/lib/tokens";
+import { SLIPPAGE_BPS, tradableTokens } from "@/lib/tokens";
 import { WalletError, depositToPool, explorerTx, setActiveProvider, shortAddress, unlockWithWallet, type Eip1193Provider, type WalletStep } from "@/lib/wallet";
 
 /** Beta caps enforced by the approved-set provider (asp/src/screen.js). */
 export const DEPOSIT_CAP = 1_000n * 1_000_000n;
-export const MIN_PIECE = 1_000_000n; // 1 tUSDG
+export const MIN_PIECE = 1_000_000n; // 1 USDG
 export const START_DELAY_SECONDS = 30;
 
 interface Session {
@@ -89,7 +90,9 @@ export function friendlyError(error: unknown): string {
   if (code === 4001) return "You declined in your wallet. Nothing was sent.";
   const short = (error as { shortMessage?: string }).shortMessage;
   if (short && /insufficient funds/i.test(short)) {
-    return "Your wallet has no testnet ETH for gas. Use Get test funds on Overview (once a day), or the official faucet: faucet.testnet.chain.robinhood.com.";
+    return activeNetwork().faucet
+      ? "Your wallet has no testnet ETH for gas. Use Get test funds on Overview (once a day), or the official faucet: faucet.testnet.chain.robinhood.com."
+      : "Your wallet has no ETH on Robinhood Chain for gas. Send a little ETH (0.0005 is enough for a deposit) to this wallet, then try again.";
   }
   return short ?? (error instanceof Error ? error.message : "Something went wrong. Please try again.");
 }
@@ -218,7 +221,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       setBusy(true);
       setLoginError(null);
       try {
-        await wallet.switchChain(46_630).catch(() => {});
+        await wallet.switchChain(activeNetwork().chainId).catch(() => {});
         const provider = (await wallet.getEthereumProvider()) as Eip1193Provider;
         setActiveProvider(provider);
         const address = wallet.address as `0x${string}`;
@@ -322,8 +325,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const placeOrder = async ({ token, amount, pieces, windowSeconds, windowLabel }: NewOrder): Promise<Order> => {
     const current = engine.current;
     if (!session || !current) throw new Error("Log in first.");
-    if (!TOKENS.some((item) => item.symbol === token)) throw new Error(`${token} is not tradable on testnet.`);
-    if (amount < MIN_PIECE * BigInt(pieces)) throw new Error("Each piece must be at least 1 tUSDG. Lower the pieces or raise the amount.");
+    if (!tradableTokens().some((item) => item.symbol === token)) throw new Error(`${token} is not tradable on this network.`);
+    if (amount < MIN_PIECE * BigInt(pieces)) throw new Error(`Each piece must be at least 1 ${activeNetwork().usdg}. Lower the pieces or raise the amount.`);
 
     // One order is paid from one approved note: the smallest free one that covers it.
     const busyNotes = new Set(orders.filter(isOpen).map((order) => order.depositIndex));
@@ -384,7 +387,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     },
     deposit: async (amount, onStep) => {
       if (!session) throw new Error("Log in first.");
-      if (amount > DEPOSIT_CAP) throw new Error("Deposits are capped at 1,000 tUSDG until the audit.");
+      // Practice (testnet) keeps its per-deposit cap; mainnet has none (user's decision, 2026-12-02).
+      if (activeNetwork().id === "practice" && amount > DEPOSIT_CAP) throw new Error("Practice deposits are capped at 1,000 tUSDG.");
       const tx = await depositToPool(session.address, session.keys, amount, onStep);
       refreshBalance();
       return tx;

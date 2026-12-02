@@ -9,7 +9,6 @@ import Link from "next/link";
 import { AgentPrompt, Loupe, OrderSelector, PillarCard, ScrollStage } from "@/components/homeInteractive";
 import { ArrowIcon } from "@/components/icons";
 import { LiveFigures } from "@/components/LiveFigures";
-import { explorerTx } from "@/lib/contracts";
 
 const REPO = "https://github.com/nuluviumhq/nuluvium";
 
@@ -53,17 +52,13 @@ const PROOFS: Array<{ title: string; text: string; link: string; href: string; e
   { title: "Unchanged Privacy Pools", text: "The pool contracts and circuits are Privacy Pools v1.3.0, kept unchanged.", link: "Security", href: "/docs/security", external: false },
 ];
 
-// One real testnet order, written out as its log (testnet/runs/route-2026-11-15T16-34-35-000Z.json):
-// time UTC, piece USDG, fresh address, MSTK received, transaction. Test tokens; facts, not a sample.
-const ORDER_DEPOSIT_TX = "0x8b20e6e3ffbd1114d1ed9cb541ba13475b10229972b5396b55843a3d02e118a3";
+// The first real mainnet order (1 Dec 2026, ~/.nuluvium/orders-robinhood-mainnet.json): time UTC,
+// piece USDG, NVDA received. No transaction links or addresses on purpose: with only a few
+// depositors, they would point back to the buyer.
 const ORDER_PIECES = [
-  { time: "16:35:25", usdg: "10.99", to: "0x0775…c2c9", stock: "0.0605", tx: "0xb318741a9b560b9f6d6d7e937aacde85f716de668140e32e2c6cb5d3f84b4caf" },
-  { time: "16:36:59", usdg: "9.64", to: "0x9f5c…18fa", stock: "0.0530", tx: "0x32aa4de8f7a23925e1fca037e948321285ee8e09b40a5338017833ace77d97b3" },
-  { time: "16:38:23", usdg: "11.77", to: "0xCd75…4839", stock: "0.0648", tx: "0x8f946b67a7fd8ce6fe95631bf7a40aae82804810ef7a681e793aaa12a288f2e7" },
-  { time: "16:41:02", usdg: "8.86", to: "0xD856…f8b2", stock: "0.0487", tx: "0x116af7d16e17dcda4104dd17bf036d2fcbc5612adbaccd73db52d32de1fdd0d6" },
-  { time: "16:43:34", usdg: "8.74", to: "0x6351…53Cf", stock: "0.0480", tx: "0x0e63684e4848550c60c65659f4ae5afede57647d5d8e7feedec9bace967ebfc3" },
+  { time: "12:30", usdg: "3.85", stock: "0.0236" },
+  { time: "12:31", usdg: "6.15", stock: "0.0381" },
 ];
-const short = (hash: string) => `${hash.slice(0, 6)}…${hash.slice(-4)}`;
 
 const AGENT_EXAMPLES = [
   "Buy 500 USDG of NVDA in five pieces over the next two hours.",
@@ -136,33 +131,32 @@ export function HomeSections() {
           <div className="tape-copy">
             <p className="mono">One real order</p>
             <h2 className="statement-title">One order.<br />Five addresses.</h2>
-            <p className="lead">A 50 USDG buy on testnet, as it happened: five pieces of random size at random times, each from a fresh address the buyer&#39;s wallet never touched.</p>
+            <p className="lead">The first order on mainnet, with real money: 10 USDG of NVDA in two pieces of random size at random times, each from a fresh address the buyer&#39;s wallet never touched.</p>
             <dl className="tape-facts">
-              <div><dt className="mono">Pieces</dt><dd>5</dd></div>
+              <div><dt className="mono">Pieces</dt><dd>2</dd></div>
               <div><dt className="mono">Window</dt><dd>9 min</dd></div>
               <div><dt className="mono">Funded by the buyer</dt><dd>0</dd></div>
             </dl>
-            <a className="text-link" href={explorerTx(ORDER_DEPOSIT_TX)} target="_blank" rel="noreferrer">Check every transaction on the explorer</a>
+            <Link className="text-link" href="/updates/live-on-mainnet">Read the launch notes</Link>
           </div>
-          <figure className="tape" aria-label="Log of a real testnet order, 15 November 2026">
+          <figure className="tape" aria-label="Log of the first mainnet order, 1 December 2026">
             <div className="tape-bar">
               <span className="tape-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span className="mono">Robinhood Chain testnet · 15 Nov 2026 · UTC</span>
+              <span className="mono">Robinhood Chain mainnet · 1 Dec 2026 · UTC</span>
             </div>
             <ol className="tape-lines">
-              <li><time>16:34:35</time><span className="kind">deposit</span><span className="what">50.00 tUSDG into the shielded pool <em>(public: this wallet deposited)</em></span><a href={explorerTx(ORDER_DEPOSIT_TX)} target="_blank" rel="noreferrer">{short(ORDER_DEPOSIT_TX)}</a></li>
-              <li className="plan"><time>16:34:35</time><span className="kind">plan</span><span className="what">5 pieces, random sizes, random times, over 9 minutes</span></li>
+              <li><time>earlier</time><span className="kind">deposit</span><span className="what">10.00 USDG into the shielded pool <em>(public: this wallet deposited)</em></span></li>
+              <li className="plan"><time>12:22</time><span className="kind">plan</span><span className="what">2 pieces, random sizes, random times</span></li>
               {ORDER_PIECES.map((piece, index) => (
-                <li key={piece.tx}>
+                <li key={piece.time}>
                   <time>{piece.time}</time>
                   <span className="kind">piece {index + 1}</span>
-                  <span className="what">{piece.usdg} → <b>{piece.to}</b> +{piece.stock} MSTK</span>
-                  <a href={explorerTx(piece.tx)} target="_blank" rel="noreferrer">{short(piece.tx)}</a>
+                  <span className="what">{piece.usdg} USDG → <b>fresh address</b> +{piece.stock} NVDA</span>
                 </li>
               ))}
-              <li className="done"><time>16:43:34</time><span className="kind">done</span><span className="what">5 fresh addresses hold the stock. None was funded by the buyer&#39;s wallet.</span></li>
+              <li className="done"><time>12:31</time><span className="kind">done</span><span className="what">2 fresh addresses hold the stock. Neither was funded by the buyer&#39;s wallet.</span></li>
             </ol>
-            <figcaption className="fine">Real testnet transactions (test tokens). Each piece paid the 0.10 USDG relayer fee; the deposit stays public, the pieces are not linked to it.</figcaption>
+            <figcaption className="fine">Real mainnet transactions. Each piece paid the 0.10 USDG relayer fee. Links are left out on purpose: with only a few depositors, they would point back to the buyer.</figcaption>
           </figure>
         </div>
       </section>
@@ -183,7 +177,7 @@ export function HomeSections() {
             ))}
           </div>
           <div className="crowd-copy">
-            <p className="mono">Live on testnet</p>
+            <p className="mono">Live on Robinhood Chain</p>
             <h2 className="statement-title light">You hide<br />in the crowd.</h2>
             <LiveFigures />
           </div>
@@ -219,7 +213,7 @@ export function HomeSections() {
           <div className="plainly-cards">
             <article style={{ ["--i" as string]: 0 }}><span className="mono">Private</span><p>From other readers of the chain. Your pieces don&#39;t add up to you.</p></article>
             <article style={{ ["--i" as string]: 1 }}><span className="mono">Not private</span><p>From Robinhood. And each piece is still a public swap.</p></article>
-            <article style={{ ["--i" as string]: 2 }}><span className="mono">Testnet</span><p>Not audited yet. Deposits capped at 1,000 USDG each, 25,000 in total.</p></article>
+            <article style={{ ["--i" as string]: 2 }}><span className="mono">Mainnet</span><p>Real USDG. Not audited yet. You can always take a deposit back yourself.</p></article>
             {/* Role limits, as in docs/review.md "Keys and what they can do". */}
             <article style={{ ["--i" as string]: 3 }}><span className="mono">Owner Safe</span><p>Can pause swaps. It can never move your deposit or your tokens.</p></article>
           </div>
@@ -273,11 +267,11 @@ export function HomeSections() {
       <section className="screen tone-paper" data-reveal>
         <div className="wrap">
           <div className="start-panel">
-            <p className="mono">Start on testnet</p>
+            <p className="mono">Start</p>
             <h2 className="statement-title light">Your first private order<br />takes a few minutes.</h2>
             <ol className="start-line">
-              <li><span className="n">01</span>Get free test funds</li>
-              <li><span className="n">02</span>Shield test USDG</li>
+              <li><span className="n">01</span>Bring USDG and a little ETH</li>
+              <li><span className="n">02</span>Shield your USDG</li>
               <li><span className="n">03</span>Clean-funds check, a minute or two</li>
               <li><span className="n">04</span>Route your first order</li>
             </ol>

@@ -1,5 +1,5 @@
 // Docs: .doc pages (as on Terms and Privacy) with the list of subpages beside them.
-// Content comes from the testnet build (docs/testnet.md, docs/mcp.md); keep facts in step with it.
+// Content comes from the mainnet build (docs/mainnet.md, docs/mcp.md) and practice mode (docs/testnet.md); keep facts in step.
 
 import Link from "next/link";
 import { SiteBehaviour } from "@/components/SiteBehaviour";
@@ -41,7 +41,7 @@ export function DocsPage({ slug, lead, variant, children }: { slug: DocSlug; lea
       <SiteHeader solid current="docs" />
       <div className="wrap docs">
         <aside className="docs-nav">
-          <p className="mono">Docs · testnet</p>
+          <p className="mono">Docs · mainnet</p>
           <nav aria-label="Docs">
             {DOC_PAGES.map((item, itemIndex) => (
               <Link key={item.slug} href={href(item.slug)} aria-current={item.slug === slug ? "page" : undefined}>
@@ -56,21 +56,21 @@ export function DocsPage({ slug, lead, variant, children }: { slug: DocSlug; lea
             <>
               <div className="split-hero">
                 <div>
-                  <p className="mono">Nuluvium docs · Testnet edition</p>
+                  <p className="mono">Nuluvium docs · Mainnet edition</p>
                   <h1 className="display">Nuluvium,<br />in plain words.</h1>
                   <p className="sub">{lead}</p>
                   <a className="text-link" href="#chapter-01">Start reading <ArrowIcon /></a>
                 </div>
                 <Seal text="NULUVIUM · PRIVATE ROUTING · ROBINHOOD CHAIN TESTNET · " />
               </div>
-              <MetaStrip items={[`${DOC_PAGES.length} chapters`, "Robinhood Chain testnet · chain 46630", "Not investment advice"]} />
+              <MetaStrip items={[`${DOC_PAGES.length} chapters`, "Robinhood Chain mainnet · chain 4663", "Not investment advice"]} />
             </>
           ) : (
             <>
               <p className="mono chapter">Chapter {number(index)} / Docs</p>
               <h1 className="display">{page.title}</h1>
               <p className="lead">{lead}</p>
-              <p className="footnote top">Nuluvium runs on Robinhood Chain testnet with test tokens. Nothing here is investment advice.</p>
+              <p className="footnote top">Nuluvium runs on Robinhood Chain mainnet with real USDG; the contracts are not audited yet. Nothing here is investment advice.</p>
             </>
           )}
           {children}

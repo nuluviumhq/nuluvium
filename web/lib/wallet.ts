@@ -7,7 +7,7 @@
 import type { UserKeys } from "@nuluvium/sdk";
 import { createWalletClient, custom, type WalletClient } from "viem";
 import { browserConfig, sdk } from "./chain";
-import { EXPLORER } from "./contracts";
+import { activeNetwork } from "./network";
 
 export interface Eip1193Provider {
   request(args: { method: string; params?: unknown[] }): Promise<unknown>;
@@ -55,8 +55,9 @@ function markChecked(address: string) {
  * keys that can never be rebuilt (and funds that can never be spent), so it is refused.
  */
 export async function unlockWithWallet(wallet: Eip1193Provider, address: `0x${string}`, onStep: (step: string) => void): Promise<UserKeys> {
-  const { ROBINHOOD_TESTNET, keyMessage, keysFromSignature } = await sdk();
-  const message = utf8Hex(keyMessage(address, ROBINHOOD_TESTNET.chainId));
+  const { keyMessage, keysFromSignature } = await sdk();
+  // Keys are tied to the chain: mainnet and practice keep separate notes.
+  const message = utf8Hex(keyMessage(address, activeNetwork().chainId));
   const sign = async () => (await wallet.request({ method: "personal_sign", params: [message, address] })) as `0x${string}`;
 
   onStep("Sign the message in your wallet. It is not a transaction.");
@@ -78,10 +79,12 @@ export const shortAddress = (address: string) => `${address.slice(0, 6)}…${add
 
 
 /**
- * Makes sure the wallet is on Robinhood Chain testnet. If the wallet does not know the chain, it is
- * added with this app's /api/rpc as RPC (some ISPs block the public *.robinhood.com RPC).
+ * Makes sure the wallet is on the active Robinhood Chain network (mainnet, or testnet in practice).
+ * If the wallet does not know the chain, it is added with this app's /api/rpc as RPC (some ISPs block
+ * the public *.robinhood.com RPC).
  */
-export async function ensureTestnet(): Promise<void> {
+export async function ensureNetwork(): Promise<void> {
+  const network = activeNetwork();
   const wallet = provider();
   const config = await browserConfig();
   const chainId = `0x${config.chainId.toString(16)}`;
@@ -94,10 +97,10 @@ export async function ensureTestnet(): Promise<void> {
       params: [
         {
           chainId,
-          chainName: "Robinhood Chain Testnet",
+          chainName: network.id === "mainnet" ? "Robinhood Chain" : "Robinhood Chain Testnet",
           nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
           rpcUrls: [config.rpcUrl],
-          blockExplorerUrls: [EXPLORER],
+          blockExplorerUrls: [network.explorer],
         },
       ],
     });
@@ -134,7 +137,7 @@ export async function walletClient(address: `0x${string}`, onStep?: (step: Walle
 
 /** Deposits tUSDG from the wallet into the shielded pool under the person's next note. */
 export async function depositToPool(address: `0x${string}`, keys: UserKeys, amount: bigint, onStep?: (step: WalletStep) => void): Promise<`0x${string}`> {
-  await ensureTestnet();
+  await ensureNetwork();
   const { depositUsdg, publicClientFor } = await sdk();
   const config = await browserConfig();
   const { tx } = await depositUsdg(publicClientFor(config), await walletClient(address, onStep), config, keys, amount);

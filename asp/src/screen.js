@@ -100,8 +100,9 @@ export function screenDeposits(deposits, rules) {
     // Owner-only and invited runs: when an allowlist is set, every other depositor is refused.
     else if (rules.allowlist?.size && !rules.allowlist.has(depositor)) reason = REASONS.NOT_ALLOWLISTED;
     if (!reason && checkSources) reason = screenSources(deposit, rules);
-    if (!reason && deposit.value > rules.perDepositCap) reason = REASONS.OVER_DEPOSIT_CAP;
-    else if (!reason && approvedTotal + deposit.value > rules.totalCap) reason = REASONS.OVER_TOTAL_CAP;
+    // A cap of null means no cap (mainnet since 2026-12-02); practice mode keeps both.
+    if (!reason && rules.perDepositCap != null && deposit.value > rules.perDepositCap) reason = REASONS.OVER_DEPOSIT_CAP;
+    else if (!reason && rules.totalCap != null && approvedTotal + deposit.value > rules.totalCap) reason = REASONS.OVER_TOTAL_CAP;
 
     if (reason) {
       rejected.push({ deposit, reason, code: REASON_CODES[reason] });

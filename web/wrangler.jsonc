@@ -1,4 +1,5 @@
-// Nuluvium web app, Robinhood Chain TESTNET. Secret (not in this file): PRIVATE_RPC_URL.
+// Nuluvium web app: Robinhood Chain mainnet by default, testnet as practice mode (Worker name kept).
+// Secrets (not in this file): PRIVATE_RPC_URL (testnet), MAINNET_RPC_URL (mainnet, used by /api/rpc?network=mainnet).
 // Deploy only after asking (session 1.8d): npm run deploy
 {
   "$schema": "node_modules/wrangler/config-schema.json",

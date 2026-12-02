@@ -2,6 +2,7 @@
 // when needed, so the first page load stays small. Every read goes through our /api/rpc proxy.
 
 import type { NetworkConfig, UserKeys } from "@nuluvium/sdk";
+import { activeNetwork } from "./network";
 import { reasonCode, type ReasonCode } from "./reasons.ts";
 
 // Browser only. Next replaces `typeof window` with "undefined" in server builds, so this branch and
@@ -10,10 +11,12 @@ import { reasonCode, type ReasonCode } from "./reasons.ts";
 export const sdk = (): Promise<typeof import("@nuluvium/sdk")> =>
   typeof window === "undefined" ? Promise.reject(new Error("The SDK runs in the browser only")) : import("@nuluvium/sdk");
 
-/** Testnet config with reads through /api/rpc (Alchemy behind it: 10,000 blocks per log query). */
+/** Config of the active network (lib/network.ts), with reads through /api/rpc (Alchemy behind it: 10,000 blocks per log query). */
 export async function browserConfig(): Promise<NetworkConfig> {
-  const { ROBINHOOD_TESTNET } = await sdk();
-  return { ...ROBINHOOD_TESTNET, rpcUrl: `${window.location.origin}/api/rpc`, logChunk: 10_000n };
+  const { ROBINHOOD_MAINNET, ROBINHOOD_TESTNET } = await sdk();
+  const network = activeNetwork();
+  const base = network.id === "mainnet" ? ROBINHOOD_MAINNET : ROBINHOOD_TESTNET;
+  return { ...base, rpcUrl: `${window.location.origin}/api/rpc${network.rpcQuery}`, logChunk: 10_000n };
 }
 
 export type Approval = "approved" | "waiting" | "rejected";
@@ -150,7 +153,7 @@ export async function readRecentPieces(limit = 4): Promise<PublicPiece[]> {
   const client = publicClientFor(config);
   const latest = await client.getBlockNumber();
   const found: PublicPiece[] = [];
-  const routers = [{ address: config.router, v2: true }, ...config.previousRouters.map((address) => ({ address, v2: false }))];
+  const routers = [{ address: config.router, v2: config.routerVersion === "2" }, ...config.previousRouters.map((address) => ({ address, v2: false }))];
   for (const router of routers) {
     let to = latest;
     // Walk back in proxy-sized chunks until enough swaps are found (at most 10 chunks per Router).
@@ -192,6 +195,8 @@ export async function readPieceFee(): Promise<bigint> {
   return (await getQuote(await browserConfig())).fee;
 }
 
-/** Protocol fee per piece: 0.1% of its tUSDG (Router v2), half to the relayer and half to the treasury. */
-export const PROTOCOL_FEE_BPS = 10n;
-export const protocolFeeOf = (usdgAmount: bigint) => (usdgAmount * PROTOCOL_FEE_BPS) / 10_000n;
+/**
+ * Protocol fee of a piece: 0.1% on testnet (Router v2, half to the relayer and half to the
+ * treasury), none on mainnet (Router v1). In React render pass useNetwork().protocolFeeBps.
+ */
+export const protocolFeeOf = (usdgAmount: bigint, bps: bigint = activeNetwork().protocolFeeBps) => (usdgAmount * bps) / 10_000n;

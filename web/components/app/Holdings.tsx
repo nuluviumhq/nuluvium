@@ -1,13 +1,14 @@
 "use client";
 
 // Holdings: what each of your fresh addresses holds now, rebuilt from the chain with your keys, and
-// the two ways out: sell the stock tokens for tUSDG (gasless, through the relayer), or export the
+// the two ways out: sell the stock tokens for USDG (gasless, through the relayer), or export the
 // address's key into a wallet of your own.
 
 import { useCallback, useEffect, useState } from "react";
 import { formatUsdg, quoteOut, readPieceFee } from "@/lib/chain";
 import { freshPrivateKey, readHoldings, sellHolding, type Holding } from "@/lib/exits";
-import { TOKENS, type TradableToken } from "@/lib/tokens";
+import type { TradableToken } from "@/lib/tokens";
+import { useNetwork } from "@/lib/useNetwork";
 import { explorerAddress, shortAddress } from "@/lib/wallet";
 import { Dialog } from "./Dialog";
 import { friendlyError, useSession } from "./session";
@@ -19,6 +20,7 @@ type Pending =
 
 export function Holdings() {
   const { session, toast, orders } = useSession();
+  const { tokens, usdg, protocolFeeBps, faucet } = useNetwork();
   const [state, setState] = useState<{ holdings: Holding[]; empty: number } | "reading" | "failed">("reading");
   const [pending, setPending] = useState<Pending | null>(null);
   const [working, setWorking] = useState<string | null>(null);
@@ -51,7 +53,7 @@ export function Holdings() {
     toast("Selling… the relayer sends it, no wallet prompt.");
     try {
       const { tx } = await sellHolding(session.keys, holding, token);
-      toast(`Sold. The tUSDG is on ${shortAddress(holding.address)}.`, tx);
+      toast(`Sold. The ${usdg} is on ${shortAddress(holding.address)}.`, tx);
       refresh();
     } catch (error) {
       toast(friendlyError(error));
@@ -85,10 +87,10 @@ export function Holdings() {
       </div>
       <div className="scroll-x">
         <table className="rows wide">
-          <thead><tr><th>Fresh address</th><th>Holds</th><th>tUSDG</th><th></th><th></th></tr></thead>
+          <thead><tr><th>Fresh address</th><th>Holds</th><th>{usdg}</th><th></th><th></th></tr></thead>
           <tbody>
             {rows.map((holding) => {
-              const held = TOKENS.filter((token) => (holding.tokens[token.symbol] ?? 0n) > 0n);
+              const held = tokens.filter((token) => (holding.tokens[token.symbol] ?? 0n) > 0n);
               return (
                 <tr key={holding.address}>
                   <td className="hash"><a className="text-link" href={explorerAddress(holding.address)} target="_blank" rel="noreferrer">{shortAddress(holding.address)}</a></td>
@@ -112,7 +114,7 @@ export function Holdings() {
         {state === "failed" ? "Could not read your fresh addresses. Try again in a moment." : "None of your fresh addresses holds anything yet."}
       </p>
       <p className="fine">
-        Found from your keys and the chain, so it includes pieces sent from other browsers. Selling happens on the same fresh address: the relayer pays the gas and takes its fee from the tUSDG, so nothing links back to you. To move tokens or tUSDG elsewhere, export that address&#39;s key into a wallet; sending it gas from your own wallet links the two on chain.
+        Found from your keys and the chain, so it includes pieces sent from other browsers. Selling happens on the same fresh address: the relayer pays the gas and takes its fee from the {usdg}, so nothing links back to you. To move tokens or {usdg} elsewhere, export that address&#39;s key into a wallet; sending it gas from your own wallet links the two on chain.
       </p>
 
       <Dialog
@@ -128,8 +130,8 @@ export function Holdings() {
         {pending?.kind === "sell" ? (
           <>
             <ul className="fine">
-              <li>Relayer fee: {pending.fee === null ? "reading…" : `${formatUsdg(pending.fee)} tUSDG`}, plus a 0.1% protocol fee, both taken from what the sale brings. No gas from you and no wallet prompt.</li>
-              <li>The tUSDG stays on this fresh address. At most 1% below a fresh quote taken when you sell, or the sale does not happen.</li>
+              <li>Relayer fee: {pending.fee === null ? "reading…" : `${formatUsdg(pending.fee)} ${usdg}`}{protocolFeeBps > 0n ? ", plus a 0.1% protocol fee, both" : ","} taken from what the sale brings. No gas from you and no wallet prompt.</li>
+              <li>The {usdg} stays on this fresh address. At most 1% below a fresh quote taken when you sell, or the sale does not happen.</li>
               <li>Like the buy, the sale is public but not linked to you or your other addresses.</li>
             </ul>
             <div className="modal-options">
@@ -150,7 +152,7 @@ export function Holdings() {
             <ul className="fine">
               <li>Anyone with this key controls everything on this address. Never share it or paste it into a website.</li>
               <li>It unlocks only this one address, not your deposits or your other fresh addresses.</li>
-              <li>Gas for it from your own wallet links the two on chain. On testnet, use the faucet instead.</li>
+              <li>Gas for it from your own wallet links the two on chain.{faucet ? " In practice mode, use the faucet instead." : " Send it from an address with no link to you instead."}</li>
             </ul>
             {pending.key ? (
               <>

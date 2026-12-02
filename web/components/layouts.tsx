@@ -197,7 +197,7 @@ export function LegalPage({ draft, title, lead, notice, sections }: { draft: str
         <p className="mono">Nuluvium · {title}</p>
         <h1 className="display">{title}</h1>
         <p className="lead">{lead}</p>
-        <MetaStrip items={[draft, `${sections.length} sections`, "Testnet"]} />
+        <MetaStrip items={[draft, `${sections.length} sections`, "Mainnet"]} />
         <p className="footnote top">{notice}</p>
         {sections.map((section, index) => (
           <section key={section.title} id={`section-${number(index)}`}>

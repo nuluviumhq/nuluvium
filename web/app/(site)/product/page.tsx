@@ -19,7 +19,7 @@ const FACTS: Array<[string, string]> = [
   ["Pieces per order", "3, 5 or 8"],
   ["Time window", "10 min to 6 h"],
   ["Price protection", "1% a piece"],
-  ["Deposit cap", "1,000 USDG"],
+  ["Fee per piece", "0.10 USDG"],
 ];
 
 const PARTS = [
@@ -115,12 +115,12 @@ export default function Page() {
         <div className="wrap">
           <section className="library-hero">
             <div className="inner">
-              <p className="mono">Product · live on testnet</p>
+              <p className="mono">Product · live on mainnet</p>
               <h1>Trades that don&#39;t trace back to you.</h1>
               <p className="lead">Nuluvium routes each order through fresh addresses funded from a shielded balance. Every piece is a normal public trade; what nobody can see is that they are yours.</p>
-              <ButtonCard href="/app" title="Open the app" note="Testnet, with test tokens that have no value" />
+              <ButtonCard href="/app" title="Open the app" note="Mainnet, real USDG. Practice mode on testnet" />
             </div>
-            <LiveTicker label="Testnet" facts={FACTS} />
+            <LiveTicker label="Mainnet" facts={FACTS} />
           </section>
 
           <div className="panel-tabs-intro">

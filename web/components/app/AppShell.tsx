@@ -1,12 +1,14 @@
 "use client";
 
 // App shell (ported from prototype/shell.js): sidebar, phone top bar and tab bar around the page.
-// DOM: .mobile-bar, .app > (aside.sidebar, main.app-main > page), .tab-bar. The testnet note lives in
-// the sidebar (and the phone account menu), so page content starts at the top.
+// DOM: .mobile-bar, .app > (aside.sidebar, main.app-main > page), .tab-bar. The network switch lives
+// in the sidebar (and the phone account menu); in practice mode a band tops every page.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronIcon, LogoutIcon } from "@/components/icons";
+import { NETWORKS, switchNetwork, type NetworkId } from "@/lib/network";
+import { useNetwork } from "@/lib/useNetwork";
 import { useSession } from "./session";
 
 const PAGES = [
@@ -36,10 +38,25 @@ function AccountChip({ onOpen }: { onOpen?: (event: React.MouseEvent<HTMLAnchorE
   );
 }
 
+/** Mainnet or practice (testnet). Switching reloads the app on the other network. */
+function NetworkSwitch({ light = false }: { light?: boolean }) {
+  const network = useNetwork();
+  return (
+    <div className={light ? "net-switch on-light" : "net-switch"} role="group" aria-label="Network">
+      {(["mainnet", "practice"] as NetworkId[]).map((id) => (
+        <button key={id} type="button" aria-pressed={network.id === id} onClick={() => network.id !== id && switchNetwork(id)}>
+          {NETWORKS[id].label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const current = PAGES.find((page) => page.href === pathname) ?? PAGES[0];
   const { session, openLogin, logout } = useSession();
+  const network = useNetwork();
 
   return (
     <>
@@ -51,7 +68,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <summary className="mono">{session.wallet}</summary>
             <div className="menu-panel">
               <AccountChip onOpen={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} />
-              <span className="mono soft">Testnet · test tokens only</span>
+              <NetworkSwitch light />
+              <span className="mono soft">{network.note}</span>
               <button className="logout" type="button" onClick={logout}><LogoutIcon />Log out</button>
             </div>
           </details>
@@ -71,7 +89,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
           <div className="foot account">
-            <span className="sample network">Testnet · test tokens</span>
+            <NetworkSwitch />
+            <span className="net-note">{network.note}</span>
             {session ? (
               <div className="account-row">
                 <AccountChip />
@@ -86,6 +105,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </aside>
         <main className="app-main" data-page={current.id}>
+          {network.id === "practice" ? (
+            <div className="practice-band">
+              <span><b>Practice mode.</b> Test tokens on Robinhood Chain testnet, nothing here is real money.</span>
+              <button type="button" onClick={() => switchNetwork("mainnet")}>Switch to mainnet</button>
+            </div>
+          ) : null}
           {children}
         </main>
       </div>

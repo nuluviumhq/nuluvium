@@ -1,7 +1,7 @@
 "use client";
 
 // Overview (ported from prototype/app.html): your shielded balance and the orders it is routing.
-// Balance and orders are real (testnet); the market-hours clock is still a sample.
+// Balance and orders are real, on the active network (mainnet, or testnet in practice mode).
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -16,13 +16,15 @@ import { MarketHours } from "./MarketHours";
 import { OnboardGuide } from "./OnboardGuide";
 import { RecoveryPhraseButton } from "./RecoveryPhrase";
 import { DEPOSIT_CAP, friendlyError, useSession } from "./session";
+import { RiskNotice, riskAccepted } from "./RiskNotice";
+import { useNetwork } from "@/lib/useNetwork";
 import { REASON_COPY } from "@/lib/reasons";
 import { depositSizeAdvice } from "@nuluvium/sdk/sizes";
 
 const TILE_COUNT = 45;
 const APPROVAL_LABEL = { approved: "Approved", waiting: "Checking, about a minute", rejected: "Not approved" } as const;
 const APPROVAL_CLASS = { approved: "done", waiting: "scheduled", rejected: "expired" } as const;
-/** Quick-fill buttons: share of the wallet's tUSDG, in percent. */
+/** Quick-fill buttons: share of the wallet's USDG, in percent. */
 const QUICK_FILL: Array<[string, bigint]> = [["25%", 25n], ["50%", 50n], ["Max", 100n]];
 const minBig = (a: bigint, b: bigint) => (a < b ? a : b);
 // Getting started can be hidden by hand (for people whose orders live in another browser).
@@ -30,6 +32,9 @@ const ONBOARD_HIDDEN_KEY = "nuluvium.onboard.hidden";
 
 export function Overview() {
   const { session, openLogin, orders, balance, refreshBalance, deposit, toast } = useSession();
+  const network = useNetwork();
+  const { usdg } = network;
+  const practice = network.id === "practice";
   const loggedIn = Boolean(session);
   const pieces = orders.flatMap((order) => order.pieces);
   const sent = pieces.filter((piece) => piece.status === "done").length;
@@ -38,12 +43,12 @@ export function Overview() {
 
   const balanceText =
     balance.state === "ready" && balance.value
-      ? `${formatUsdg(balance.value.total)} tUSDG`
+      ? `${formatUsdg(balance.value.total)} ${usdg}`
       : balance.state === "failed"
         ? "Could not read"
         : "Reading…";
 
-  // Deposit form: the wallet's tUSDG and ETH, the amount, and what is happening now.
+  // Deposit form: the wallet's USDG and ETH, the amount, and what is happening now.
   const [funds, setFunds] = useState<{ usdg: bigint; eth: bigint } | null>(null);
   const [amountText, setAmountText] = useState("25");
   const [working, setWorking] = useState<string | null>(null);
@@ -79,24 +84,31 @@ export function Overview() {
     void run(
       "Taking the deposit back… the proof takes a few seconds, then confirm in your wallet.",
       async () => (await ragequitDeposit(session.address, session.keys, note.depositIndex)).tx,
-      () => `${formatUsdg(note.value)} tUSDG are back in your wallet.`,
+      () => `${formatUsdg(note.value)} ${usdg} are back in your wallet.`,
     );
   };
 
   const amount = parseUsdg(amountText);
   const sizeAdvice = amount ? depositSizeAdvice(amount) : null;
+  // Mainnet: the risk notice comes once per wallet before the first deposit (RiskNotice.tsx).
+  const [riskOpen, setRiskOpen] = useState(false);
+  const closeRisk = useCallback(() => setRiskOpen(false), []);
   const onDeposit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!amount) return toast("Enter an amount above zero.");
-    if (amount > DEPOSIT_CAP) return toast("Deposits are capped at 1,000 tUSDG until the audit.");
-    if (funds && amount > funds.usdg) return toast("Your wallet holds less tUSDG than that. Use Get test funds first.");
-    // The wallet asks up to twice: allow tUSDG (first deposit only), then the deposit itself.
+    if (practice && amount > DEPOSIT_CAP) return toast("Practice deposits are capped at 1,000 tUSDG.");
+    if (funds && amount > funds.usdg) return toast(practice ? "Your wallet holds less tUSDG than that. Use Get test funds first." : "Your wallet holds less USDG than that.");
+    if (!practice && session && !riskAccepted(session.address)) return setRiskOpen(true);
+    startDeposit(amount);
+  };
+  const startDeposit = (amount: bigint) => {
+    // The wallet asks up to twice: allow USDG (first deposit only), then the deposit itself.
     let approvedFirst = false;
     const onStep = (step: WalletStep) => {
       if (step === "approve") approvedFirst = true;
       setWorking(
         step === "approve"
-          ? "Step 1 of 2: allow Nuluvium to use your tUSDG. Confirm in your wallet."
+          ? `Step 1 of 2: allow Nuluvium to use your ${usdg}. Confirm in your wallet.`
           : step === "send"
             ? `${approvedFirst ? "Step 2 of 2: " : ""}confirm the deposit in your wallet.`
             : "Sent. Waiting for the network to confirm, a few seconds…",
@@ -179,7 +191,7 @@ export function Overview() {
           <section className="prompt">
             <div>
               <h2 className="title">Log in to see your balance and orders</h2>
-              <p>Then four short steps: free test funds, a deposit, a minute for the clean-funds check, and your first private order. About three minutes.</p>
+              <p>{practice ? "Then four short steps: free test funds, a deposit, a minute for the clean-funds check, and your first private order. About three minutes." : "Then four short steps: USDG and a little ETH in your wallet, a deposit, a minute for the clean-funds check, and your first private order."}</p>
             </div>
             <button className="button" type="button" onClick={() => openLogin()}>Log in</button>
           </section>
@@ -194,6 +206,7 @@ export function Overview() {
               depositLabel={amountText}
               canDeposit={Boolean(amount)}
               checking={checkingDeposit}
+              practice={practice}
               onGetFunds={getTestFunds}
               onDeposit={onDeposit}
               onHide={hideOnboard}
@@ -285,7 +298,7 @@ export function Overview() {
                   </tbody>
                 </table>
               </div>
-              <p className="empty" hidden={notes.length > 0 || balance.state !== "ready"}>No deposits yet. Use the Deposit form to move tUSDG into your shielded balance.</p>
+              <p className="empty" hidden={notes.length > 0 || balance.state !== "ready"}>No deposits yet. Use the Deposit form to move {usdg} into your shielded balance.</p>
               <p className="fine">A deposit is public; what you do with it next is not linked to it. Take back returns what is left of a deposit to the wallet that made it, approved or not.</p>
             </section>
 
@@ -298,7 +311,7 @@ export function Overview() {
               <p className="label">Shielded balance · only you see this</p>
               <p className="big" aria-live="polite">
                 {balance.state === "ready" && balance.value ? (
-                  <>{formatUsdg(balance.value.total)}<small>tUSDG</small></>
+                  <>{formatUsdg(balance.value.total)}<small>{usdg}</small></>
                 ) : balance.state === "failed" ? (
                   balanceText
                 ) : (
@@ -315,14 +328,14 @@ export function Overview() {
             <section className="app-card" id="guide-target-deposit" aria-label="Deposit">
               <div className="card-head">
                 <h2 className="title">Deposit</h2>
-                <button className="text-link mono" id="guide-target-funds" type="button" disabled={Boolean(working)} onClick={getTestFunds}>Get test funds</button>
+                {network.faucet ? <button className="text-link mono" id="guide-target-funds" type="button" disabled={Boolean(working)} onClick={getTestFunds}>Get test funds</button> : null}
               </div>
               <form className="form-rows flush" onSubmit={onDeposit}>
                 <label>
                   <span className="name"><span className="n">01</span>Amount</span>
                   <span className="value">
                     <input name="deposit" type="text" inputMode="decimal" value={amountText} onChange={(event) => setAmountText(event.target.value)} aria-label="Amount to deposit" />
-                    <small>tUSDG</small>
+                    <small>{usdg}</small>
                   </span>
                 </label>
                 <div>
@@ -333,7 +346,7 @@ export function Overview() {
                         key={label}
                         type="button"
                         disabled={!funds || funds.usdg === 0n}
-                        onClick={() => funds && setAmountText(unitsToInput(minBig((funds.usdg * share) / 100n, DEPOSIT_CAP)))}
+                        onClick={() => funds && setAmountText(unitsToInput(practice ? minBig((funds.usdg * share) / 100n, DEPOSIT_CAP) : (funds.usdg * share) / 100n))}
                       >
                         {label}
                       </button>
@@ -342,7 +355,7 @@ export function Overview() {
                 </div>
                 <div>
                   <span className="name"><span className="n">02</span>In your wallet</span>
-                  <span className="value">{funds ? `${formatUsdg(funds.usdg)}` : <span className="skeleton">…</span>} <small>tUSDG</small></span>
+                  <span className="value">{funds ? `${formatUsdg(funds.usdg)}` : <span className="skeleton">…</span>} <small>{usdg}</small></span>
                 </div>
                 <button className="button full" type="submit" disabled={Boolean(working)}>{working ? "Working…" : "Deposit"}</button>
               </form>
@@ -358,14 +371,14 @@ export function Overview() {
                       <button className="text-link" type="button" onClick={() => setAmountText(unitsToInput(sizeAdvice.split[0]!))}>use {formatUsdg(sizeAdvice.split[0]!)}</button>.
                     </>
                   ) : (
-                    "Deposit 10 tUSDG or more."
+                    `Deposit 10 ${usdg} or more.`
                   )}
                 </p>
               ) : null}
               {funds && funds.eth === 0n ? (
-                <p className="fine">Your wallet needs a little testnet ETH for gas. Get test funds sends some with the test USDG, once a day.</p>
+                <p className="fine">{practice ? "Your wallet needs a little testnet ETH for gas. Get test funds sends some with the test USDG, once a day." : "Your wallet needs a little ETH on Robinhood Chain for gas: about 0.0005 ETH covers a deposit."}</p>
               ) : null}
-              <p className="fine">Up to 1,000 tUSDG per deposit until the audit. A deposit can be spent once the clean-funds check approves it, usually within a minute.</p>
+              <p className="fine">{practice ? "Up to 1,000 tUSDG per practice deposit." : "Real USDG, contracts not audited yet: deposit only what you can afford to lose."} A deposit can be spent once the clean-funds check approves it, usually within a minute.</p>
               {/* Email logins only (renders nothing otherwise); phones hide the sidebar that also has it. */}
               <RecoveryPhraseButton />
             </section>
@@ -378,17 +391,26 @@ export function Overview() {
         open={Boolean(takeBack)}
         onClose={closeTakeBack}
         title="Take this deposit back?"
-        lead={takeBack && session ? `${formatUsdg(takeBack.value)} tUSDG from deposit #${takeBack.depositIndex.toString()} go back to ${shortAddress(session.address)}, the wallet that made it.` : ""}
+        lead={takeBack && session ? `${formatUsdg(takeBack.value)} ${usdg} from deposit #${takeBack.depositIndex.toString()} go back to ${shortAddress(session.address)}, the wallet that made it.` : ""}
       >
         <ul className="fine">
           <li>This is public: anyone can see your wallet got this deposit back.</li>
           <li>It also shows how much of the deposit was already spent, which can help someone guess which pieces came from it.</li>
-          <li>Your wallet sends the transaction and pays a little testnet ETH for gas.</li>
+          <li>Your wallet sends the transaction and pays a little {practice ? "testnet " : ""}ETH for gas.</li>
         </ul>
         <div className="modal-options">
-          <button type="button" onClick={() => takeBack && confirmTakeBack(takeBack)}><span>Take back {takeBack ? formatUsdg(takeBack.value) : ""} tUSDG</span><span className="chip">Ragequit</span></button>
+          <button type="button" onClick={() => takeBack && confirmTakeBack(takeBack)}><span>Take back {takeBack ? formatUsdg(takeBack.value) : ""} {usdg}</span><span className="chip">Ragequit</span></button>
         </div>
       </Dialog>
+      <RiskNotice
+        open={riskOpen}
+        address={session?.address ?? null}
+        onClose={closeRisk}
+        onAccept={() => {
+          setRiskOpen(false);
+          if (amount) startDeposit(amount);
+        }}
+      />
     </>
   );
 }

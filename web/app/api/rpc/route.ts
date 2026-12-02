@@ -8,10 +8,11 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { isBlockedCountry } from "@/lib/geo";
 // The config entry only: the full SDK pulls in snarkjs/WebAssembly, which Workers cannot compile.
-import { ROBINHOOD_TESTNET } from "@nuluvium/sdk/config";
+import { ROBINHOOD_MAINNET, ROBINHOOD_TESTNET } from "@nuluvium/sdk/config";
 import { MAX_BATCH, MAX_BODY_BYTES, callRefusal, logAddresses, originRefusal, type RpcCall } from "@/lib/rpcPolicy";
 
-const LOG_ADDRESSES = logAddresses(ROBINHOOD_TESTNET);
+// ?network=mainnet reads mainnet (MAINNET_RPC_URL); without it, testnet for practice mode (PRIVATE_RPC_URL).
+const LOG_ADDRESSES = { mainnet: logAddresses(ROBINHOOD_MAINNET), testnet: logAddresses(ROBINHOOD_TESTNET) };
 
 const rpcError = (id: RpcCall["id"], message: string) => ({ jsonrpc: "2.0", id: id ?? null, error: { code: -32600, message } });
 
@@ -31,15 +32,17 @@ export async function POST(request: Request): Promise<Response> {
   } catch {
     return Response.json(rpcError(null, "invalid JSON"), { status: 400 });
   }
+  const mainnet = new URL(request.url).searchParams.get("network") === "mainnet";
   const calls = (Array.isArray(body) ? body : [body]) as RpcCall[];
   if (calls.length === 0 || calls.length > MAX_BATCH) return Response.json(rpcError(null, "batch size out of range"), { status: 400 });
   for (const call of calls) {
-    const reason = callRefusal(call, LOG_ADDRESSES);
+    const reason = callRefusal(call, mainnet ? LOG_ADDRESSES.mainnet : LOG_ADDRESSES.testnet);
     if (reason) return Response.json(rpcError(call.id, reason), { status: 403 });
   }
 
   const { env } = await getCloudflareContext({ async: true });
-  const upstream = (env as unknown as { PRIVATE_RPC_URL?: string }).PRIVATE_RPC_URL;
+  const secrets = env as unknown as { PRIVATE_RPC_URL?: string; MAINNET_RPC_URL?: string };
+  const upstream = mainnet ? secrets.MAINNET_RPC_URL : secrets.PRIVATE_RPC_URL;
   if (!upstream) return Response.json(rpcError(null, "RPC not configured"), { status: 503 });
 
   try {

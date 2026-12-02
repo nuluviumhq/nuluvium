@@ -20,11 +20,11 @@ export default function Page() {
           { icon: "eye", title: "Private from the public, not from Robinhood", children: <p>Robinhood runs the chain&#39;s sequencer and issues the stock tokens. It can see and block every address. Nuluvium hides the link between your trades from other readers of the chain.</p> },
           { icon: "flag", title: "The issuer controls stock tokens", children: <p>The stock token contract lets its issuer pause, block or burn tokens at any address, fresh addresses included. Nuluvium cannot prevent that. USDG can also be frozen by its issuer.</p> },
           { icon: "crowd", title: "Privacy needs a crowd", children: <p>Fresh addresses only hide you among the other people using the pool. While few people use it, it is easier to guess which deposit paid for which piece. More pieces over a longer window make the guess harder.</p> },
-          { icon: "lock", title: "Not audited yet", children: <p>Nuluvium&#39;s Router, relayer registry and services have not had an independent audit yet. Deposits are capped until one is published. Smart contracts can fail, and you can lose money.</p> },
+          { icon: "lock", title: "Not audited yet", children: <p>Nuluvium&#39;s Router, relayer registry and services have not had an independent audit yet, and mainnet deposits are not capped. Smart contracts can fail, and you can lose money: deposit only what you can afford to lose.</p> },
         ]} />
       </DocSection>
-      <DocSection n={3} title="Testnet">
-        <p>Everything here runs on Robinhood Chain testnet with test tokens that have no value. Do not send real funds to these addresses.</p>
+      <DocSection n={3} title="Mainnet and practice mode">
+        <p>The app runs on Robinhood Chain mainnet with real USDG. Practice mode runs the same flow on testnet with test tokens that have no value; never send real funds to the testnet addresses. Both sets of addresses are on <a className="text-link" href="/docs/contracts">Contracts</a>.</p>
       </DocSection>
     </DocsPage>
   );

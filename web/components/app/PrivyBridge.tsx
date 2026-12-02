@@ -7,10 +7,10 @@
 // (components/app/session.tsx), so Privy never learns the fresh addresses.
 
 import { PrivyProvider, useLoginWithEmail, usePrivy, useWallets } from "@privy-io/react-auth";
-import { ROBINHOOD_TESTNET } from "@nuluvium/sdk/config";
+import { ROBINHOOD_MAINNET, ROBINHOOD_TESTNET } from "@nuluvium/sdk/config";
 import { useEffect, useRef } from "react";
 import { defineChain } from "viem";
-import { EXPLORER } from "@/lib/contracts";
+import { NETWORKS, activeNetworkId } from "@/lib/network";
 import type { PrivyState } from "@/lib/privyState";
 import type { Eip1193Provider } from "@/lib/wallet";
 
@@ -18,14 +18,23 @@ import type { Eip1193Provider } from "@/lib/wallet";
 const PRIVY_APP_ID = "cmwj3uikb01710hlb335r8ifo";
 
 // Reads and broadcasts go through this site's /api/rpc (some ISPs block *.robinhood.com).
+const robinhoodMainnet = defineChain({
+  id: ROBINHOOD_MAINNET.chainId,
+  name: "Robinhood Chain",
+  nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+  rpcUrls: { default: { http: [`${window.location.origin}/api/rpc${NETWORKS.mainnet.rpcQuery}`] } },
+  blockExplorers: { default: { name: "Explorer", url: NETWORKS.mainnet.explorer } },
+});
 const robinhoodTestnet = defineChain({
   id: ROBINHOOD_TESTNET.chainId,
   name: "Robinhood Chain Testnet",
   nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
   rpcUrls: { default: { http: [`${window.location.origin}/api/rpc`] } },
-  blockExplorers: { default: { name: "Explorer", url: EXPLORER } },
+  blockExplorers: { default: { name: "Explorer", url: NETWORKS.practice.explorer } },
   testnet: true,
 });
+// The embedded wallet starts on the network chosen in the app (lib/network.ts).
+const activeChain = activeNetworkId() === "mainnet" ? robinhoodMainnet : robinhoodTestnet;
 
 function Publisher({ onState }: { onState: (state: PrivyState) => void }) {
   const privy = usePrivy();
@@ -83,8 +92,8 @@ export default function PrivyBridge({ onState }: { onState: (state: PrivyState) 
         appearance: { theme: "light", accentColor: "#0c3628", walletChainType: "ethereum-only", landingHeader: "Log in to Nuluvium" },
         // An email login gets an embedded wallet for deposits; an external wallet login does not.
         embeddedWallets: { ethereum: { createOnLogin: "users-without-wallets" }, showWalletUIs: true },
-        defaultChain: robinhoodTestnet,
-        supportedChains: [robinhoodTestnet],
+        defaultChain: activeChain,
+        supportedChains: [robinhoodMainnet, robinhoodTestnet],
       }}
     >
       <Publisher onState={onState} />

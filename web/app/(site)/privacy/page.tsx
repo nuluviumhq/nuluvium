@@ -16,7 +16,7 @@ export default function Page() {
         draft="Draft · 16 Nov 2026"
         title="Privacy"
         lead="What Nuluvium hides, from whom, and what it keeps."
-        notice="This is placeholder text for the testnet. It is not legal advice and must be replaced by reviewed terms before launch."
+        notice="This is a draft, not yet reviewed by a lawyer. It is not legal advice and will be replaced by reviewed text."
         sections={[
           { title: "What is hidden", text: <>The link between your wallet and your trades, between the pieces of one order, and the timing pattern of your orders, from other people reading the chain.</> },
           { title: "What is not hidden", text: <>Each piece is a public swap. Robinhood, which runs the chain&#39;s sequencer and issues the stock tokens, can see every address and can block any of them. Nuluvium does not promise privacy from them.</> },

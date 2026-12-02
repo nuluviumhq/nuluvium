@@ -4,7 +4,7 @@ import { DocSection, DocsPage } from "@/components/docs";
 
 export const metadata: Metadata = {
   title: "Getting started · Docs",
-  description: "Log in with email or a wallet, get test USDG and make your first deposit on Robinhood Chain testnet.",
+  description: "Log in with email or a wallet, add USDG and make your first deposit on Robinhood Chain.",
 };
 
 export default function Page() {
@@ -13,7 +13,8 @@ export default function Page() {
       <DocSection n={1} title="What you need">
         <ul>
           <li>An email address, or a browser wallet such as MetaMask or Rabby.</li>
-          <li>A little testnet ETH for the gas of your own transactions (getting test USDG, approving, depositing). Get it from the faucet at <code>faucet.testnet.chain.robinhood.com</code>.</li>
+          <li>USDG on Robinhood Chain, and a little ETH there for the gas of your own transactions (approving, depositing).</li>
+          <li>Or nothing at all: practice mode runs on testnet with free test tokens. Switch to Practice in the app&#39;s sidebar.</li>
           <li>To be somewhere Nuluvium is offered. See <Link className="text-link" href="/docs/fees-and-limits">Fees and limits</Link>.</li>
         </ul>
       </DocSection>
@@ -23,14 +24,15 @@ export default function Page() {
         <p><strong>With a wallet,</strong> it asks you to sign a message called &quot;Nuluvium key&quot;. It is not a transaction and costs nothing. The signature becomes your Nuluvium keys, in your browser. The first time, the app asks you to sign twice: it checks that your wallet signs the same way each time, so the same wallet always gives the same keys.</p>
         <p>Either way, your keys are made in your browser and never sent to a server.</p>
       </DocSection>
-      <DocSection n={3} title="Add the testnet">
-        <p>The app asks your wallet to add Robinhood Chain Testnet (chain 46630) and to switch to it. The network it adds reads the chain through Nuluvium&#39;s own RPC address, so it works on networks that block robinhood.com. With an email login the wallet is already on the testnet.</p>
+      <DocSection n={3} title="Add the network">
+        <p>The app asks your wallet to add Robinhood Chain (chain 4663) and to switch to it; in practice mode, Robinhood Chain Testnet (chain 46630). The network it adds reads the chain through Nuluvium&#39;s own RPC address, so it works on networks that block robinhood.com. With an email login the wallet is already on the right network.</p>
       </DocSection>
-      <DocSection n={4} title="Get test funds">
-        <p>On the Overview, choose Get test funds. The Nuluvium faucet sends 100 tUSDG, a mock of USDG for the testnet, to your wallet, plus a little testnet ETH for gas when the wallet has almost none. You sign nothing and pay nothing. It works once a day per wallet; more ETH is at the official faucet, faucet.testnet.chain.robinhood.com.</p>
+      <DocSection n={4} title="Add funds">
+        <p>Send USDG and a little ETH on Robinhood Chain to the wallet you logged in with; the Overview shows its address. With an email login, that is the wallet Privy made for you.</p>
+        <p>In practice mode, choose Get test funds instead: the Nuluvium faucet sends 100 tUSDG and a little testnet ETH, once a day per wallet. You sign nothing and pay nothing.</p>
       </DocSection>
       <DocSection n={5} title="Deposit">
-        <p>Enter an amount, up to 1,000 tUSDG per deposit, and choose Deposit. Your wallet asks for two transactions: an approval for the pool to take the tUSDG, then the deposit itself.</p>
+        <p>Enter an amount and choose Deposit. Before the first mainnet deposit, the app shows what to know: real money, contracts not audited yet, and that you can always take a deposit back yourself. Then your wallet asks for two transactions: an approval for the pool to take the USDG, then the deposit itself.</p>
         <p>Every deposit is a separate note in your shielded balance. Only your keys can spend it.</p>
       </DocSection>
       <DocSection n={6} title="Wait for approval">

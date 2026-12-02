@@ -5,13 +5,13 @@ import Link from "next/link";
 import { ArrowIcon } from "@/components/icons";
 import type { CSSProperties } from "react";
 
-type Section = "agents" | "product" | "why" | "docs";
+type Section = "agents" | "product" | "why" | "docs" | "updates";
 
 /** Banner shown on the landing page only. */
 export function Banner() {
   return (
-    <Link className="banner" href="/app">
-      <span>Nuluvium runs on testnet with test tokens. Figures on this site are examples</span>
+    <Link className="banner" href="/updates/live-on-mainnet">
+      <span>Nuluvium is live on Robinhood Chain mainnet. Read the launch notes</span>
       <ArrowIcon />
     </Link>
   );
@@ -46,6 +46,7 @@ export function SiteHeader({ current, solid = false }: { current?: Section; soli
           {link("product", "/product", "Product")}
           {link("why", "/why", "Why")}
           {link("docs", "/docs", "Docs")}
+          {link("updates", "/updates", "Updates")}
           <Link className="button" href="/app">Go to app</Link>
         </nav>
       </div>
@@ -134,13 +135,13 @@ export function SiteFooter() {
           <img className="art" src="/assets/footer.jpg" alt="" />
           <div className="inner top">
             <h2>The privacy layer for<br />onchain stocks</h2>
-            <nav aria-label="Footer"><Link href="/for-agents">Agents</Link><Link href="/product">Product</Link><Link href="/why">Why</Link><Link href="/docs">Docs</Link><Link href="/stats">Stats</Link></nav>
+            <nav aria-label="Footer"><Link href="/for-agents">Agents</Link><Link href="/product">Product</Link><Link href="/why">Why</Link><Link href="/docs">Docs</Link><Link href="/updates">Updates</Link><Link href="/stats">Stats</Link></nav>
           </div>
           <div className="dash"></div>
           <div className="inner bottom">
             <div>
               <span className="wordmark">Nuluvium</span>
-              <p className="legal">© 2026 Nuluvium<i>·</i><Link href="/terms">Terms</Link><i>·</i><Link href="/privacy">Privacy</Link><i>·</i><Link href="/app/proof">Known limits</Link><i>·</i>Testnet, test tokens<i>·</i>Not affiliated with Robinhood</p>
+              <p className="legal">© 2026 Nuluvium<i>·</i><Link href="/terms">Terms</Link><i>·</i><Link href="/privacy">Privacy</Link><i>·</i><Link href="/app/proof">Known limits</Link><i>·</i>Mainnet, not audited yet<i>·</i>Not affiliated with Robinhood</p>
             </div>
             <p className="legal"><a href="https://x.com/nuluviumhq" target="_blank" rel="noreferrer">X</a><i>·</i><a href="https://github.com/nuluviumhq/nuluvium" target="_blank" rel="noreferrer">GitHub</a><i>·</i><Link href="/app/proof">Contracts</Link></p>
           </div>
