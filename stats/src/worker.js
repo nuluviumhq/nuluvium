@@ -1,4 +1,6 @@
-// Nuluvium stats Worker (Robinhood Chain testnet). Public numbers only, totals over everyone.
+// Nuluvium stats Worker (Robinhood Chain testnet, and mainnet with --env mainnet). Public numbers
+// only, totals over everyone. While the crowd is below MIN_DEPOSITORS_FOR_DETAIL distinct depositors,
+// the 24 h / 7 d windows, the per-token split and the piece sizes are withheld (src/privacy.js).
 //   cron (every 10 min): reads new pool and Router events since the last run (one eth_getLogs per
 //          10,000 blocks), adds them to running totals in KV (src/totals.js), then computes the
 //          summary with the current pool balance, the ASP's approved set and the relayer's fee and
@@ -10,6 +12,7 @@
 
 import { createPublicClient, defineChain, http, parseAbi, parseAbiItem } from "viem";
 import { toJson } from "./aggregate.js";
+import { countDepositors, withholdDetail } from "./privacy.js";
 import { addEvent, emptyTotals, fromEvents, prune, summarize } from "./totals.js";
 
 const EVENTS = [
@@ -129,9 +132,13 @@ async function runOnce(env) {
   const relayers = relayerUrls.map((url, index) => ({ url, name: quotes[index]?.name ?? null, address: quotes[index]?.relayer ?? null, ethBalance: relayerEth[index] ?? null }));
 
   const symbols = JSON.parse(env.TOKEN_SYMBOLS);
-  const totals = summarize(running, { symbols, approvedSet, now });
+  const totals = withholdDetail(summarize(running, { symbols, approvedSet, now }), {
+    depositors: countDepositors(running),
+    minDepositors: Number(env.MIN_DEPOSITORS_FOR_DETAIL ?? 0),
+  });
   const summary = toJson({
-    network: "Robinhood Chain testnet",
+    network: env.NETWORK_NAME ?? "Robinhood Chain testnet",
+    chainId: Number(env.CHAIN_ID),
     updatedAt: now,
     block: latest,
     scannedTo: running.lastBlock,

@@ -48,3 +48,18 @@ Entrypoint `OWNER_ROLE` and the deployer holds none (checked on chain).
 | Relayer 2 | https://relayer2-mainnet.nuluvium.com | darkpool-relayer-2-mainnet |
 
 Relayer fee: 0.10 USDG per piece (minimum fee; gas costs about 0.08 USDG worth at 0.02 gwei). No protocol fee on Router v1.
+
+## Stats Worker (mainnet)
+
+`stats/` with `--env mainnet`: Worker darkpool-stats-mainnet at https://stats-mainnet.nuluvium.com (`GET /stats`),
+own KV namespace, cron every 10 minutes, secret `PRIVATE_RPC_URL` (Alchemy mainnet). Same JSON as the testnet
+Worker at stats.nuluvium.com, plus `chainId`, `network` = "Robinhood Chain" and a `detail` block. Amounts are
+decimal strings in token units (USDG has 6 decimals). Router v1, so `protocol` stays at zero.
+
+While fewer than 5 distinct addresses have deposited (`MIN_DEPOSITORS_FOR_DETAIL`), `detail.shown` is false and
+`routed["24h"]`, `routed["7d"]`, `routed.all.byToken` and `pieceSizes` are `null`: with a tiny crowd they would
+describe one person's pieces. All-time totals, `crowd`, `flows`, `cleanFunds`, `relayer` and `headline` stay.
+The web page shows "shown once 5 depositors have used the pool" in place of those parts.
+
+Deploy (ask the user first): `cd stats && npx -y wrangler@4 secret put PRIVATE_RPC_URL --env mainnet`, then
+`npx -y wrangler@4 deploy --env mainnet`. The first runs catch up from block 127,286,634 (350,000 blocks per run).
