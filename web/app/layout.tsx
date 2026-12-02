@@ -16,8 +16,6 @@ export const metadata: Metadata = {
   title: { default: "Nuluvium | The privacy layer for onchain stocks", template: "%s | Nuluvium" },
   description:
     "Nuluvium is the privacy layer for onchain stocks on Robinhood Chain. Trades by you or your agents don't trace back to you.",
-  // Testnet build with sample data: keep it out of search engines.
-  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
