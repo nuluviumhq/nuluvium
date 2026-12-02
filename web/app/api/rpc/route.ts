@@ -9,7 +9,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { isBlockedCountry } from "@/lib/geo";
 // The config entry only: the full SDK pulls in snarkjs/WebAssembly, which Workers cannot compile.
 import { ROBINHOOD_MAINNET, ROBINHOOD_TESTNET } from "@nuluvium/sdk/config";
-import { MAX_BATCH, MAX_BODY_BYTES, callRefusal, logAddresses, originRefusal, type RpcCall } from "@/lib/rpcPolicy";
+import { MAX_BATCH, MAX_BODY_BYTES, MAX_LOG_RANGE, callRefusal, logAddresses, originRefusal, type RpcCall } from "@/lib/rpcPolicy";
 
 // ?network=mainnet reads mainnet (MAINNET_RPC_URL); without it, testnet for practice mode (PRIVATE_RPC_URL).
 const LOG_ADDRESSES = { mainnet: logAddresses(ROBINHOOD_MAINNET), testnet: logAddresses(ROBINHOOD_TESTNET) };
@@ -36,7 +36,7 @@ export async function POST(request: Request): Promise<Response> {
   const calls = (Array.isArray(body) ? body : [body]) as RpcCall[];
   if (calls.length === 0 || calls.length > MAX_BATCH) return Response.json(rpcError(null, "batch size out of range"), { status: 400 });
   for (const call of calls) {
-    const reason = callRefusal(call, mainnet ? LOG_ADDRESSES.mainnet : LOG_ADDRESSES.testnet);
+    const reason = mainnet ? callRefusal(call, LOG_ADDRESSES.mainnet, MAX_LOG_RANGE.mainnet) : callRefusal(call, LOG_ADDRESSES.testnet, MAX_LOG_RANGE.testnet);
     if (reason) return Response.json(rpcError(call.id, reason), { status: 403 });
   }
 

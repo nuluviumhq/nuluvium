@@ -7,7 +7,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronIcon, LogoutIcon } from "@/components/icons";
-import { NETWORKS, switchNetwork, type NetworkId } from "@/lib/network";
+import { switchNetwork } from "@/lib/network";
+import { NetworkSwitch } from "./NetworkSwitch";
 import { useNetwork } from "@/lib/useNetwork";
 import { useSession } from "./session";
 
@@ -35,20 +36,6 @@ function AccountChip({ onOpen }: { onOpen?: (event: React.MouseEvent<HTMLAnchorE
       </span>
       <ChevronIcon />
     </Link>
-  );
-}
-
-/** Mainnet or practice (testnet). Switching reloads the app on the other network. */
-function NetworkSwitch({ light = false }: { light?: boolean }) {
-  const network = useNetwork();
-  return (
-    <div className={light ? "net-switch on-light" : "net-switch"} role="group" aria-label="Network">
-      {(["mainnet", "practice"] as NetworkId[]).map((id) => (
-        <button key={id} type="button" aria-pressed={network.id === id} onClick={() => network.id !== id && switchNetwork(id)}>
-          {NETWORKS[id].label}
-        </button>
-      ))}
-    </div>
   );
 }
 

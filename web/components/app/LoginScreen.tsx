@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowIcon } from "@/components/icons";
 import type { PrivyState } from "@/lib/privyState";
 import { useNetwork } from "@/lib/useNetwork";
+import { NetworkSwitch } from "./NetworkSwitch";
 
 export type PhraseStep = { mode: "choose" } | { mode: "new"; phrase: string; saved: boolean } | { mode: "restore"; text: string };
 
@@ -145,7 +146,7 @@ export function LoginScreen(props: LoginScreenProps) {
         <div className="login-panel">
           <div className="login-top">
             <a className="text-link mono back" href="/"><ArrowIcon direction="left" />Back to site</a>
-            <span className="sample network">{network.label}</span>
+            <NetworkSwitch light />
           </div>
 
           <div className="login-form" ref={form}>

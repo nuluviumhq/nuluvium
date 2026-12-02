@@ -3,6 +3,8 @@
 // account 0), sends transactions through TESTNET_RPC_URL, forwards reads. Testnet only; the key is
 // public on purpose. Listens on 127.0.0.1 only.
 // Usage (from testnet/): node test-wallet-server.mjs   → http://127.0.0.1:8547
+// With --mainnet: answers as chain 4663 and forwards reads to MAINNET_RPC_URL, for login and page
+// checks only; it refuses to send transactions (the key is public, anything sent would be lost).
 
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
@@ -11,8 +13,10 @@ import { mnemonicToAccount } from "viem/accounts";
 
 const PORT = 8547;
 const account = mnemonicToAccount("test test test test test test test test test test test junk");
-const rpcUrl = readFileSync(new URL("../.dev.vars", import.meta.url), "utf8").match(/^TESTNET_RPC_URL=(.*)$/m)?.[1]?.trim();
-if (!rpcUrl) throw new Error("TESTNET_RPC_URL missing in .dev.vars");
+const MAINNET = process.argv.includes("--mainnet");
+const rpcVar = MAINNET ? "MAINNET_RPC_URL" : "TESTNET_RPC_URL";
+const rpcUrl = readFileSync(new URL("../.dev.vars", import.meta.url), "utf8").match(new RegExp(`^${rpcVar}=(.*)$`, "m"))?.[1]?.trim();
+if (!rpcUrl) throw new Error(`${rpcVar} missing in .dev.vars`);
 const chain = defineChain({ id: 46_630, name: "Robinhood Chain Testnet", nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, rpcUrls: { default: { http: [rpcUrl] } } });
 const wallet = createWalletClient({ account, chain, transport: http(rpcUrl) });
 
@@ -29,13 +33,14 @@ async function handle(method, params = []) {
     case "eth_accounts":
       return [account.address];
     case "eth_chainId":
-      return "0xb626";
+      return MAINNET ? "0x1237" : "0xb626";
     case "wallet_switchEthereumChain":
     case "wallet_addEthereumChain":
       return null;
     case "personal_sign":
       return account.signMessage({ message: { raw: params[0] } });
     case "eth_sendTransaction": {
+      if (MAINNET) throw Object.assign(new Error("test wallet: no transactions on mainnet"), { code: 4001 });
       const [tx] = params;
       const hash = await wallet.sendTransaction({
         to: tx.to,
@@ -66,4 +71,4 @@ createServer(async (request, response) => {
     response.setHeader("content-type", "application/json");
     response.end(JSON.stringify({ error: { code: error.code ?? -32000, message: error.shortMessage ?? error.message } }));
   }
-}).listen(PORT, "127.0.0.1", () => console.log(`Test wallet ${account.address} on http://127.0.0.1:${PORT}`));
+}).listen(PORT, "127.0.0.1", () => console.log(`Test wallet ${account.address} (${MAINNET ? "mainnet, read-only" : "testnet"}) on http://127.0.0.1:${PORT}`));

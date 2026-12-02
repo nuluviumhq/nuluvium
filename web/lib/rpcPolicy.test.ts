@@ -35,3 +35,10 @@ test("logs: only our contracts, explicit hex blocks, at most 10,000 blocks", () 
   assert.match(logs(CONTRACTS.router, "0x1", "0x2712")!, /too large/);
   assert.match(logs(CONTRACTS.router, "0x10", "0x1")!, /too large/);
 });
+
+test("mainnet allows log ranges up to 1,000,000 blocks", () => {
+  const call = (span: bigint) => ({ method: "eth_getLogs", params: [{ address: [...LOGS][0], fromBlock: "0x1", toBlock: `0x${(1n + span).toString(16)}` }] });
+  assert.equal(callRefusal(call(999_999n), LOGS, 1_000_000n), null);
+  assert.equal(callRefusal(call(1_000_000n), LOGS, 1_000_000n), "log range too large");
+  assert.equal(callRefusal(call(10_000n), LOGS), "log range too large");
+});

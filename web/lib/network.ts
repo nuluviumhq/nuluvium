@@ -4,7 +4,7 @@
 //
 // Plain data with no SDK import: server code and site pages may import it.
 
-import type { TradableToken } from "./tokens";
+import type { TradableToken } from "./tokens.ts";
 
 export type NetworkId = "mainnet" | "practice";
 
@@ -22,6 +22,8 @@ export interface NetworkInfo {
   rpcQuery: string;
   /** Approved-set provider: the published clean-funds lists. */
   aspUrl: string;
+  /** Blocks per eth_getLogs query through /api/rpc (lib/rpcPolicy.ts MAX_LOG_RANGE). */
+  logChunk: bigint;
   /** Protocol fee in basis points of each piece: Router v2 on testnet takes 0.1%, Router v1 on mainnet none. */
   protocolFeeBps: bigint;
   /** Test funds (faucet) exist only in practice. */
@@ -75,6 +77,7 @@ export const NETWORKS: Record<NetworkId, NetworkInfo> = {
     // *.robinhood.com, so it opens where that domain is blocked.
     explorer: "https://robinhoodchain.blockscout.com",
     rpcQuery: "?network=mainnet",
+    logChunk: 1_000_000n,
     protocolFeeBps: 0n,
     aspUrl: "https://asp-mainnet.nuluvium.com",
     faucet: false,
@@ -88,6 +91,7 @@ export const NETWORKS: Record<NetworkId, NetworkInfo> = {
     usdg: "tUSDG",
     explorer: "https://explorer.testnet.chain.robinhood.com",
     rpcQuery: "",
+    logChunk: 10_000n,
     protocolFeeBps: 10n,
     aspUrl: "https://asp.nuluvium.com",
     faucet: true,

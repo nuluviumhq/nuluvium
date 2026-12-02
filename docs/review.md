@@ -1,8 +1,9 @@
 # Review guide
 
 For anyone checking Nuluvium: how to build and test everything, what each claim rests on, who holds
-which key and what it can do, and what is not done yet. Testnet only (Robinhood Chain testnet,
-test tokens). Last checked 2026-11-18 from a fresh clone.
+which key and what it can do, and what is not done yet. Live on Robinhood Chain mainnet since
+2026-12-01 (addresses and services: [mainnet.md](mainnet.md)); testnet stays as a practice mode. The
+build steps were last checked 2026-11-18 from a fresh clone.
 
 ## Build and test
 
@@ -96,7 +97,10 @@ that makes HTTP calls only, so ws is not reachable. The same `ws`/`underscore` o
 
 ## Keys and what they can do
 
-Testnet. Since 2026-11-21 the owner roles are held by a Safe 2-of-2; the other roles are single keys.
+Mainnet has the same roles: a Safe 2-of-2 `0x6989…9dd6` owns Router v1 and holds the Entrypoint
+`OWNER_ROLE`, the deployer holds none, and the postman and the two relayers are single keys; there is
+no faucet and no relayer registry ([mainnet.md](mainnet.md)). The table below is testnet, where the
+owner roles have been held by a Safe 2-of-2 since 2026-11-21.
 
 | Key | Holds | Can | Cannot |
 |---|---|---|---|
@@ -114,13 +118,14 @@ tokens already on a fresh address stay under that address's key.
 - Router owner and Entrypoint owner: a Safe 2-of-2 on testnet since 2026-11-21; the deployer holds neither role. Mainnet: the same setup.
 - Two relayers, both run by Nuluvium: one going down no longer stops pieces, but together they can
   still censor. Independent operators are a later step.
-- Testnet has no Uniswap: quotes come from a stand-in for the fixed-price mock router. The real
-  QuoterV2 path is the same call; the listing script reads it on mainnet (`setPoolFee` per token at
+- Testnet has no Uniswap: quotes come from a stand-in for the fixed-price mock router. Mainnet uses
+  the real QuoterV2 through the same call; the listing script reads it there (`setPoolFee` per token at
   the tier that gives the most tokens for 1,000 USDG).
 - The gas float alert is a Telegram message from each relayer's cron, sent only once the bot token
   and chat id are set as Worker secrets.
 - The web app has no UI tests; its tests cover pure logic (country check, chain reads, RPC policy).
-- No independent audit yet; deposits stay capped until there is one.
+- No independent audit yet. Mainnet deposits are not capped (decided 2026-12-02); the app shows a
+  risk notice before a wallet's first mainnet deposit. Practice mode keeps its caps.
 - Source-of-funds screening goes one hop back only: USDG that passed through a clean wallet first is not traced. It relies on Alchemy's transfers API (`alchemy_getAssetTransfers`); on another RPC the trace fails and deposits wait (fail closed).
 - Approved sets are pinned to IPFS through one service (Pinata, free plan: 500 files). Mainnet: a second pin (another service or our own node).
 - The ASP and the stats Worker keep one KV entry per deposit (the ASP's `scan`, the stats `deposits` list). That grows with deposits, not swaps, and deposits are capped; fine for the beta, not for open deposits.

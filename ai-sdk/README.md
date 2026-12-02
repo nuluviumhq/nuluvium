@@ -9,7 +9,7 @@ over stdio and returns its tools for `generateText` or `streamText`. The agent's
 machine: it goes only to the local server process, which makes the keys, the proofs and the order
 schedule there.
 
-**Robinhood Chain testnet only, with test tokens. Not audited.**
+**Robinhood Chain mainnet with real USDG by default; testnet for practice. Not audited: give the agent only what it may lose.**
 
 ## Install
 
@@ -33,7 +33,7 @@ try {
     model: anthropic("claude-sonnet-5-5"),
     tools: nuluvium.tools,
     stopWhen: stepCountIs(5),
-    prompt: "Show my shielded balance, then buy 10 USDG of MSTK in 3 pieces over 10 minutes.",
+    prompt: "Show my shielded balance, then buy 10 USDG of NVDA in 3 pieces over 10 minutes.",
   });
   console.log(text);
 } finally {
@@ -48,8 +48,8 @@ again later) until the order window has passed.
 
 | Variable | |
 |---|---|
-| `NULUVIUM_MNEMONIC` | Required. The agent's own BIP-39 secret (twelve words). Use a new testnet one, never a real wallet's. |
-| `NULUVIUM_NETWORK` | Default `robinhood-testnet`. |
+| `NULUVIUM_MNEMONIC` | Required. The agent's own BIP-39 secret (twelve words). Use new words made for the agent, never a real wallet's. |
+| `NULUVIUM_NETWORK` | `robinhood-mainnet` (default, real USDG, 21 stock tokens) or `robinhood-testnet` (test USDG and the mock stock MSTK). |
 | `NULUVIUM_RPC_URL` | Optional own RPC, where your network blocks robinhood.com. |
 
 `createNuluviumTools({ mnemonic, network, rpcUrl, relayers, home })` takes the same settings as options.
@@ -61,7 +61,7 @@ again later) until the order window has passed.
 
 ## Limits
 
-- Testnet only; test USDG and a mock stock token (MSTK). Nothing here has real value.
+- Mainnet uses real USDG and has no deposit cap. Practise on testnet first (`NULUVIUM_NETWORK=robinhood-testnet`).
 - The contracts and services are not audited.
 - A deposit is public. What the agent buys with it afterwards is not linked to it.
 - Privacy is from other readers of the chain, not from Robinhood.

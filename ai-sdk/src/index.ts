@@ -3,7 +3,8 @@
 // goes only to that local process; nothing here sends it anywhere else.
 //
 // Tools: get_balance, deposit, route_order, cancel_order, get_orders, get_fills (see the MCP docs:
-// https://github.com/nuluviumhq/nuluvium/blob/main/docs/mcp.md). Robinhood Chain testnet only.
+// https://github.com/nuluviumhq/nuluvium/blob/main/docs/mcp.md). Robinhood Chain mainnet by default
+// (real USDG), testnet with NULUVIUM_NETWORK=robinhood-testnet.
 
 import { createMCPClient, type MCPClient } from "@ai-sdk/mcp";
 import { StdioMCPTransport } from "@ai-sdk/mcp/mcp-stdio";
@@ -11,7 +12,7 @@ import { StdioMCPTransport } from "@ai-sdk/mcp/mcp-stdio";
 export interface NuluviumToolsOptions {
   /** The agent's BIP-39 secret. Default: process.env.NULUVIUM_MNEMONIC. */
   mnemonic?: string;
-  /** Network name. Default: process.env.NULUVIUM_NETWORK, else "robinhood-testnet". */
+  /** "robinhood-mainnet" (real USDG) or "robinhood-testnet". Default: process.env.NULUVIUM_NETWORK, else mainnet (the server's default). */
   network?: string;
   /** Own RPC URL (may hold an API key; passed to the local server only). */
   rpcUrl?: string;
@@ -19,7 +20,7 @@ export interface NuluviumToolsOptions {
   relayers?: string[];
   /** Folder for the order schedule. Default: ~/.nuluvium (set by the server). */
   home?: string;
-  /** Command that starts the MCP server. Default: npx -y @nuluvium/mcp@0.1 */
+  /** Command that starts the MCP server. Default: npx -y @nuluvium/mcp@0.3 */
   command?: string;
   args?: string[];
 }
@@ -58,7 +59,7 @@ export async function createNuluviumTools(options: NuluviumToolsOptions = {}): P
   const mnemonic = options.mnemonic ?? process.env.NULUVIUM_MNEMONIC;
   if (!mnemonic) throw new Error("Set NULUVIUM_MNEMONIC (the agent's BIP-39 secret) or pass { mnemonic }.");
   const command = options.command ?? "npx";
-  const args = options.args ?? ["-y", "@nuluvium/mcp@0.1"];
+  const args = options.args ?? ["-y", "@nuluvium/mcp@0.3"];
   const client = await createMCPClient({
     transport: new StdioMCPTransport({
       command,

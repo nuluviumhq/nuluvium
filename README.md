@@ -7,13 +7,14 @@ The privacy layer for onchain stocks on Robinhood Chain.
 Nuluvium routes stock token orders for people and AI agents through fresh addresses, paid from a
 shielded USDG balance, so trades do not trace back to the wallet or the strategy behind them.
 
-- Site and app (testnet): https://nuluvium.com
+- Site and app (mainnet, with a practice mode on testnet): https://nuluvium.com
 - Docs: https://nuluvium.com/docs
 - Reviewing the code? Start with [docs/review.md](docs/review.md): how to build and test everything,
   what each claim rests on, who holds which key, and the known gaps.
 
-> **Testnet only, not audited.** Everything here runs on Robinhood Chain testnet with test tokens.
-> Do not use it with real funds.
+> **Live on Robinhood Chain mainnet, not audited.** Deposits are real USDG and are not capped:
+> deposit only what you can afford to lose. A deposit can always be taken back by the wallet that made
+> it. Testnet stays open as a practice mode with test tokens.
 
 ## How it works
 
@@ -21,17 +22,17 @@ shielded USDG balance, so trades do not trace back to the wallet or the strategy
    [Privacy Pools](https://github.com/0xbow-io/privacy-pools-core) v1.3.0 whose contracts and
    circuits are used unchanged.
 2. **Screen.** An approved-set provider checks every deposit (sanctions list, the stock token
-   issuer's blocklist, a denylist, deposit caps) and posts the root of the approved set on chain.
+   issuer's blocklist, a denylist; caps in practice mode) and posts the root of the approved set on chain.
 3. **Prove.** For each piece of an order, the client makes a zero-knowledge proof that it owns an
    approved deposit, without saying which one.
 4. **Route.** A relayer sends the proof to the Nuluvium Router, which releases the piece's USDG,
    swaps it on a public Uniswap v3 pool and sends the stock tokens to a fresh address.
 
-Relayers bond NLV in a relayer registry (tNLV, a no-value test token, on testnet), and clients pick
-them from it. Each piece pays the relayer's gas fee plus a 0.1% protocol fee in USDG: half to the
-relayer that sent it, half to the treasury Safe. Traders never hold, pay or prove NLV; only relayer
-operators earn, for the pieces they send. In v1, removing a relayer or slashing its bond is a
-decision of the Safe signers, not automatic.
+On mainnet (Router v1) each piece pays only the relayer's gas fee, 0.10 USDG today, and the app and
+SDK use Nuluvium's two relayers. On testnet, Router v2 also runs the planned relayer model: relayers
+bond NLV in a relayer registry (tNLV, a no-value test token), and each piece pays a 0.1% protocol fee
+in USDG, half to the relayer that sent it and half to the treasury Safe. Traders never hold, pay or
+prove NLV. In v1, removing a relayer or slashing its bond is a decision of the Safe signers.
 
 An order is split into pieces of random size at random times within a window. Readers of the chain
 see the pieces, not that they belong together or to whom.
@@ -107,11 +108,13 @@ The MCP server is on npm as [`@nuluvium/mcp`](https://www.npmjs.com/package/@nul
 `"command": "npx", "args": ["-y", "@nuluvium/mcp"]` to your MCP client (setup in [mcp/README.md](mcp/README.md)).
 With the Vercel AI SDK, [`@nuluvium/ai-sdk`](ai-sdk/README.md) starts the same server and returns its tools
 for `generateText({ tools })` (guide: [nuluvium.com/docs/agents/ai-sdk](https://nuluvium.com/docs/agents/ai-sdk)).
-Give the agent its own testnet mnemonic in its environment, never in a file:
+Give the agent its own mnemonic in its environment, never in a file. The server runs on mainnet
+(real USDG) by default; set `NULUVIUM_NETWORK=robinhood-testnet` to practise with test tokens:
 
 ```bash
-export NULUVIUM_MNEMONIC="twelve words of a new testnet mnemonic"
-export NULUVIUM_RPC_URL="https://your-testnet-rpc"   # optional, if your network blocks robinhood.com
+export NULUVIUM_MNEMONIC="twelve words made for the agent"
+export NULUVIUM_NETWORK="robinhood-mainnet"           # default; robinhood-testnet to practise
+export NULUVIUM_RPC_URL="https://your-rpc"            # optional, if your network blocks robinhood.com
 ```
 
 From a clone of this repository, the root `.mcp.json` runs the server from source instead. The server offers `get_balance`, `deposit`,
@@ -119,17 +122,18 @@ From a clone of this repository, the root `.mcp.json` runs the server from sourc
 
 ## Status
 
-Testnet build complete: shielded pool, approved-set provider, Router, relayers, SDK, MCP server and
-web app, each checked end to end on Robinhood Chain testnet ([docs/testnet.md](docs/testnet.md)).
-The relayer model (tNLV, RelayerRegistry, Router v2 with the protocol fee) is deployed on testnet.
-The owner roles (Router owner, registry owner, Entrypoint `OWNER_ROLE`) are held by a Safe 2-of-2
-([docs/review.md](docs/review.md)). Before mainnet: an independent audit, real stock tokens priced
-from Uniswap quotes, and relayers run by independent operators. Deposits are capped until the audit is published.
+Live on Robinhood Chain mainnet since 2026-12-01 ([docs/mainnet.md](docs/mainnet.md)): Privacy Pools
+v1.3.0 unchanged, Router v1 with 21 stock tokens priced from Uniswap v3, two relayers, the
+approved-set provider and the stats Worker. Open to everyone since 2026-12-02, with no deposit caps.
+The owner roles (Router owner, Entrypoint `OWNER_ROLE`) are held by a Safe 2-of-2 and the deployer
+holds no role ([docs/review.md](docs/review.md)). Testnet ran first and stays as a practice mode
+([docs/testnet.md](docs/testnet.md)); the relayer model (tNLV, RelayerRegistry, Router v2 with the
+protocol fee) runs there. Not done yet: an independent audit, and relayers run by independent operators.
 What changed and when: [CHANGELOG.md](CHANGELOG.md).
 
 ## Security
 
-Not audited. Do not use with real funds.
+Not audited. Deposit only what you can afford to lose; a deposit can always be taken back (`ragequit`).
 
 Found a vulnerability? Please report it privately through
 [Report a vulnerability](https://github.com/nuluviumhq/nuluvium/security/advisories/new)

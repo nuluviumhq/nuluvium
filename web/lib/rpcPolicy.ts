@@ -27,7 +27,12 @@ export const ALLOWED_METHODS = new Set([
 ]);
 export const MAX_BATCH = 20;
 export const MAX_BODY_BYTES = 64 * 1024;
-export const MAX_LOG_RANGE = 10_000n; // Alchemy's limit for eth_getLogs
+/**
+ * Largest eth_getLogs block range per upstream: Alchemy serves 10,000 blocks on Robinhood Chain testnet
+ * and 1,000,000 on mainnet (measured 2026-12-02; mainnet makes ~800,000 blocks a day). Every query must
+ * also name one of the Nuluvium contracts, which keeps the result small.
+ */
+export const MAX_LOG_RANGE = { testnet: 10_000n, mainnet: 1_000_000n } as const;
 
 /**
  * Contracts whose logs are served: the pool, the Router (v2 and the earlier ones, for history), and the Entrypoint for its RootUpdated
@@ -62,7 +67,7 @@ const blockNumber = (value: unknown): bigint | null => {
 };
 
 /** Null when a call may go upstream; otherwise why not. */
-export function callRefusal(call: RpcCall, allowedLogAddresses: Set<string>): string | null {
+export function callRefusal(call: RpcCall, allowedLogAddresses: Set<string>, maxLogRange: bigint = MAX_LOG_RANGE.testnet): string | null {
   if (typeof call.method !== "string" || !ALLOWED_METHODS.has(call.method)) return "method not allowed";
   if (call.method === "eth_getLogs") {
     const [filter] = (Array.isArray(call.params) ? call.params : []) as Array<{ address?: unknown; fromBlock?: unknown; toBlock?: unknown }>;
@@ -71,7 +76,7 @@ export function callRefusal(call: RpcCall, allowedLogAddresses: Set<string>): st
     const from = blockNumber(filter?.fromBlock);
     const to = blockNumber(filter?.toBlock);
     if (from === null || to === null) return "logs need explicit hex fromBlock and toBlock";
-    if (to < from || to - from >= MAX_LOG_RANGE) return "log range too large";
+    if (to < from || to - from >= maxLogRange) return "log range too large";
   }
   return null;
 }

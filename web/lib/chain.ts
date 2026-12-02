@@ -2,7 +2,7 @@
 // when needed, so the first page load stays small. Every read goes through our /api/rpc proxy.
 
 import type { NetworkConfig, UserKeys } from "@nuluvium/sdk";
-import { activeNetwork } from "./network";
+import { activeNetwork } from "./network.ts";
 import { reasonCode, type ReasonCode } from "./reasons.ts";
 
 // Browser only. Next replaces `typeof window` with "undefined" in server builds, so this branch and
@@ -11,12 +11,12 @@ import { reasonCode, type ReasonCode } from "./reasons.ts";
 export const sdk = (): Promise<typeof import("@nuluvium/sdk")> =>
   typeof window === "undefined" ? Promise.reject(new Error("The SDK runs in the browser only")) : import("@nuluvium/sdk");
 
-/** Config of the active network (lib/network.ts), with reads through /api/rpc (Alchemy behind it: 10,000 blocks per log query). */
+/** Config of the active network (lib/network.ts), with reads through /api/rpc and the proxy's log range for that network. */
 export async function browserConfig(): Promise<NetworkConfig> {
   const { ROBINHOOD_MAINNET, ROBINHOOD_TESTNET } = await sdk();
   const network = activeNetwork();
   const base = network.id === "mainnet" ? ROBINHOOD_MAINNET : ROBINHOOD_TESTNET;
-  return { ...base, rpcUrl: `${window.location.origin}/api/rpc${network.rpcQuery}`, logChunk: 10_000n };
+  return { ...base, rpcUrl: `${window.location.origin}/api/rpc${network.rpcQuery}`, logChunk: network.logChunk };
 }
 
 export type Approval = "approved" | "waiting" | "rejected";

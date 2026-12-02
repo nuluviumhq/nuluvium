@@ -2,7 +2,7 @@
 // mainnet, the mock stock MSTK in practice. Prices come from a QuoterV2 quote (lib/chain.ts quoteOut);
 // on testnet the quoter is a stand-in for the mock router, so the same code reads Uniswap on mainnet.
 
-import { activeNetwork } from "./network";
+import { activeNetwork } from "./network.ts";
 
 export interface TradableToken {
   symbol: string;

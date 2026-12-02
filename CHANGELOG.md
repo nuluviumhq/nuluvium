@@ -5,6 +5,11 @@ Package versions on npm are named where a release went out with the change.
 
 ## 2026-12-02
 
+- **@nuluvium/ai-sdk 0.2.0**: starts @nuluvium/mcp 0.3, so AI SDK agents run on mainnet by default
+  (`network: "robinhood-testnet"` or `NULUVIUM_NETWORK` to practise).
+- **Site and app open on mainnet.** The app runs on mainnet by default with real USDG and a practice
+  mode on testnet; a risk notice comes before the first mainnet deposit. Mainnet deposits are not
+  capped and need no invitation. New /updates page with the launch notes and a testnet recap.
 - **@nuluvium/mcp 0.3.0: mainnet by default.** The MCP server now runs on Robinhood Chain mainnet with
   real USDG unless `NULUVIUM_NETWORK=robinhood-testnet` is set (testnet stays as a practice mode).
   Mainnet has no deposit cap; testnet keeps 1,000 USDG per deposit. Fee on mainnet: 0.10 USDG per

@@ -1,6 +1,6 @@
 {
   "name": "@nuluvium/ai-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "Nuluvium tools for the Vercel AI SDK: private stock-token trades on Robinhood Chain for your agent",
   "license": "Apache-2.0",
