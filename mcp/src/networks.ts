@@ -18,6 +18,8 @@ export interface Network {
   explorer: string;
   /** Where to get gas on a testnet (shown when the deposit wallet has no ETH). */
   faucet?: string;
+  /** Largest deposit the network's approved-set provider accepts, in USDG units; none when unset. */
+  depositCap?: bigint;
   /** Where the circuit files are served (downloaded once when not on this machine). */
   artifactsUrl: string;
   tokens: Record<string, TradableToken>;
@@ -29,6 +31,8 @@ export const NETWORKS: Record<string, Network> = {
     config: ROBINHOOD_TESTNET,
     explorer: "https://explorer.testnet.chain.robinhood.com",
     faucet: "https://faucet.testnet.chain.robinhood.com",
+    // The testnet approved-set provider keeps its beta cap (asp/src/screen.js).
+    depositCap: 1_000n * 1_000_000n,
     artifactsUrl: "https://nuluvium.com/artifacts",
     tokens: {
       MSTK: {
@@ -39,13 +43,14 @@ export const NETWORKS: Record<string, Network> = {
       },
     },
   },
-  // Mainnet phase C (owner-only, small caps; docs/phase-c-plan.md). Real stock tokens: every one with
-  // a Uniswap v3 USDG pool (contracts/deployments/4663-tokens.json). Refused until the deploy block
-  // is set in the SDK config (ROBINHOOD_MAINNET.deployBlock).
+  // Mainnet (the default since 0.3.0): open to everyone, no deposit cap. Real stock tokens: every one
+  // with a Uniswap v3 USDG pool (contracts/deployments/4663-tokens.json).
   "robinhood-mainnet": {
     name: "Robinhood Chain mainnet",
     config: ROBINHOOD_MAINNET,
-    explorer: "https://explorer.mainnet.chain.robinhood.com",
+    // Blockscout, the explorer in viem's `robinhood` chain definition (checked 2026-12-02: it shows
+    // the shielded pool contract). Not on *.robinhood.com, so it opens where that domain is blocked.
+    explorer: "https://robinhoodchain.blockscout.com",
     artifactsUrl: "https://nuluvium.com/artifacts",
     tokens: {
       META: { symbol: "META", address: "0xc0D6457C16Cc70d6790Dd43521C899C87ce02f35", decimals: 18 },

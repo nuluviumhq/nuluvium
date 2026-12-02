@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Nuluvium MCP server (stdio). Runs on the agent's own machine: the secret, the notes and the
-// order schedule never leave it. Pieces are sent through the relayers active in the RelayerRegistry
-// (another one when one is down or refuses) to Router v2, which takes the relayer gas fee and a 0.1%
-// protocol fee from the USDG of each piece. The agent never holds or pays NLV.
+// order schedule never leave it. Pieces are sent through the network's relayers (another one when one
+// is down or refuses) to the Nuluvium Router, which takes the relayer fee (and on testnet's Router v2
+// a 0.1% protocol fee) from the USDG of each piece. The agent never holds or pays NLV.
 //
 // Environment:
 //   NULUVIUM_MNEMONIC   required. The agent's secret (BIP-39). Never printed or returned.
-//   NULUVIUM_NETWORK    default "robinhood-testnet"
+//   NULUVIUM_NETWORK    default "robinhood-mainnet" (real USDG); "robinhood-testnet" to practise
 //   NULUVIUM_RPC_URL    optional own RPC (may hold an API key; never printed)
 //   NULUVIUM_LOG_CHUNK  blocks per log query with NULUVIUM_RPC_URL (default 10000, Alchemy limit)
 //   NULUVIUM_RELAYERS   optional comma-separated relayer URLs instead of the registry's list (each
@@ -26,7 +26,7 @@ import { z } from "zod";
 import { depositAccount, depositSizeAdvice, depositUsdg, erc20Abi, keysFromMnemonic, planPieces, walletClientFor } from "../../sdk/src/index.ts";
 import { noteApproval, pickNote } from "./approval.ts";
 import { ensureArtifacts, missingArtifacts } from "./artifacts.ts";
-import { depositProblem } from "./deposit.ts";
+import { depositProblem, formatUsdg } from "./deposit.ts";
 import { Engine } from "./engine.ts";
 import { NETWORKS } from "./networks.ts";
 import { OrderStore, orderStatus, type StoredOrder } from "./store.ts";
@@ -39,9 +39,9 @@ const USDG = 1_000_000n;
 const MIN_PIECE = 1n * USDG;
 const START_DELAY_SECONDS = 30;
 
-const networkName = process.env.NULUVIUM_NETWORK ?? "robinhood-testnet";
+const networkName = process.env.NULUVIUM_NETWORK ?? "robinhood-mainnet";
 const baseNetwork = NETWORKS[networkName];
-if (!baseNetwork) throw new Error(`unknown NULUVIUM_NETWORK ${networkName}`);
+if (!baseNetwork) throw new Error(`unknown NULUVIUM_NETWORK ${networkName} (use ${Object.keys(NETWORKS).join(" or ")})`);
 if (baseNetwork.config.deployBlock === 0n) throw new Error(`${baseNetwork.name} is not deployed yet`);
 // Own RPC (e.g. Alchemy): needed where the public *.robinhood.com RPC is unreachable (some ISPs
 // block the domain) or rate-limited. Alchemy accepts at most 10,000 blocks per log query.
@@ -96,6 +96,8 @@ const store = new OrderStore(home, networkName);
 const engine = new Engine(network, keys, store, artifacts, prepareProver);
 
 const usdg = (units: bigint | string) => `${formatUnits(BigInt(units), 6)} USDG`;
+/** USDG units as a plain number with thousands separators, e.g. 1,000. */
+const usdgPlain = (units: bigint) => Number(formatUsdg(units)).toLocaleString("en-US");
 
 /** Deposit-size guidance for an odd amount (advice only; the deposit already went through). */
 function sizeNote(amount: bigint): { sizeNote?: string } {
@@ -154,7 +156,9 @@ async function walletFunds() {
   return { usdg: usdgBalance, eth };
 }
 
-const server = new McpServer({ name: "nuluvium", version: "0.2.1" });
+const depositCapText = network.depositCap ? ` Up to ${usdgPlain(network.depositCap)} USDG per deposit on this network.` : "";
+
+const server = new McpServer({ name: "nuluvium", version: "0.3.0" });
 
 server.registerTool(
   "get_balance",
@@ -191,14 +195,14 @@ server.registerTool(
   {
     title: "Deposit USDG into the shielded balance",
     description:
-      "Moves USDG from the agent's deposit wallet (see get_balance) into its shielded balance as a new note. The deposit itself is public: anyone can see this wallet deposited this amount; what the note pays for later is not linked to it. Sends two transactions (approve, deposit) and waits for them. The new note can pay for orders once the clean-funds check approves it, usually within a minute. Up to 1,000 USDG per deposit until the audit. Prefer a common size (10, 25, 50, 100, 250, 500 or 1,000 USDG): while few people use the pool, an odd amount is easier to pick out; split an odd amount into several deposits of common sizes.",
+      `Moves USDG from the agent's deposit wallet (see get_balance) into its shielded balance as a new note. The deposit itself is public: anyone can see this wallet deposited this amount; what the note pays for later is not linked to it. Sends two transactions (approve, deposit) and waits for them. The new note can pay for orders once the clean-funds check approves it, usually within a minute.${depositCapText} Prefer a common size (10, 25, 50, 100, 250, 500 or 1,000 USDG): while few people use the pool, an odd amount is easier to pick out; split an odd amount into several deposits of common sizes.`,
     inputSchema: {
-      usdgAmount: z.number().positive().describe("USDG to deposit (1 to 1,000)"),
+      usdgAmount: z.number().positive().describe(network.depositCap ? `USDG to deposit (1 to ${usdgPlain(network.depositCap)})` : "USDG to deposit (at least 1)"),
     },
   },
   safe(async ({ usdgAmount }) => {
     const amount = BigInt(Math.round(usdgAmount * 1e6));
-    const problem = depositProblem(amount, await walletFunds(), depositWallet.address, network.faucet);
+    const problem = depositProblem(amount, await walletFunds(), depositWallet.address, { cap: network.depositCap, faucet: network.faucet });
     if (problem) return failure(problem);
     const wallet = walletClientFor(network.config, depositWallet);
     const { note, tx } = await depositUsdg(engine.ctx.client, wallet, network.config, keys, amount);
@@ -220,7 +224,7 @@ server.registerTool(
     description:
       "Buys a stock token with shielded USDG, split into pieces of random size sent at random times inside the window. Each piece goes to its own fresh address, so the trades do not trace back to the agent's wallet. Returns at once; pieces are sent in the background (check with get_orders / get_fills). Privacy is from other readers of the chain, not from Robinhood.",
     inputSchema: {
-      token: z.string().describe("Symbol of an allowlisted stock token, e.g. MSTK on testnet"),
+      token: z.string().describe("Symbol of an allowlisted stock token, e.g. NVDA on mainnet or MSTK on testnet (see get_balance)"),
       usdgAmount: z.number().positive().describe("Total USDG to spend"),
       pieces: z.number().int().min(1).max(20).default(5).describe("How many pieces (1 to 20)"),
       windowMinutes: z.number().min(1).max(1440).default(10).describe("Spread the pieces over this many minutes"),

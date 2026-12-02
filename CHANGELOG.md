@@ -1,7 +1,15 @@
 # Changelog
 
-What changed in Nuluvium, newest first. Everything runs on Robinhood Chain testnet with test tokens.
+What changed in Nuluvium, newest first. Until 2026-12-01 everything ran on Robinhood Chain testnet with test tokens.
 Package versions on npm are named where a release went out with the change.
+
+## 2026-12-02
+
+- **@nuluvium/mcp 0.3.0: mainnet by default.** The MCP server now runs on Robinhood Chain mainnet with
+  real USDG unless `NULUVIUM_NETWORK=robinhood-testnet` is set (testnet stays as a practice mode).
+  Mainnet has no deposit cap; testnet keeps 1,000 USDG per deposit. Fee on mainnet: 0.10 USDG per
+  piece. Mainnet transaction links go to Blockscout. The contracts are not audited; a deposit can
+  always be taken back by the wallet that made it (`ragequit`).
 
 ## 2026-11-26
 

@@ -21,6 +21,7 @@ const transport = new StdioClientTransport({
   env: {
     ...process.env,
     NULUVIUM_MNEMONIC: devVar("TESTNET_NOTE_MNEMONIC"),
+    NULUVIUM_NETWORK: "robinhood-testnet",
     NULUVIUM_RPC_URL: devVar("TESTNET_RPC_URL"),
     NULUVIUM_HOME: home,
   } as Record<string, string>,

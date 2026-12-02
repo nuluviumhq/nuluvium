@@ -37,7 +37,7 @@ console.log(`Funded deposit wallet ${agentWallet} with 20 test USDG`);
 const transport = new StdioClientTransport({
   command: process.execPath,
   args: [fileURLToPath(new URL("../mcp/src/server.ts", import.meta.url))],
-  env: { ...process.env, NULUVIUM_MNEMONIC: mnemonic, NULUVIUM_RPC_URL: rpcUrl, NULUVIUM_HOME: mkdtempSync(join(tmpdir(), "nuluvium-mcp-")) } as Record<string, string>,
+  env: { ...process.env, NULUVIUM_MNEMONIC: mnemonic, NULUVIUM_NETWORK: "robinhood-testnet", NULUVIUM_RPC_URL: rpcUrl, NULUVIUM_HOME: mkdtempSync(join(tmpdir(), "nuluvium-mcp-")) } as Record<string, string>,
   stderr: "inherit",
 });
 const mcp = new Client({ name: "nuluvium-deposit-check", version: "0.1.0" });

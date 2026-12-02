@@ -2,8 +2,6 @@
 // A deposit is paid from the agent's own wallet (the mnemonic's account 0, see sdk depositAccount):
 // it needs the USDG and a little ETH for two transactions (approve, then deposit).
 
-/** Beta cap per deposit, the same as the approved-set provider applies (asp/src/screen.js). */
-export const DEPOSIT_CAP = 1_000n * 1_000_000n;
 /** Smallest deposit: one piece of the smallest order (1 USDG). */
 export const MIN_DEPOSIT = 1_000_000n;
 /** Gas reserve for approve + deposit on Robinhood Chain (an L2: well above the real cost). */
@@ -14,10 +12,20 @@ export interface WalletFunds {
   eth: bigint;
 }
 
+export interface DepositRules {
+  /** Largest deposit the network's approved-set provider accepts (testnet only); none when unset. */
+  cap?: bigint;
+  /** Testnet faucet, named when the wallet has no ETH. */
+  faucet?: string;
+}
+
 /** Why this deposit cannot go ahead, or null when it can. Messages are written for the agent. */
-export function depositProblem(amount: bigint, funds: WalletFunds, wallet: string, faucet?: string): string | null {
+export function depositProblem(amount: bigint, funds: WalletFunds, wallet: string, rules: DepositRules = {}): string | null {
+  const { cap, faucet } = rules;
   if (amount < MIN_DEPOSIT) return "The smallest deposit is 1 USDG.";
-  if (amount > DEPOSIT_CAP) return "Deposits are capped at 1,000 USDG each until the audit; a larger one would not be approved.";
+  if (cap !== undefined && amount > cap) {
+    return `Deposits on this network are capped at ${Number(formatUsdg(cap)).toLocaleString("en-US")} USDG each; a larger one would not be approved.`;
+  }
   if (funds.usdg < amount) {
     return `The deposit wallet ${wallet} holds ${formatUsdg(funds.usdg)} USDG, less than ${formatUsdg(amount)}. Send USDG to it first.`;
   }

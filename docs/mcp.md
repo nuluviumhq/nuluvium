@@ -3,11 +3,24 @@
 `mcp/`: a stdio MCP server an AI agent runs **on its own machine**. The secret, the notes and the
 order schedule never leave that machine; pieces go out through the Nuluvium relayers (the other one takes over when one is down or refuses).
 
+Since 0.3.0 (2026-12-02) the default network is **Robinhood Chain mainnet** (`robinhood-mainnet`):
+real USDG, open to everyone, no deposit cap. `NULUVIUM_NETWORK=robinhood-testnet` keeps the testnet
+as a practice mode.
+
+## Before you use real money
+- Real money: orders spend real USDG and buy real stock tokens.
+- The contracts are not audited. Deposit only what you can afford to lose.
+- A deposit can always be taken back: the wallet that made it withdraws what is left (`ragequit`)
+  with no help from Nuluvium, in every state in [runbook.md](runbook.md), paused included. The MCP
+  server has no tool for it yet; use the SDK (`ragequitNote`) with the same mnemonic.
+- Fee on mainnet: 0.10 USDG per piece to the relayer (Router v1, no protocol fee), taken from the
+  piece's USDG. Gas for the two deposit transactions is paid in ETH by the deposit wallet.
+
 ## Tools
 | Tool | Input | Does |
 |---|---|---|
 | `get_balance` | – | Shielded USDG per note with its ASP status (approved, waiting, rejected + reason), total and approved total, which notes are busy, the deposit wallet (address, USDG, ETH), tradable tokens |
-| `deposit` | usdgAmount (1–1,000) | Approve + deposit from the deposit wallet into a new note; waits for both transactions. An amount that is not a common size (10, 25, 50, 100, 250, 500, 1,000) gets a `sizeNote` with a split into common sizes (advice only) |
+| `deposit` | usdgAmount (at least 1; testnet at most 1,000) | Approve + deposit from the deposit wallet into a new note; waits for both transactions. An amount that is not a common size (10, 25, 50, 100, 250, 500, 1,000) gets a `sizeNote` with a split into common sizes (advice only) |
 | `route_order` | token, usdgAmount, pieces (1–20, default 5), windowMinutes (1–1440, default 10), maxSlippagePercent (0.1–5, default 1, below a fresh quote) | Plans random piece sizes and times, stores the order, sends pieces in the background; returns at once |
 | `cancel_order` | orderId | Cancels pieces not sent yet |
 | `get_orders` | onlyOpen | Orders and the status of every piece |
@@ -20,8 +33,9 @@ order without it. `deposit` added 2026-11-17.
 The mnemonic's account 0 (`m/44'/60'/0'/0/0`, SDK `depositAccount`) pays for deposits; fresh
 addresses use account 1, so the two never meet. The agent (or its owner) sends USDG and a little ETH
 to it. A deposit is public and links this wallet to the amount, not to what the note pays for later.
-Before sending, the tool checks the amount (1 to 1,000 USDG, the ASP's per-deposit cap) and that the
-wallet holds the USDG and at least 0.00001 ETH; otherwise it answers with what to send and where.
+Before sending, the tool checks the amount (at least 1 USDG; on testnet at most 1,000, the testnet
+ASP's per-deposit cap, set per network as `depositCap` in `mcp/src/networks.ts`) and that the wallet
+holds the USDG and at least 0.00001 ETH; otherwise it answers with what to send and where.
 
 ## Rules
 - One order is paid from one note (the smallest free, ASP-approved note that covers it); a note is
@@ -33,23 +47,33 @@ wallet holds the USDG and at least 0.00001 ETH; otherwise it answers with what t
 - Each piece is retried up to 3 times (20 s apart), then marked failed.
 - Orders live in `~/.nuluvium/orders-<network>.json` (atomic writes). No secrets in it, but it links
   the fresh addresses of an order: local only.
-- Only allowlisted tokens (testnet: MSTK mock at a fixed price). Each piece's minimum is a fresh
+- Only allowlisted tokens (mainnet: the 21 stock tokens with a Uniswap v3 USDG pool,
+  `contracts/deployments/4663-tokens.json`; testnet: MSTK mock at a fixed price). Each piece's minimum is a fresh
   QuoterV2 quote at the Router's tier less `maxSlippagePercent` (testnet: a stand-in quoter for the
   mock); the relayers refuse more than 5% below their own quote.
 - stdout carries the protocol; the server sends all logs to stderr. It deletes the mnemonic from its
   environment after reading it and never returns it.
 
-## Use it (testnet)
+## Use it
 1. Once: `npx -y @nuluvium/mcp --prepare` (installs the package from npm and downloads the circuit
    files into `~/.nuluvium/artifacts`, then exits; no secret needed).
 2. Add the server to the MCP client (`.mcp.json` for Claude Code, `claude_desktop_config.json` for
    Claude Desktop, or any other client's MCP settings):
-   `"nuluvium": { "command": "npx", "args": ["-y", "@nuluvium/mcp"], "env": { "NULUVIUM_MNEMONIC": "${NULUVIUM_MNEMONIC}", "NULUVIUM_NETWORK": "robinhood-testnet" } }`.
-3. Set the agent's secret in its environment (testnet mnemonic, not a real wallet), e.g. in
-   PowerShell `$env:NULUVIUM_MNEMONIC = "<twelve words>"`, then start the client. If your network
-   blocks `*.robinhood.com`, also set `NULUVIUM_RPC_URL` to your own testnet RPC, or use a VPN.
-4. Approve the `nuluvium` server when the client asks, then try:
-   "Check my Nuluvium balance, then buy 5 USDG of MSTK in 3 pieces over 4 minutes."
+   `"nuluvium": { "command": "npx", "args": ["-y", "@nuluvium/mcp"], "env": { "NULUVIUM_MNEMONIC": "${NULUVIUM_MNEMONIC}" } }`
+   (mainnet). To practise first, add `"NULUVIUM_NETWORK": "robinhood-testnet"` to `env`.
+3. Set the agent's secret in its environment (a new mnemonic made for the agent, never one of your
+   own wallets'; keep a backup), e.g. in PowerShell `$env:NULUVIUM_MNEMONIC = "<twelve words>"`, then
+   start the client. If your network blocks `*.robinhood.com`, also set `NULUVIUM_RPC_URL` to your
+   own RPC for the chosen network, or use a VPN.
+4. Fund the deposit wallet (`get_balance` shows its address): on mainnet real USDG and a little ETH
+   on Robinhood Chain; on testnet `POST https://faucet.nuluvium.com/drip` with `{"address": "..."}`
+   gives 100 test USDG and a little test ETH once a day.
+5. Approve the `nuluvium` server when the client asks, then try:
+   "Check my Nuluvium balance, then buy 5 USDG of NVDA in 3 pieces over 4 minutes."
+   (testnet: MSTK instead of NVDA).
+
+Transaction links point to Blockscout (`robinhoodchain.blockscout.com`) on mainnet, the explorer in
+viem's `robinhood` chain definition.
 
 From a clone of this repository, the root `.mcp.json` runs the server from source instead
 (`npm install` in `sdk/` and `mcp/`, and `node setup-artifacts.mjs` in `testnet/` once).
@@ -82,6 +106,9 @@ From a clone of this repository, the root `.mcp.json` runs the server from sourc
 - 0.1.1 (2026-11-20): same code, adds `mcpName` for the official MCP Registry.
 - 0.2.0 (2026-11-23): relayers from the RelayerRegistry (falls back to the built-in list; `NULUVIUM_RELAYERS`
   still overrides), orders for Router v2, `get_fills` shows the 0.1% protocol fee; viem 2.57.17.
+- 0.3.0 (2026-12-02): mainnet is the default network (`robinhood-testnet` stays selectable); no
+  deposit cap on mainnet (testnet keeps 1,000 USDG, now a per-network `depositCap`); mainnet links
+  go to Blockscout.
 - Next version: bump `version` in `mcp/package.json` **and** both versions in `mcp/server.json`, then
   `npm publish --access public` from `mcp/` (the account owner runs it: npm asks for 2FA, and must be
   logged in as `nuluvium`: a logged-out publish fails with a misleading 404), then publish to the
