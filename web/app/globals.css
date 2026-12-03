@@ -2015,7 +2015,9 @@ html[data-reveal-ready] .tape-screen:not(.revealed) .tape-lines li { opacity: 0;
 .risk-actions .button[disabled] { opacity: 0.45; cursor: not-allowed; }
 
 /* Updates (2026-12-02, mock-mainnet.html): post list and dated figures. */
-.updates .doc { margin-left: 0; }
+/* Updates read like an article: one centred column (Medium-style). */
+.updates .doc { width: min(42rem, 100%); max-width: none; margin-inline: auto; }
+.updates .doc .lead { max-width: none; }
 .update-list { margin: 3rem 0 0; padding: 0; list-style: none; border-top: 1px solid rgba(14, 15, 13, 0.55); }
 .update-list li { display: grid; grid-template-columns: 8rem minmax(0, 1fr) auto; gap: 1rem; align-items: baseline; padding: 1.25rem 0; border-bottom: 1px dashed var(--line); }
 .update-list time, .update-tag { font-size: 0.6875rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--green-70); }

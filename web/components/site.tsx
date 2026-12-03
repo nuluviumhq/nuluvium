@@ -46,7 +46,6 @@ export function SiteHeader({ current, solid = false }: { current?: Section; soli
           {link("product", "/product", "Product")}
           {link("why", "/why", "Why")}
           {link("docs", "/docs", "Docs")}
-          {link("updates", "/updates", "Updates")}
           <Link className="button" href="/app">Go to app</Link>
         </nav>
       </div>
