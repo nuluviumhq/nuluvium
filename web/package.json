@@ -16,7 +16,7 @@
     "sdk:sync": "node -e \"require('fs').rmSync('node_modules/@nuluvium/sdk',{recursive:true,force:true})\" && npm install",
     "artifacts": "node scripts/copy-artifacts.mjs",
     "predev": "node scripts/copy-artifacts.mjs",
-    "prebuild": "node scripts/copy-artifacts.mjs"
+    "prebuild": "node scripts/check-sdk-copy.mjs && node scripts/copy-artifacts.mjs"
   },
   "dependencies": {
     "@nuluvium/sdk": "file:../sdk",
