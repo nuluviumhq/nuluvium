@@ -37,6 +37,13 @@ export interface NetworkConfig {
    */
   relayerUrls: string[];
   aspUrl: string;
+  /**
+   * Optional Etherscan-compatible logs API (Blockscout's /api) for the pool's older history. Scans
+   * then read all but the newest few chunks from it in a page or two, and only the recent blocks from
+   * the RPC. Meant for an RPC with a small log range (Alchemy testnet: 10,000 blocks); when the API
+   * fails, scans fall back to the RPC alone.
+   */
+  logsApiUrl?: string;
 }
 
 /** Robinhood Chain testnet deployment (docs/testnet.md). */

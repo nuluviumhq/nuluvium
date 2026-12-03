@@ -31,8 +31,8 @@ const worker: ExportedHandler<CloudflareEnv> = {
       const page = await handler.fetch(new Request(new URL("/blocked", url), request), env, ctx);
       return new Response(page.body, { status: 451, headers: page.headers });
     }
-    // The RPC proxy is public: limit calls per visitor (Cloudflare rate limiting; nothing stored).
-    if (url.pathname === "/api/rpc") {
+    // The RPC and logs proxies are public: limit calls per visitor (Cloudflare rate limiting; nothing stored).
+    if (url.pathname === "/api/rpc" || url.pathname === "/api/logs") {
       const visitor = request.headers.get("cf-connecting-ip") ?? "unknown";
       const { success } = await env.RPC_LIMITER.limit({ key: visitor });
       if (!success) return Response.json({ error: "Too many requests, try again in a minute" }, { status: 429 });

@@ -11,12 +11,21 @@ import { reasonCode, type ReasonCode } from "./reasons.ts";
 export const sdk = (): Promise<typeof import("@nuluvium/sdk")> =>
   typeof window === "undefined" ? Promise.reject(new Error("The SDK runs in the browser only")) : import("@nuluvium/sdk");
 
-/** Config of the active network (lib/network.ts), with reads through /api/rpc and the proxy's log range for that network. */
+/**
+ * Config of the active network (lib/network.ts), with reads through /api/rpc, the proxy's log range
+ * for that network and, in practice mode, the explorer logs API through /api/logs.
+ */
 export async function browserConfig(): Promise<NetworkConfig> {
   const { ROBINHOOD_MAINNET, ROBINHOOD_TESTNET } = await sdk();
   const network = activeNetwork();
   const base = network.id === "mainnet" ? ROBINHOOD_MAINNET : ROBINHOOD_TESTNET;
-  return { ...base, rpcUrl: `${window.location.origin}/api/rpc${network.rpcQuery}`, logChunk: network.logChunk };
+  const origin = window.location.origin;
+  return {
+    ...base,
+    rpcUrl: `${origin}/api/rpc${network.rpcQuery}`,
+    logChunk: network.logChunk,
+    ...(network.logsApiPath ? { logsApiUrl: `${origin}${network.logsApiPath}` } : {}),
+  };
 }
 
 export type Approval = "approved" | "waiting" | "rejected";

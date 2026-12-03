@@ -1,4 +1,4 @@
-import { createPublicClient, createWalletClient, defineChain, http, parseAbi, type AbiEvent, type Account, type PublicClient, type WalletClient } from "viem";
+import { createPublicClient, createWalletClient, defineChain, http, parseAbi, parseEventLogs, type AbiEvent, type Account, type PublicClient, type WalletClient } from "viem";
 import type { NetworkConfig } from "./config.ts";
 
 export const poolAbi = parseAbi([
@@ -56,15 +56,94 @@ export interface PoolLog {
 /** Parallel requests per scan: fast enough in a browser, gentle on the RPC. */
 const SCAN_CONCURRENCY = 4;
 
+/** With a logs API, the newest blocks still come from the RPC, so an explorer running behind the chain misses nothing. */
+const RPC_TAIL_CHUNKS = 3n;
+/** Logs per page of an Etherscan-compatible logs API (its maximum). */
+const API_PAGE_SIZE = 1000;
+/** Pages read before giving up on the API (and falling back to the RPC). */
+const API_MAX_PAGES = 20;
+
+type Hex = `0x${string}`;
+
+interface ApiLog {
+  address: Hex;
+  topics: Array<Hex | null>;
+  data: Hex;
+  blockNumber: string;
+  logIndex: string;
+  transactionHash: Hex;
+  transactionIndex: string;
+}
+
+/** A hex ("0x2") or decimal ("2") number from an explorer API. */
+const apiNumber = (value: string): bigint => BigInt(value === "0x" || value === "" ? "0" : value);
+
 /**
- * Logs of the given pool events since the deployment, in chain order. The block range is cut into
- * chunks the RPC accepts; chunks are fetched a few at a time, all event types in one request each.
+ * The pool's logs of `events` in [fromBlock, toBlock] from an Etherscan-compatible logs API
+ * (config.logsApiUrl), decoded like viem's getLogs. Throws when the API fails or answers oddly.
+ */
+export async function poolLogsFromApi(config: NetworkConfig, events: AbiEvent[], fromBlock: bigint, toBlock: bigint): Promise<PoolLog[]> {
+  if (!config.logsApiUrl) throw new Error("No logs API configured");
+  const raw: ApiLog[] = [];
+  for (let page = 1; ; page++) {
+    if (page > API_MAX_PAGES) throw new Error("Logs API: too many pages");
+    const url = new URL(config.logsApiUrl);
+    const query = { module: "logs", action: "getLogs", address: config.pool, fromBlock: fromBlock.toString(), toBlock: toBlock.toString(), page: String(page), offset: String(API_PAGE_SIZE) };
+    for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value);
+    const response = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+    if (!response.ok) throw new Error(`Logs API answered ${response.status}`);
+    const body = (await response.json()) as { status?: string; message?: string; result?: unknown };
+    // Etherscan-style APIs answer an empty range with status "0" and "No records found".
+    if (body.status === "0" && /no (records|logs) found/i.test(body.message ?? "")) break;
+    if (body.status !== "1" || !Array.isArray(body.result)) throw new Error(`Logs API error: ${body.message ?? "unknown"}`);
+    raw.push(...(body.result as ApiLog[]));
+    if (body.result.length < API_PAGE_SIZE) break;
+  }
+  const inRange = raw.filter((log) => {
+    const block = apiNumber(log.blockNumber);
+    return log.address.toLowerCase() === config.pool.toLowerCase() && block >= fromBlock && block <= toBlock;
+  });
+  // Pages can overlap when new logs arrive between requests: keep each log once.
+  const unique = [...new Map(inRange.map((log) => [`${log.transactionHash}:${apiNumber(log.logIndex)}`, log])).values()];
+  const decoded = parseEventLogs({
+    abi: events,
+    strict: true,
+    logs: unique.map((log) => ({
+      address: log.address,
+      topics: log.topics.filter((topic): topic is Hex => topic !== null) as [Hex, ...Hex[]],
+      data: log.data,
+      blockNumber: apiNumber(log.blockNumber),
+      logIndex: Number(apiNumber(log.logIndex)),
+      transactionHash: log.transactionHash,
+      transactionIndex: Number(apiNumber(log.transactionIndex)),
+      blockHash: null,
+      removed: false,
+    })),
+  });
+  return decoded as unknown as PoolLog[];
+}
+
+/**
+ * Logs of the given pool events since the deployment, in chain order. With config.logsApiUrl the
+ * older history comes from that API; the rest of the range is cut into chunks the RPC accepts,
+ * fetched a few at a time, all event types in one request each.
  */
 export async function poolLogs(client: PublicClient, config: NetworkConfig, eventNames: PoolEventName[]): Promise<PoolLog[]> {
   const events = poolAbi.filter((item) => item.type === "event" && eventNames.includes(item.name as PoolEventName)) as AbiEvent[];
   const latest = await client.getBlockNumber();
+  let rpcStart = config.deployBlock;
+  let fromApi: PoolLog[] = [];
+  const tailStart = latest - RPC_TAIL_CHUNKS * config.logChunk + 1n;
+  if (config.logsApiUrl && tailStart > config.deployBlock) {
+    try {
+      fromApi = await poolLogsFromApi(config, events, config.deployBlock, tailStart - 1n);
+      rpcStart = tailStart;
+    } catch {
+      // API down or odd answer: scan the whole range from the RPC, as without an API.
+    }
+  }
   const ranges: Array<[bigint, bigint]> = [];
-  for (let from = config.deployBlock; from <= latest; from += config.logChunk) {
+  for (let from = rpcStart; from <= latest; from += config.logChunk) {
     ranges.push([from, from + config.logChunk - 1n < latest ? from + config.logChunk - 1n : latest]);
   }
   const chunks: PoolLog[][] = new Array(ranges.length);
@@ -77,7 +156,7 @@ export async function poolLogs(client: PublicClient, config: NetworkConfig, even
     }
   };
   await Promise.all(Array.from({ length: Math.min(SCAN_CONCURRENCY, ranges.length) }, worker));
-  return chunks.flat().sort((a, b) => (a.blockNumber === b.blockNumber ? a.logIndex - b.logIndex : a.blockNumber < b.blockNumber ? -1 : 1));
+  return [...fromApi, ...chunks.flat()].sort((a, b) => (a.blockNumber === b.blockNumber ? a.logIndex - b.logIndex : a.blockNumber < b.blockNumber ? -1 : 1));
 }
 
 /** All logs of one pool event since the deployment, in chain order. */

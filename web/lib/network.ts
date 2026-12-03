@@ -24,6 +24,11 @@ export interface NetworkInfo {
   aspUrl: string;
   /** Blocks per eth_getLogs query through /api/rpc (lib/rpcPolicy.ts MAX_LOG_RANGE). */
   logChunk: bigint;
+  /**
+   * Explorer logs API through our proxy (app/api/logs), for the pool's older history: the testnet RPC
+   * serves only 10,000 blocks per log query, so a full scan took about 700 requests. Unset: RPC only.
+   */
+  logsApiPath?: string;
   /** Protocol fee in basis points of each piece: Router v2 on testnet takes 0.1%, Router v1 on mainnet none. */
   protocolFeeBps: bigint;
   /** Test funds (faucet) exist only in practice. */
@@ -92,6 +97,7 @@ export const NETWORKS: Record<NetworkId, NetworkInfo> = {
     explorer: "https://explorer.testnet.chain.robinhood.com",
     rpcQuery: "",
     logChunk: 10_000n,
+    logsApiPath: "/api/logs",
     protocolFeeBps: 10n,
     aspUrl: "https://asp.nuluvium.com",
     faucet: true,
