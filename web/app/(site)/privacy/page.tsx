@@ -13,10 +13,10 @@ export default function Page() {
     <>
       <SiteHeader solid />
       <LegalPage
-        draft="Draft · 4 Dec 2026"
+        draft="Updated · 4 Dec 2026"
         title="Privacy"
         lead="What Nuluvium hides, from whom, and what it keeps."
-        notice="This is a draft, not yet reviewed by a lawyer. It is not legal advice and will be replaced by reviewed text."
+        notice="Written in plain words, not by a lawyer. It is not legal advice."
         sections={[
           { title: "What is hidden", text: <>The link between your wallet and your trades, between the pieces of one order, and the timing pattern of your orders, from other people reading the chain.</> },
           { title: "What is not hidden", text: <>Each piece is a public swap. Robinhood, which runs the chain&#39;s sequencer and issues the stock tokens, can see every address and can block any of them. Nuluvium does not promise privacy from them.</> },
@@ -26,7 +26,7 @@ export default function Page() {
           { title: "Practice mode faucet", text: <>When you ask for test funds, the faucet keeps your wallet address and a salted hash of your IP address for one day, under separate keys, to enforce its daily limits. It does not record which IP asked for which wallet.</> },
           { title: "Screening", text: <>Deposits are approved only when neither the depositing wallet nor the wallet that funded it is on the OFAC sanctions list, the stock token issuer&#39;s blocklist or our own denylist. The web app is closed to visitors from restricted countries, judged by the country of the request.</> },
           { title: "Cookies and storage", text: <>Only what is needed to keep you logged in, set by Privy; the encrypted keys and orders kept in your browser; and a note that you accepted the mainnet risk notice for a wallet. No advertising or analytics trackers.</> },
-          { title: "Contact", text: <>Questions about your data: message <a className="text-link" href="https://x.com/NuluviumHQ">@NuluviumHQ</a> on X. A dedicated email address will be added here.</> },
+          { title: "Contact", text: <>Questions about your data: <a className="text-link" href="mailto:nuluvium.hq@gmail.com">nuluvium.hq@gmail.com</a>.</> },
         ]}
       />
       <SiteBehaviour />

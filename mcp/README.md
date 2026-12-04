@@ -19,6 +19,10 @@ Testnet stays available as a practice mode with test tokens (see [Practice on te
   gone. The MCP server has no tool for it yet: use the SDK (`ragequitNote`) with the same mnemonic.
 - **Fees:** 0.10 USDG per piece, paid to the relayer from the piece's USDG. You also pay a little
   ETH for gas on the two deposit transactions.
+- **Check that you may use it.** Nuluvium is not for US persons or for people in the EU, the UK,
+  Canada, Switzerland or the stock token issuer's prohibited countries. The web app blocks those
+  countries; this server runs on your machine and does not, so checking is up to you. Using it means
+  you accept the [terms](https://nuluvium.com/terms).
 
 ## Setup
 

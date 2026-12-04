@@ -65,6 +65,9 @@ again later) until the order window has passed.
 - The contracts and services are not audited.
 - A deposit is public. What the agent buys with it afterwards is not linked to it.
 - Privacy is from other readers of the chain, not from Robinhood.
+- Not for US persons or for people in the EU, the UK, Canada, Switzerland or the stock token issuer's
+  prohibited countries. The web app blocks those countries; this package runs on your machine and
+  does not, so checking is up to you. Using it means you accept the [terms](https://nuluvium.com/terms).
 
 Docs: [nuluvium.com/docs/agents/ai-sdk](https://nuluvium.com/docs/agents/ai-sdk) · Source:
 [github.com/nuluviumhq/nuluvium](https://github.com/nuluviumhq/nuluvium/tree/main/ai-sdk) · License: Apache-2.0
