@@ -13,17 +13,20 @@ export default function Page() {
     <>
       <SiteHeader solid />
       <LegalPage
-        draft="Draft · 16 Nov 2026"
+        draft="Draft · 4 Dec 2026"
         title="Privacy"
         lead="What Nuluvium hides, from whom, and what it keeps."
         notice="This is a draft, not yet reviewed by a lawyer. It is not legal advice and will be replaced by reviewed text."
         sections={[
           { title: "What is hidden", text: <>The link between your wallet and your trades, between the pieces of one order, and the timing pattern of your orders, from other people reading the chain.</> },
           { title: "What is not hidden", text: <>Each piece is a public swap. Robinhood, which runs the chain&#39;s sequencer and issues the stock tokens, can see every address and can block any of them. Nuluvium does not promise privacy from them.</> },
-          { title: "What we keep", text: <>Nothing about your trades. Login is handled by Privy, which keeps your email or login wallet address, and for an email login the wallet it holds for you. Your Nuluvium keys, your notes, your fresh addresses and your orders stay in your browser; neither Nuluvium nor Privy receives them.</> },
-          { title: "Screening", text: <>Deposits must prove they come from an approved set, and wallets are checked against the issuer&#39;s blocklist and sanctions lists. Access is blocked from restricted jurisdictions.</> },
-          { title: "Cookies", text: <>Only what is needed to keep you logged in, set by Privy, and the encrypted keys and orders kept in your browser. No advertising trackers.</> },
-          { title: "Contact", text: <>Questions about your data can be sent to the address published on this page at launch.</> },
+          { title: "What is public by design", text: <>Your deposit is a public transaction from your wallet. The approved-set provider publishes which deposits it approved and which it refused, with the reason for each refusal, so anyone can check its decisions. The stats page shows totals over everyone, never single addresses.</> },
+          { title: "What we keep", text: <>Nothing about your trades. Login is handled by Privy, which keeps your email or login wallet address, and for an email login the wallet it holds for you. Your Nuluvium keys, your notes, your fresh addresses and your orders stay in your browser or on your agent&#39;s machine; neither Nuluvium nor Privy receives them.</> },
+          { title: "What passes through", text: <>To work, our services see some things for a moment without logging or storing them: the relayer receives each piece (its fresh address, token and amount) together with the IP address the request comes from, and our chain proxy sees the chain reads your browser makes and your IP address. Logs are turned off on the site, the relayers and the faucet. These services run on Cloudflare.</> },
+          { title: "Practice mode faucet", text: <>When you ask for test funds, the faucet keeps your wallet address and a salted hash of your IP address for one day, under separate keys, to enforce its daily limits. It does not record which IP asked for which wallet.</> },
+          { title: "Screening", text: <>Deposits are approved only when neither the depositing wallet nor the wallet that funded it is on the OFAC sanctions list, the stock token issuer&#39;s blocklist or our own denylist. The web app is closed to visitors from restricted countries, judged by the country of the request.</> },
+          { title: "Cookies and storage", text: <>Only what is needed to keep you logged in, set by Privy; the encrypted keys and orders kept in your browser; and a note that you accepted the mainnet risk notice for a wallet. No advertising or analytics trackers.</> },
+          { title: "Contact", text: <>Questions about your data: message <a className="text-link" href="https://x.com/NuluviumHQ">@NuluviumHQ</a> on X. A dedicated email address will be added here.</> },
         ]}
       />
       <SiteBehaviour />
