@@ -7,19 +7,23 @@ export const metadata: Metadata = {
   description: "Run the Nuluvium MCP server on the agent's machine: setup, configuration, environment and the six tools.",
 };
 
-// Same block as the app's Agents page (docs/mcp.md).
+// Since @nuluvium/mcp 0.4.0 the server reads the secret file written by `init`, so the config holds
+// no secret (docs/mcp.md). The env-var block in lib/mcpExample.ts still works.
 const MCP_CONFIG = `{
   "mcpServers": {
     "nuluvium": {
       "command": "npx",
-      "args": ["-y", "@nuluvium/mcp"],
-      "env": {
-        "NULUVIUM_MNEMONIC": "\${NULUVIUM_MNEMONIC}",
-        "NULUVIUM_NETWORK": "robinhood-mainnet"
-      }
+      "args": ["-y", "@nuluvium/mcp"]
     }
   }
 }`;
+
+const START_STEPS = [
+  { command: "npx -y @nuluvium/mcp init", text: "Makes a new secret for the agent, saves it in ~/.nuluvium/secret, shows the twelve words once, downloads the circuit files (about 23 MB) and prints the agent's deposit wallet. Write the words down and keep them offline: they are the only way to reach the agent's deposits." },
+  { command: null, text: "Send the deposit wallet USDG (10 USDG is a good first deposit) and about 0.0002 ETH for gas, both on Robinhood Chain." },
+  { command: "claude mcp add nuluvium -- npx -y @nuluvium/mcp", text: "Adds the server to Claude Code. For other clients, use the configuration below." },
+  { command: "npx -y @nuluvium/mcp status", text: "Shows the wallet's USDG and ETH and says what is missing. Once it says ready, ask the agent to deposit, then to buy." },
+];
 
 const TOOLS = [
   { name: "get_balance", input: "none", does: "Shielded USDG per deposit with its status (approved, waiting, rejected), which deposits are busy, the deposit wallet's USDG and ETH, the tradable tokens" },
@@ -40,19 +44,33 @@ export default function Page() {
         <p>Twelve words (a BIP-39 mnemonic) that only the agent&#39;s machine knows. They make its shielded balance and its fresh addresses. Use new words made for the agent, never a real wallet&#39;s: on mainnet the agent trades with real USDG, so give it only what it may lose.</p>
         <p>The same words also give the agent a normal wallet, its deposit wallet (<code>get_balance</code> shows the address). Send it USDG and a little ETH for gas, then call <code>deposit</code>. A deposit is public: anyone can see that this wallet put money in. What the agent buys with it afterwards is not linked to it.</p>
       </DocSection>
-      <DocSection n={3} title="Install">
-        <p>Node.js 22.18 or newer. Once, before adding the server to your client, run <code>npx -y @nuluvium/mcp --prepare</code>: it installs the package (<a className="text-link" href="https://www.npmjs.com/package/@nuluvium/mcp" target="_blank" rel="noreferrer">@nuluvium/mcp</a>) and downloads the circuit files for proofs (about 23 MB) into <code>~/.nuluvium/artifacts</code>, then exits. Without it the first start takes about a minute, longer than many clients wait. The Privacy Pools SDK checks every circuit file against its pinned hash before proving. The source is at <a className="text-link" href="https://github.com/nuluviumhq/nuluvium/tree/main/mcp" target="_blank" rel="noreferrer">github.com/nuluviumhq/nuluvium</a>.</p>
+      <DocSection n={3} title="Start in 5 minutes">
+        <p>Node.js 22.18 or newer, on the machine the agent runs on. The package is <a className="text-link" href="https://www.npmjs.com/package/@nuluvium/mcp" target="_blank" rel="noreferrer">@nuluvium/mcp</a>; the source is at <a className="text-link" href="https://github.com/nuluviumhq/nuluvium/tree/main/mcp" target="_blank" rel="noreferrer">github.com/nuluviumhq/nuluvium</a>.</p>
+        <ol>
+          {START_STEPS.map((step) => (
+            <li key={step.text}>
+              {step.command && <><code>{step.command}</code>: </>}
+              {step.text}
+            </li>
+          ))}
+        </ol>
+        <p>The secret file holds the twelve words in plain text, as an environment variable would. Anyone who can read it can spend the agent&#39;s deposits. On macOS and Linux it is readable by its owner only; on Windows it has your user folder&#39;s permissions. <code>init</code> never overwrites an existing secret, and <code>init --import</code> saves words you already have (from <code>NULUVIUM_MNEMONIC</code>) instead of making new ones. The Privacy Pools SDK checks every circuit file against its pinned hash before proving.</p>
       </DocSection>
       <DocSection n={4} title="Configure">
         <p>Add this to your MCP client: <code>.mcp.json</code> in your project (Claude Code), <code>claude_desktop_config.json</code> (Claude Desktop), or the MCP settings of Cursor, Codex or any other client.</p>
         <pre className="code tinted"><code>{MCP_CONFIG}</code></pre>
-        <p>Set the secret in the agent&#39;s environment, not in the file, then start the client:</p>
+        <p>The config holds no secret. The server reads it from, in this order:</p>
         <ul>
-          <li><code>NULUVIUM_MNEMONIC</code>: the agent&#39;s twelve words (required). The server removes it from its environment after reading it and never returns it.</li>
+          <li><code>NULUVIUM_MNEMONIC</code>: the agent&#39;s twelve words, if set in its environment. The server removes it from its environment after reading it and never returns it.</li>
+          <li><code>NULUVIUM_MNEMONIC_FILE</code>: a file that holds them, if set.</li>
+          <li><code>~/.nuluvium/secret</code>: the file <code>init</code> writes.</li>
+        </ul>
+        <p>Other settings, in the <code>env</code> of the config:</p>
+        <ul>
           <li><code>NULUVIUM_NETWORK</code>: <code>robinhood-mainnet</code> (the default, real USDG) or <code>robinhood-testnet</code> to practise with test tokens.</li>
           <li><code>NULUVIUM_RPC_URL</code>: your own RPC for that network, where your network blocks robinhood.com (optional).</li>
         </ul>
-        <p>The same block is in the app under <Link className="text-link" href="/app/agents">Agents</Link>, with a copy button.</p>
+        <p>The app&#39;s <Link className="text-link" href="/app/agents">Agents</Link> page has a block with a copy button that passes the secret as <code>NULUVIUM_MNEMONIC</code> instead; both work.</p>
       </DocSection>
       <DocSection n={5} title="Tools">
         <div className="scroll-x">
@@ -75,7 +93,7 @@ export default function Page() {
         </ul>
       </DocSection>
       <DocSection n={7} title="Try it">
-        <p>Ask in plain words, for example: &quot;Check my Nuluvium balance, then buy 5 USDG of MSTK in 3 pieces over 4 minutes.&quot;</p>
+        <p>Ask in plain words, for example: &quot;Deposit 10 USDG into Nuluvium.&quot; Once the deposit is approved: &quot;Buy NVDA for 10 USDG in 2 pieces over 30 minutes.&quot; In practice mode, MSTK instead of NVDA.</p>
       </DocSection>
     </DocsPage>
   );

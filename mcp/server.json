@@ -9,19 +9,23 @@
     "source": "github",
     "subfolder": "mcp"
   },
-  "version": "0.3.0",
+  "version": "0.4.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@nuluvium/mcp",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "transport": { "type": "stdio" },
       "environmentVariables": [
         {
           "name": "NULUVIUM_MNEMONIC",
-          "description": "The agent's secret: twelve words only this machine knows. Make a new mnemonic for the agent, never one of your own wallets'",
-          "isRequired": true,
+          "description": "The agent's secret: twelve words only this machine knows. Optional: without it the server reads NULUVIUM_MNEMONIC_FILE, else ~/.nuluvium/secret (written by `npx -y @nuluvium/mcp init`). Make a new secret for the agent, never one of your own wallets'",
+          "isRequired": false,
           "isSecret": true
+        },
+        {
+          "name": "NULUVIUM_MNEMONIC_FILE",
+          "description": "Optional path to a file holding the agent's secret (default ~/.nuluvium/secret)"
         },
         {
           "name": "NULUVIUM_NETWORK",

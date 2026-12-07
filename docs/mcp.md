@@ -52,25 +52,30 @@ holds the USDG and at least 0.00001 ETH; otherwise it answers with what to send 
   QuoterV2 quote at the Router's tier less `maxSlippagePercent` (testnet: a stand-in quoter for the
   mock); the relayers refuse more than 5% below their own quote.
 - stdout carries the protocol; the server sends all logs to stderr. It deletes the mnemonic from its
-  environment after reading it and never returns it.
+  environment after reading it (env var or secret file) and never returns it.
 
-## Use it
-1. Once: `npx -y @nuluvium/mcp --prepare` (installs the package from npm and downloads the circuit
-   files into `~/.nuluvium/artifacts`, then exits; no secret needed).
-2. Add the server to the MCP client (`.mcp.json` for Claude Code, `claude_desktop_config.json` for
-   Claude Desktop, or any other client's MCP settings):
-   `"nuluvium": { "command": "npx", "args": ["-y", "@nuluvium/mcp"], "env": { "NULUVIUM_MNEMONIC": "${NULUVIUM_MNEMONIC}" } }`
-   (mainnet). To practise first, add `"NULUVIUM_NETWORK": "robinhood-testnet"` to `env`.
-3. Set the agent's secret in its environment (a new mnemonic made for the agent, never one of your
-   own wallets'; keep a backup), e.g. in PowerShell `$env:NULUVIUM_MNEMONIC = "<twelve words>"`, then
-   start the client. If your network blocks `*.robinhood.com`, also set `NULUVIUM_RPC_URL` to your
-   own RPC for the chosen network, or use a VPN.
-4. Fund the deposit wallet (`get_balance` shows its address): on mainnet real USDG and a little ETH
-   on Robinhood Chain; on testnet `POST https://faucet.nuluvium.com/drip` with `{"address": "..."}`
+## Use it (0.4.0: start in 5 minutes)
+1. `npx -y @nuluvium/mcp init`: makes a new secret for the agent, saves it in `~/.nuluvium/secret`
+   (plain text, owner-only `0600` where the OS supports it; on Windows the user folder's default
+   permissions), prints the twelve words once, downloads the circuit files and prints the deposit
+   wallet and the client config. Never overwrites an existing secret file. `init --import` saves the
+   secret given in `NULUVIUM_MNEMONIC` instead of making a new one.
+2. Fund the deposit wallet: on mainnet real USDG (10 is a good first deposit) and about 0.0002 ETH on
+   Robinhood Chain; on testnet `POST https://faucet.nuluvium.com/drip` with `{"address": "..."}`
    gives 100 test USDG and a little test ETH once a day.
-5. Approve the `nuluvium` server when the client asks, then try:
-   "Check my Nuluvium balance, then buy 5 USDG of NVDA in 3 pieces over 4 minutes."
+3. Add the server to the MCP client, with no secret in the config: `claude mcp add nuluvium -- npx -y
+   @nuluvium/mcp` (Claude Code), or `"nuluvium": { "command": "npx", "args": ["-y", "@nuluvium/mcp"] }`
+   in any client's MCP settings. To practise first, add `"env": { "NULUVIUM_NETWORK": "robinhood-testnet" }`.
+   If your network blocks `*.robinhood.com`, also set `NULUVIUM_RPC_URL` to your own RPC, or use a VPN.
+4. `npx -y @nuluvium/mcp status`: the wallet's USDG and ETH and the next step. Once ready:
+   "Deposit 10 USDG into Nuluvium.", then "Buy NVDA for 10 USDG in 2 pieces over 30 minutes."
    (testnet: MSTK instead of NVDA).
+
+Secret sources, in order: `NULUVIUM_MNEMONIC`, the file named by `NULUVIUM_MNEMONIC_FILE`, then
+`<NULUVIUM_HOME>/secret`. `--prepare` (install + circuit files, no secret) still works for setups that
+pass the secret another way. Code: `setup.ts` (pure helpers, tested), `cli.ts` (init, status),
+`config.ts` (settings), `serve.ts` (the server); `server.ts` only dispatches. The setup commands
+end without `process.exit`: exiting while viem's sockets close aborts Node on Windows (libuv assert).
 
 Transaction links point to Blockscout (`robinhoodchain.blockscout.com`) on mainnet, the explorer in
 viem's `robinhood` chain definition.

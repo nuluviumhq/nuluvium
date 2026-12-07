@@ -16,7 +16,7 @@ Testnet stays available as a practice mode with test tokens (see [Practice on te
 - **The contracts are not audited.** Only deposit what you can afford to lose.
 - **Your deposit can always be taken back.** The wallet that made a deposit can withdraw what is
   left of it (`ragequit`) at any time, with no help from Nuluvium, even if Nuluvium is paused or
-  gone. The MCP server has no tool for it yet: use the SDK (`ragequitNote`) with the same mnemonic.
+  gone. The MCP server has no tool for it yet: use the SDK (`ragequitNote`) with the same secret.
 - **Fees:** 0.10 USDG per piece, paid to the relayer from the piece's USDG. You also pay a little
   ETH for gas on the two deposit transactions.
 - **Check that you may use it.** Nuluvium is not for US persons or for people in the EU, the UK,
@@ -24,47 +24,80 @@ Testnet stays available as a practice mode with test tokens (see [Practice on te
   countries; this server runs on your machine and does not, so checking is up to you. Using it means
   you accept the [terms](https://nuluvium.com/terms).
 
-## Setup
+## Start in 5 minutes
 
-Node.js 22.18 or newer. First, once:
+Node.js 22.18 or newer.
+
+**1. Make the agent's secret** (once, on the machine the agent runs on):
 
 ```sh
-npx -y @nuluvium/mcp --prepare
+npx -y @nuluvium/mcp init
 ```
 
-This installs the package and downloads the circuit files (about 23 MB) into
-`~/.nuluvium/artifacts`, then exits. It needs no secret. Without it the first start takes over a
-minute, longer than many MCP clients wait. The Privacy Pools SDK checks every circuit file against
-its pinned SHA-256 hash before proving.
+This makes a new twelve-word secret for the agent, saves it in `~/.nuluvium/secret`, prints it
+once, downloads the circuit files (about 23 MB) and prints the agent's deposit wallet and the client
+config. **Write the twelve words down and keep them offline:** they are the only way to reach the
+agent's deposits, and Nuluvium cannot recover them. Already have a secret? Put it in
+`NULUVIUM_MNEMONIC` and run `init --import` to save it to the file instead. `init` never
+overwrites an existing secret file.
 
-Then add this to your MCP client config (Claude Code `.mcp.json`, Claude Desktop
-`claude_desktop_config.json`, Cursor, Codex…):
+**2. Fund the deposit wallet.** Send it USDG (10 USDG is a good first deposit) and about 0.0002 ETH
+for gas, both on Robinhood Chain (chain 4663).
+
+**3. Add the server to your MCP client.** No secret goes in the config: the server reads the file.
+
+```sh
+claude mcp add nuluvium -- npx -y @nuluvium/mcp
+```
+
+Claude Desktop (`claude_desktop_config.json`), Cursor, Codex and others:
 
 ```json
 {
   "mcpServers": {
     "nuluvium": {
       "command": "npx",
-      "args": ["-y", "@nuluvium/mcp"],
-      "env": {
-        "NULUVIUM_MNEMONIC": "${NULUVIUM_MNEMONIC}"
-      }
+      "args": ["-y", "@nuluvium/mcp"]
     }
   }
 }
 ```
 
-Set `NULUVIUM_MNEMONIC` in the agent's environment: twelve words that only this machine knows. Make
-a new mnemonic for the agent, never one of your own wallets', and keep a backup: it is the only way to
-reach the agent's deposits.
+**4. Check and start:**
+
+```sh
+npx -y @nuluvium/mcp status
+```
+
+`status` shows the wallet's USDG and ETH and says what is missing. Once it says ready, ask your agent:
+
+1. "Deposit 10 USDG into Nuluvium." (screened in a few minutes)
+2. "Show my Nuluvium balance."
+3. "Buy NVDA for 10 USDG in 2 pieces over 30 minutes."
+
+**About the secret file.** It holds the twelve words in plain text, like an environment variable
+would. Anyone who can read it can spend the agent's deposits. On macOS and Linux it is written
+readable by its owner only (`0600`); on Windows it gets the default permissions of your user folder.
+Keep the machine's disk encrypted and back up the words, not the file.
+
+### Settings
+
+The server takes the secret from `NULUVIUM_MNEMONIC` if set, else from the file in
+`NULUVIUM_MNEMONIC_FILE`, else from `~/.nuluvium/secret`. Make a new secret for the agent, never
+one of your own wallets'.
 
 | Variable | |
 |---|---|
-| `NULUVIUM_MNEMONIC` | required. The agent's secret. Removed from the process environment after reading; never returned |
+| `NULUVIUM_MNEMONIC` | optional. The agent's secret. Removed from the process environment after reading; never returned |
+| `NULUVIUM_MNEMONIC_FILE` | optional. A file holding the secret (default `<NULUVIUM_HOME>/secret`, written by `init`) |
 | `NULUVIUM_NETWORK` | default `robinhood-mainnet`; `robinhood-testnet` to practise |
 | `NULUVIUM_RPC_URL` | optional own RPC (for networks that block `*.robinhood.com`) |
-| `NULUVIUM_HOME` | default `~/.nuluvium` (order schedule and circuit files; local only) |
+| `NULUVIUM_HOME` | default `~/.nuluvium` (secret, order schedule and circuit files; local only) |
 | `NULUVIUM_ARTIFACTS` | optional folder with the circuit files |
+
+`npx -y @nuluvium/mcp --prepare` only installs the package and downloads the circuit files (no
+secret needed), for setups that pass the secret another way. The Privacy Pools SDK checks every
+circuit file against its pinned SHA-256 hash before proving.
 
 ## Tools
 
@@ -77,7 +110,7 @@ reach the agent's deposits.
 | `get_orders` | Orders and the status of every piece |
 | `get_fills` | Executed pieces: USDG spent, fee, tokens received, fresh address, transaction |
 
-The deposit wallet is the mnemonic's first address (`m/44'/60'/0'/0/0`): send it real USDG and a
+The deposit wallet is the secret's first address (`m/44'/60'/0'/0/0`): send it real USDG and a
 little ETH for gas on Robinhood Chain, then call `deposit`. A deposit is public; what the note pays
 for later is not linked to it. Orders run while the server runs. Tradable on mainnet: 21 stock tokens
 with a Uniswap USDG pool (NVDA, TSLA, AAPL, SPY, QQQ and more; `get_balance` lists them).
@@ -89,12 +122,12 @@ stock (MSTK at a fixed price), test USDG and a little test ETH from the Nuluvium
 (`POST https://faucet.nuluvium.com/drip` with `{"address": "<deposit wallet>"}`, once a day). Testnet
 deposits are capped at 1,000 test USDG each. Orders of each network are kept apart (`~/.nuluvium/orders-<network>.json`).
 
-```json
-"env": {
-  "NULUVIUM_MNEMONIC": "${NULUVIUM_MNEMONIC}",
-  "NULUVIUM_NETWORK": "robinhood-testnet"
-}
+```sh
+NULUVIUM_NETWORK=robinhood-testnet npx -y @nuluvium/mcp status
+claude mcp add nuluvium -e NULUVIUM_NETWORK=robinhood-testnet -- npx -y @nuluvium/mcp
 ```
+
+The same secret works on both networks (`init` once).
 
 Docs: [github.com/nuluviumhq/nuluvium](https://github.com/nuluviumhq/nuluvium/blob/main/docs/mcp.md).
 License: Apache-2.0.

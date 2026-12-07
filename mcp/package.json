@@ -1,7 +1,7 @@
 {
   "name": "@nuluvium/mcp",
   "mcpName": "com.nuluvium/mcp",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Nuluvium MCP server: lets an AI agent trade Robinhood Chain stock tokens privately, from its own machine",
   "license": "Apache-2.0",
