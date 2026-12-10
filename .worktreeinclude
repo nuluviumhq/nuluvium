@@ -1,0 +1,6 @@
+# Gitignored files copied into each new Claude Code worktree (names only, no values).
+.dev.vars
+relayer/.dev.vars
+relayer/.dev.vars.second
+stats/.dev.vars
+web/.dev.vars
