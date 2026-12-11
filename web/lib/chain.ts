@@ -1,7 +1,7 @@
 // Chain access for the browser. The SDK (with the Privacy Pools library and snarkjs) is loaded only
 // when needed, so the first page load stays small. Every read goes through our /api/rpc proxy.
 
-import type { NetworkConfig, UserKeys } from "@nuluvium/sdk";
+import type { Crowd, NetworkConfig, UserKeys } from "@nuluvium/sdk";
 import { activeNetwork } from "./network.ts";
 import { reasonCode, type ReasonCode } from "./reasons.ts";
 
@@ -47,6 +47,8 @@ export interface ShieldedBalance {
   /** Spendable now: approved notes only. */
   approved: bigint;
   notes: ShieldedNote[];
+  /** Wallets with approved deposits in the pool (the crowd a piece hides in); null while the approved set cannot be read. */
+  crowd: Crowd | null;
 }
 
 /**
@@ -54,10 +56,10 @@ export interface ShieldedBalance {
  * anywhere), with the approved-set decision for each note.
  */
 export async function readShieldedBalance(keys: UserKeys): Promise<ShieldedBalance> {
-  const { fetchApprovedSet, publicClientFor, recoverNotes } = await sdk();
+  const { crowdOf, fetchApprovedSet, publicClientFor, recoverNotes } = await sdk();
   const config = await browserConfig();
   const client = publicClientFor(config);
-  const [{ spendable }, set] = await Promise.all([recoverNotes(client, config, keys), fetchApprovedSet(client, config).catch(() => null)]);
+  const [{ spendable, deposits }, set] = await Promise.all([recoverNotes(client, config, keys), fetchApprovedSet(client, config).catch(() => null)]);
   const notes: ShieldedNote[] = spendable.map((note) => {
     const rejected = set?.rejected.find((entry) => entry.label === note.label.toString());
     const approval: Approval = set?.labels.includes(note.label) ? "approved" : rejected ? "rejected" : "waiting";
@@ -67,6 +69,7 @@ export async function readShieldedBalance(keys: UserKeys): Promise<ShieldedBalan
     total: notes.reduce((sum, note) => sum + note.value, 0n),
     approved: notes.filter((note) => note.approval === "approved").reduce((sum, note) => sum + note.value, 0n),
     notes,
+    crowd: set ? crowdOf(deposits, set.labels, spendable.map((note) => note.depositor)) : null,
   };
 }
 

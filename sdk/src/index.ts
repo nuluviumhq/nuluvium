@@ -38,5 +38,6 @@ export { quoteSwap, quotedBuy, quotedSellMinimum, quoterAbi, withSlippage } from
 export { executePiece, randomNonce, runPlan, type BuyTarget, type PieceResult, type RoutingContext, type RoutingEvent } from "./routing.ts";
 export { depositUsdg } from "./deposit.ts";
 export { COMMON_DEPOSIT_SIZES, depositSizeAdvice, type DepositSizeAdvice } from "./sizes.ts";
+export { CROWD_FINE_FROM, CROWD_THIN_BELOW, crowdAdvice, crowdOf, type Crowd, type CrowdAdvice, type CrowdLevel, type PoolDeposit } from "./crowd.ts";
 export { proveRagequit, ragequitAbi, ragequitNote, sellAtQuote, sellFromFresh, type RagequitProof } from "./exit.ts";
 export { chainFor, erc20Abi, publicClientFor, walletClientFor } from "./chain.ts";

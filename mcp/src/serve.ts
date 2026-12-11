@@ -6,6 +6,7 @@ import { formatUnits } from "viem";
 import { z } from "zod";
 import { depositAccount, depositSizeAdvice, depositUsdg, erc20Abi, keysFromMnemonic, planPieces, walletClientFor } from "../../sdk/src/index.ts";
 import { noteApproval, pickNote } from "./approval.ts";
+import { crowdReport } from "./crowd.ts";
 import { ensureArtifacts } from "./artifacts.ts";
 import { depositProblem, formatUsdg } from "./deposit.ts";
 import { Engine } from "./engine.ts";
@@ -101,7 +102,7 @@ async function walletFunds() {
 
 const depositCapText = network.depositCap ? ` Up to ${usdgPlain(network.depositCap)} USDG per deposit on this network.` : "";
 
-const server = new McpServer({ name: "nuluvium", version: "0.4.0" });
+const server = new McpServer({ name: "nuluvium", version: "0.4.1" });
 
 server.registerTool(
   "get_balance",
@@ -111,7 +112,7 @@ server.registerTool(
       "Shows the agent's shielded USDG balance on Nuluvium, per note, and the deposit wallet that funds new deposits. One order is paid from one note, so the largest note is the largest order you can route right now.",
   },
   safe(async () => {
-    const [notes, funds, set] = await Promise.all([engine.notes(), walletFunds(), engine.approvedSet()]);
+    const [{ notes, deposits }, funds, set] = await Promise.all([engine.pool(), walletFunds(), engine.approvedSet()]);
     const busy = new Set(store.all().filter((order) => ["scheduled", "routing"].includes(orderStatus(order))).map((order) => order.depositIndex));
     // No approved set read yet (the ASP is mid-update): statuses are unknown, the balance still shows.
     const rows = notes.map((note) => ({ note, ...(set ? noteApproval(note, set) : { approval: "unknown" as const, reason: undefined }) }));
@@ -128,6 +129,7 @@ server.registerTool(
         inUseByAnOrder: busy.has(note.depositIndex.toString()),
       })),
       depositWallet: { address: depositWallet.address, usdg: usdg(funds.usdg), eth: formatUnits(funds.eth, 18) },
+      crowd: crowdReport(deposits, set, depositWallet.address),
       tradableTokens: Object.values(network.tokens).map((token) => ({ symbol: token.symbol, note: token.note })),
     });
   }),
@@ -165,7 +167,7 @@ server.registerTool(
   {
     title: "Route a private buy order",
     description:
-      "Buys a stock token with shielded USDG, split into pieces of random size sent at random times inside the window. Each piece goes to its own fresh address, so the trades do not trace back to the agent's wallet. Returns at once; pieces are sent in the background (check with get_orders / get_fills). Privacy is from other readers of the chain, not from Robinhood.",
+      "Buys a stock token with shielded USDG, split into pieces of random size sent at random times inside the window. Each piece goes to its own fresh address, so the trades do not trace back to the agent's wallet. Returns at once; pieces are sent in the background (check with get_orders / get_fills). Privacy is from other readers of the chain, not from Robinhood. The reply has `crowd`: how many wallets have approved deposits in the pool. While it is small the pieces are easy to narrow down, and `crowd.warning` says so: pass that warning on to your owner.",
     inputSchema: {
       token: z.string().describe("Symbol of an allowlisted stock token, e.g. NVDA on mainnet or MSTK on testnet (see get_balance)"),
       usdgAmount: z.number().positive().describe("Total USDG to spend"),
@@ -182,7 +184,7 @@ server.registerTool(
 
     // Pay from the smallest approved, free note that covers the order.
     const busy = new Set(store.all().filter((order) => ["scheduled", "routing"].includes(orderStatus(order))).map((order) => order.depositIndex));
-    const [notes, set] = await Promise.all([engine.notes(), engine.approvedSet()]);
+    const [{ notes, deposits }, set] = await Promise.all([engine.pool(), engine.approvedSet()]);
     if (!set) return failure("The clean-funds list is updating, so it is not clear yet which notes may pay. Try again in about a minute.");
     const picked = pickNote(notes, set, busy, amount);
     if ("problem" in picked) return failure(picked.problem);
@@ -205,7 +207,7 @@ server.registerTool(
     };
     store.add(order);
     for (const piece of order.pieces) engine.arm(order, piece.number);
-    return reply({ ...describe(order), paidFromNote: Number(note.depositIndex), noteBalanceAfter: usdg(note.value - amount) });
+    return reply({ ...describe(order), paidFromNote: Number(note.depositIndex), noteBalanceAfter: usdg(note.value - amount), crowd: crowdReport(deposits, set, depositWallet.address) });
   }),
 );
 

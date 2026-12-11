@@ -105,7 +105,7 @@ circuit file against its pinned SHA-256 hash before proving.
 |---|---|
 | `get_balance` | Shielded USDG per note with its status (approved, waiting, rejected), the deposit wallet, tradable tokens |
 | `deposit` | Moves USDG from the deposit wallet into the shielded balance (at least 1 USDG; common sizes such as 100 blend in better) |
-| `route_order` | Buys a stock token in pieces over a time window; returns at once, pieces go out in the background |
+| `route_order` | Buys a stock token in pieces over a time window; returns at once, pieces go out in the background. The reply says how many wallets the pieces hide among (`crowd`) and warns while that is small |
 | `cancel_order` | Cancels pieces not sent yet |
 | `get_orders` | Orders and the status of every piece |
 | `get_fills` | Executed pieces: USDG spent, fee, tokens received, fresh address, transaction |

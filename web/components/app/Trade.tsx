@@ -4,6 +4,7 @@
 // the active network (mainnet, or testnet in practice mode). Each piece is a private withdrawal to its own fresh address plus a buy, relayed in one
 // transaction. Pieces go out from this browser while the tab is open.
 
+import { crowdAdvice } from "@nuluvium/sdk/crowd";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatUsdg, parseUsdg, protocolFeeOf, quoteOut, readPieceFee, readRecentPieces, unitsToInput, type PublicPiece } from "@/lib/chain";
@@ -26,6 +27,26 @@ const PIECE_CHOICES = [3, 5, 8].map((count) => ({ value: count, label: `${count}
 
 /** Quick-fill buttons: share of the largest deposit one order can pay from, in percent. */
 const QUICK_FILL: Array<[string, bigint]> = [["25%", 25n], ["50%", 50n], ["Max", 100n]];
+
+/** Crowd warning icon: an alert for a thin pool, a group of people while it is growing. */
+function CrowdIcon({ alert }: { alert: boolean }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {alert ? (
+        <>
+          <circle cx="10" cy="10" r="7.5" />
+          <path d="M10 6v5M10 13.5v.5" />
+        </>
+      ) : (
+        <>
+          <circle cx="7" cy="7.5" r="2.5" />
+          <circle cx="13.5" cy="8" r="2" />
+          <path d="M2.5 16c.6-2.6 2.3-4 4.5-4s3.9 1.4 4.5 4M12 12.2c.5-.1 1-.2 1.5-.2 1.9 0 3.3 1.2 3.9 3.5" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 const formatTokens = (units: bigint, decimals: number) => (Number(units) / 10 ** decimals).toFixed(4);
 
@@ -82,6 +103,8 @@ export function Trade() {
   // Undefined until the balance has been read once ("reading", never a blocked guess). See lib/orderLimits.ts.
   const { maxSpend, blocker, busyOrderId } = orderLimits({ notes: balance.value?.notes, openOrders: orders.filter(isOpen), amount, minAmount });
   const approvedCount = (balance.value?.notes ?? []).filter((note) => note.approval === "approved" && note.value > 0n).length;
+  // How many wallets a piece hides among; shown before routing while that number is small (never blocks).
+  const crowd = balance.value?.crowd ? crowdAdvice(balance.value.crowd) : null;
   const chosenWindow = WINDOWS.find((item) => item.label === windowLabel)!;
   const gapSeconds = Math.min(30, Math.floor(chosenWindow.seconds / Math.max(1, pieces - 1)));
 
@@ -263,6 +286,14 @@ export function Trade() {
                 </p>
           ) : blocker === "small" ? (
             <p className="reason" aria-live="polite">Each piece is at least {formatUsdg(MIN_PIECE)} {usdg}: {pieces} pieces need {formatUsdg(minAmount)} or more. Raise the amount or pick fewer pieces.</p>
+              ) : null}
+              {loggedIn && crowd?.message ? (
+                <ul className="risk-points" aria-live="polite">
+                  <li>
+                    <CrowdIcon alert={crowd.level !== "growing"} />
+                    <span>{crowd.message}</span>
+                  </li>
+                </ul>
               ) : null}
               <p className="fine">Paid from your shielded balance. Each piece swaps from its own fresh address; keep this tab open until the last piece. Each piece accepts at most 1% below a fresh quote taken when it is sent.{protocolFeeBps > 0n ? " Practice mode: MSTK is a mock stock at a fixed price of 180 tUSDG." : ""}</p>
             </form>

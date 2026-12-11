@@ -9,7 +9,8 @@
     ".": "./src/index.ts",
     "./config": "./src/config.ts",
     "./node": "./src/node.ts",
-    "./sizes": "./src/sizes.ts"
+    "./sizes": "./src/sizes.ts",
+    "./crowd": "./src/crowd.ts"
   },
   "engines": {
     "node": ">=22.18"

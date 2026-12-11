@@ -16,6 +16,7 @@ import { poseidon1 } from "poseidon-lite";
 import type { Address, Hex, PublicClient } from "viem";
 import { poolLogs } from "./chain.ts";
 import type { NetworkConfig } from "./config.ts";
+import type { PoolDeposit } from "./crowd.ts";
 import type { UserKeys } from "./keys.ts";
 
 export interface Note {
@@ -74,7 +75,7 @@ export async function recoverNotes(
   config: NetworkConfig,
   keys: UserKeys,
   { gapLimit = 10 }: { gapLimit?: number } = {},
-): Promise<{ spendable: Note[]; spent: Note[] }> {
+): Promise<{ spendable: Note[]; spent: Note[]; deposits: PoolDeposit[] }> {
   // One scan for all three event types.
   const logs = await poolLogs(client, config, ["Deposited", "Withdrawn", "Ragequit"]);
   const deposits = logs.filter((log) => log.eventName === "Deposited");
@@ -124,5 +125,7 @@ export async function recoverNotes(
     if (ragequit) note = { ...note, ragequitTx: ragequit.transactionHash };
     (note.value > 0n && !ragequit ? spendable : spent).push(note);
   }
-  return { spendable, spent };
+  // Every deposit in the pool (label and wallet), for the crowd count; read in the same scan.
+  const poolDeposits = deposits.map((log) => ({ label: log.args._label as bigint, depositor: log.args._depositor as string }));
+  return { spendable, spent, deposits: poolDeposits };
 }

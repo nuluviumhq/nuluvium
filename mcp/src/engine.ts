@@ -9,6 +9,7 @@ import {
   quotedBuy,
   recoverNotes,
   type Note,
+  type PoolDeposit,
   type RoutingContext,
   type UserKeys,
 } from "../../sdk/src/index.ts";
@@ -41,7 +42,13 @@ export class Engine {
   }
 
   async notes(): Promise<Note[]> {
-    return (await recoverNotes(this.ctx.client, this.ctx.config, this.ctx.keys)).spendable;
+    return (await this.pool()).notes;
+  }
+
+  /** The agent's spendable notes and every deposit in the pool (for the crowd count), from one scan. */
+  async pool(): Promise<{ notes: Note[]; deposits: PoolDeposit[] }> {
+    const { spendable, deposits } = await recoverNotes(this.ctx.client, this.ctx.config, this.ctx.keys);
+    return { notes: spendable, deposits };
   }
 
   /** The last approved set that matched the root on chain. */
