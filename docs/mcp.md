@@ -25,6 +25,9 @@ as a practice mode.
 | `cancel_order` | orderId | Cancels pieces not sent yet |
 | `get_orders` | onlyOpen | Orders and the status of every piece |
 | `get_fills` | orderId (optional) | Executed pieces: USDG spent, fee, tokens received, fresh address, tx link |
+| `get_holdings` | – | Holdings rebuilt from the chain (fresh address i,k of every deposit, one multicall): totals per token, per address, USDG left by sells, sells of this run |
+| `sell` | token, percent (1–100, default 100), windowMinutes (default 10), maxSlippagePercent (default 1) | Each fresh address holding the token sells its share via the relayer (`sellAtQuote`, gasless, permit) at random times in the window; USDG stays on the address. Refuses tokens already being sold. Sells are scheduled in memory: a restart drops unsent ones (tokens stay, sell again) |
+| `cancel_sell` | sellId (optional) | Cancels one or all scheduled sells |
 
 `get_balance` was added to the planned four (user approved 2026-11-16): an agent cannot size an
 order without it. `deposit` added 2026-11-17.
@@ -137,3 +140,7 @@ From a clone of this repository, the root `.mcp.json` runs the server from sourc
   `route_order` on the still-waiting note, then waits for the ASP.
 - `testnet/mcp-client.ts`: drives the server over stdio like an agent's client (results in
   `docs/testnet.md`).
+- `testnet/mcp-sell-check.ts` (0.5.0, 2026-12-15): get_holdings, sell 50% of MSTK over 1 minute, a second
+  sell refused while the first runs, poll until done. First run: 21 sells over both relayers, all done,
+  0.219 MSTK sold, USDG on the fresh addresses 2.80 -> 40.10 (testnet). Tiny holdings pay the flat
+  0.10 relayer fee: a 0.45 USDG sell lost 22%.

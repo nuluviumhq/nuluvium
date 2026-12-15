@@ -109,10 +109,13 @@ circuit file against its pinned SHA-256 hash before proving.
 | `cancel_order` | Cancels pieces not sent yet |
 | `get_orders` | Orders and the status of every piece |
 | `get_fills` | Executed pieces: USDG spent, fee, tokens received, fresh address, transaction |
+| `get_holdings` | Stock tokens held, per token and per fresh address, USDG left on fresh addresses by sells, recent sells |
+| `sell` | Sells a held token (all or a percent): each fresh address sells its own part through the relayer, at random times inside a window; no gas needed |
+| `cancel_sell` | Cancels sells not sent yet |
 
 The deposit wallet is the secret's first address (`m/44'/60'/0'/0/0`): send it real USDG and a
 little ETH for gas on Robinhood Chain, then call `deposit`. A deposit is public; what the note pays
-for later is not linked to it. Orders run while the server runs. Tradable on mainnet: 21 stock tokens
+for later is not linked to it. Orders run while the server runs. USDG from a sell stays on its fresh address (not back in the shielded balance yet); each sell pays one relayer fee, so tiny holdings lose a large share. Tradable on mainnet: 21 stock tokens
 with a Uniswap USDG pool (NVDA, TSLA, AAPL, SPY, QQQ and more; `get_balance` lists them).
 
 ## Practice on testnet

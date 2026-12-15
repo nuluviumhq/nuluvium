@@ -4,12 +4,14 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { formatUnits } from "viem";
 import { z } from "zod";
-import { depositAccount, depositSizeAdvice, depositUsdg, erc20Abi, keysFromMnemonic, planPieces, walletClientFor } from "../../sdk/src/index.ts";
+import { depositAccount, depositSizeAdvice, depositUsdg, erc20Abi, freshAccount, keysFromMnemonic, planPieces, sellAtQuote, walletClientFor } from "../../sdk/src/index.ts";
 import { noteApproval, pickNote } from "./approval.ts";
 import { crowdReport } from "./crowd.ts";
 import { ensureArtifacts } from "./artifacts.ts";
 import { depositProblem, formatUsdg } from "./deposit.ts";
 import { Engine } from "./engine.ts";
+import { type Holding, planSellTimes, readHoldings, totalHeld } from "./holdings.ts";
+import type { TradableToken } from "./networks.ts";
 import { artifacts, home, network, networkName } from "./config.ts";
 import { readSecretFile, secretSource } from "./setup.ts";
 import { OrderStore, orderStatus, type StoredOrder } from "./store.ts";
@@ -102,7 +104,7 @@ async function walletFunds() {
 
 const depositCapText = network.depositCap ? ` Up to ${usdgPlain(network.depositCap)} USDG per deposit on this network.` : "";
 
-const server = new McpServer({ name: "nuluvium", version: "0.4.1" });
+const server = new McpServer({ name: "nuluvium", version: "0.5.0" });
 
 server.registerTool(
   "get_balance",
@@ -269,6 +271,158 @@ server.registerTool(
         }),
     );
     return reply({ fills });
+  }),
+);
+
+// Sells: scheduled in memory only. A restart drops sells not sent yet; the tokens simply stay on
+// their fresh addresses (get_holdings shows them) and can be sold again.
+type SellStatus = "scheduled" | "sending" | "done" | "failed" | "cancelled";
+interface SellRecord {
+  sellId: string;
+  token: TradableToken;
+  holding: Holding;
+  amount: bigint;
+  at: number;
+  status: SellStatus;
+  slippageBps: number;
+  timer?: NodeJS.Timeout;
+  tx?: string;
+  fee?: bigint;
+  quoted?: bigint;
+  error?: string;
+}
+const sells: SellRecord[] = [];
+
+const tokenAmount = (units: bigint, token: TradableToken) => `${formatUnits(units, token.decimals)} ${token.symbol}`;
+
+function describeSell(sell: SellRecord) {
+  return {
+    sellId: sell.sellId,
+    freshAddress: sell.holding.address,
+    amount: tokenAmount(sell.amount, sell.token),
+    scheduledFor: clock(sell.at),
+    status: sell.status,
+    ...(sell.quoted === undefined ? {} : { quotedUsdg: usdg(sell.quoted) }),
+    ...(sell.fee === undefined ? {} : { relayerFee: usdg(sell.fee) }),
+    ...(sell.tx ? { transaction: `${network.explorer}/tx/${sell.tx}` } : {}),
+    ...(sell.error ? { error: sell.error } : {}),
+  };
+}
+
+async function sendSell(sell: SellRecord): Promise<void> {
+  if (sell.status !== "scheduled") return;
+  sell.status = "sending";
+  try {
+    const fresh = freshAccount(keys, sell.holding.depositIndex, sell.holding.piece);
+    // The balance may have changed since the plan (a sell from the web app with the same keys).
+    const balance = (await engine.ctx.client.readContract({ address: sell.token.address, abi: erc20Abi, functionName: "balanceOf", args: [fresh.address] })) as bigint;
+    const amount = sell.amount > balance ? balance : sell.amount;
+    if (amount === 0n) throw new Error("this address holds none of the token any more");
+    const result = await sellAtQuote(engine.ctx.client, network.config, fresh, sell.token.address, amount, sell.slippageBps);
+    Object.assign(sell, { status: "done", amount, tx: result.tx, fee: result.fee, quoted: result.quoted });
+  } catch (error) {
+    const short = (error as { shortMessage?: string }).shortMessage;
+    const message = short ?? (error instanceof Error ? error.message : String(error));
+    sell.status = "failed";
+    sell.error = message.replace(/https?:\/\/\S+/g, "<rpc>");
+  }
+}
+
+server.registerTool(
+  "get_holdings",
+  {
+    title: "Holdings",
+    description:
+      "Shows the stock tokens the agent holds, in total per token and per fresh address, plus USDG left on fresh addresses by sells, and recent sells with their status. Read from the chain, so it also covers pieces sent from the Nuluvium web app with the same secret.",
+  },
+  safe(async () => {
+    const tokens = Object.values(network.tokens);
+    const { holdings, emptyAddresses } = await readHoldings(engine.ctx.client, network.config, keys, tokens);
+    const totals = tokens.flatMap((token) => {
+      const total = totalHeld(holdings, token.symbol);
+      return total > 0n ? [{ token: token.symbol, amount: tokenAmount(total, token), addresses: holdings.filter((holding) => holding.tokens[token.symbol]).length }] : [];
+    });
+    return reply({
+      network: network.name,
+      totals,
+      usdgOnFreshAddresses: usdg(holdings.reduce((sum, holding) => sum + holding.usdg, 0n)),
+      addresses: holdings.map((holding) => ({
+        freshAddress: holding.address,
+        tokens: Object.entries(holding.tokens).map(([symbol, amount]) => tokenAmount(amount, network.tokens[symbol]!)),
+        usdg: usdg(holding.usdg),
+      })),
+      emptyAddresses,
+      sells: sells.map(describeSell),
+      note: "USDG from sells stays on its fresh address. It is not back in the shielded balance and cannot pay for new orders yet.",
+    });
+  }),
+);
+
+server.registerTool(
+  "sell",
+  {
+    title: "Sell a stock token privately",
+    description:
+      "Sells a stock token the agent holds for USDG. Each fresh address that holds the token sells its own part through the relayer (no gas needed; the relayer fee comes out of the USDG), at random times inside the window, so the sells do not land together and link the addresses. The USDG stays on each fresh address (see get_holdings); it does not go back into the shielded balance. Returns at once; sells run in the background while the server runs.",
+    inputSchema: {
+      token: z.string().describe("Symbol of a held stock token, e.g. NVDA (see get_holdings)"),
+      percent: z.number().min(1).max(100).default(100).describe("Share of each address's holding to sell, in percent (100 sells everything)"),
+      windowMinutes: z.number().min(1).max(1440).default(10).describe("Spread the sells over this many minutes"),
+      maxSlippagePercent: z.number().min(0.1).max(5).default(1).describe("Worst price accepted per sell, in percent below a fresh Uniswap quote"),
+    },
+  },
+  safe(async ({ token, percent, windowMinutes, maxSlippagePercent }) => {
+    const target = network.tokens[token.toUpperCase()];
+    if (!target) return failure(`${token} is not tradable here. Tradable: ${Object.keys(network.tokens).join(", ")}`);
+    const pending = new Set(sells.filter((sell) => sell.status === "scheduled" || sell.status === "sending").map((sell) => `${sell.token.symbol}:${sell.holding.address}`));
+    const { holdings } = await readHoldings(engine.ctx.client, network.config, keys, [target]);
+    const sources = holdings.filter((holding) => (holding.tokens[target.symbol] ?? 0n) > 0n && !pending.has(`${target.symbol}:${holding.address}`));
+    if (sources.length === 0) return failure(`No ${target.symbol} to sell${pending.size ? " that is not already being sold" : ""}. See get_holdings.`);
+
+    const times = planSellTimes(sources.length, Math.round(windowMinutes * 60), Math.floor(Date.now() / 1000) + START_DELAY_SECONDS);
+    // Random order, so the first address to sell is not always the oldest.
+    const shuffled = [...sources].sort(() => Math.random() - 0.5);
+    const planned = shuffled.map((holding, index): SellRecord => ({
+      sellId: `sell_${crypto.randomUUID().slice(0, 8)}`,
+      token: target,
+      holding,
+      amount: ((holding.tokens[target.symbol] ?? 0n) * BigInt(Math.round(percent * 100))) / 10_000n,
+      at: times[index]!,
+      status: "scheduled",
+      slippageBps: Math.round(maxSlippagePercent * 100),
+    }));
+    for (const sell of planned) {
+      if (sell.amount === 0n) continue;
+      sells.push(sell);
+      sell.timer = setTimeout(() => void sendSell(sell), Math.max(0, sell.at * 1000 - Date.now()));
+    }
+    const total = planned.reduce((sum, sell) => sum + sell.amount, 0n);
+    return reply({
+      token: target.symbol,
+      selling: tokenAmount(total, target),
+      sells: planned.filter((sell) => sell.amount > 0n).map(describeSell),
+      // A flat relayer fee per sell: many small holdings lose a large share of their value to it.
+      fees: `${planned.filter((sell) => sell.amount > 0n).length} sells; each pays one relayer fee in USDG, so a small holding loses a larger share. A holding worth less than the fee is skipped with an error.`,
+      next: "Check progress with get_holdings. cancel_sell stops sells not sent yet.",
+    });
+  }),
+);
+
+server.registerTool(
+  "cancel_sell",
+  {
+    title: "Cancel sells",
+    description: "Cancels scheduled sells that have not been sent yet: one by its sellId, or all of them.",
+    inputSchema: { sellId: z.string().optional().describe("One sell from sell or get_holdings; leave out to cancel every scheduled sell") },
+  },
+  safe(async ({ sellId }) => {
+    const targets = sells.filter((sell) => sell.status === "scheduled" && (!sellId || sell.sellId === sellId));
+    if (sellId && targets.length === 0) return failure(`No scheduled sell ${sellId}`);
+    for (const sell of targets) {
+      clearTimeout(sell.timer);
+      sell.status = "cancelled";
+    }
+    return reply({ cancelled: targets.map(describeSell) });
   }),
 );
 

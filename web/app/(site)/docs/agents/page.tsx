@@ -4,7 +4,7 @@ import { DocSection, DocsPage } from "@/components/docs";
 
 export const metadata: Metadata = {
   title: "Agents (MCP) · Docs",
-  description: "Run the Nuluvium MCP server on the agent's machine: setup, configuration, environment and the six tools.",
+  description: "Run the Nuluvium MCP server on the agent's machine: setup, configuration, environment and the nine tools.",
 };
 
 // Since @nuluvium/mcp 0.4.0 the server reads the secret file written by `init`, so the config holds
@@ -32,6 +32,9 @@ const TOOLS = [
   { name: "cancel_order", input: "orderId", does: "Cancels the pieces not sent yet" },
   { name: "get_orders", input: "onlyOpen", does: "Orders and the status of every piece" },
   { name: "get_fills", input: "orderId (optional)", does: "Pieces that went out: USDG spent, fees, tokens received, fresh address, transaction" },
+  { name: "get_holdings", input: "none", does: "Stock tokens the agent holds, in total and per fresh address, the USDG left on fresh addresses by sells, and recent sells" },
+  { name: "sell", input: "token, percent (default 100), windowMinutes (default 10), maxSlippagePercent (default 1)", does: "Each fresh address that holds the token sells its own part for USDG through the relayer, at random times inside the window, with no gas needed. The USDG stays on each fresh address; each sell pays one relayer fee" },
+  { name: "cancel_sell", input: "sellId (optional)", does: "Cancels sells that have not been sent yet" },
 ];
 
 export default function Page() {
