@@ -2033,3 +2033,10 @@ html[data-reveal-ready] .tape-screen:not(.revealed) .tape-lines li { opacity: 0;
 @media (max-width: 700px) {
   .update-list li { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
 }
+
+/* Roadmap stage picture (prototype/roadmap.html): a .painting with one hook line set in its centre. */
+.stage-art { aspect-ratio: 16 / 9; margin-top: 1.5rem; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; }
+.stage-art .hook { max-width: 30rem; font-family: var(--serif); font-weight: 400; font-size: 2.25rem; line-height: 1.15; letter-spacing: -0.01em; color: var(--white); text-shadow: 0 1px 1.5rem rgba(12, 54, 40, 0.6); }
+@media (max-width: 700px) {
+  .stage-art .hook { font-size: 1.5rem; }
+}

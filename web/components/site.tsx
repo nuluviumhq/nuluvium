@@ -140,7 +140,7 @@ export function SiteFooter() {
           <div className="inner bottom">
             <div>
               <span className="wordmark">Nuluvium</span>
-              <p className="legal">© 2026 Nuluvium<i>·</i><Link href="/terms">Terms</Link><i>·</i><Link href="/privacy">Privacy</Link><i>·</i><Link href="/app/proof">Known limits</Link><i>·</i>Mainnet, not audited yet<i>·</i>Not affiliated with Robinhood</p>
+              <p className="legal">© 2026 Nuluvium<i>·</i><Link href="/terms">Terms</Link><i>·</i><Link href="/privacy">Privacy</Link><i>·</i><Link href="/app/proof">Known limits</Link><i>·</i><Link href="/roadmap">Roadmap</Link><i>·</i>Mainnet, not audited yet<i>·</i>Not affiliated with Robinhood</p>
             </div>
             <p className="legal"><a href="https://x.com/nuluviumhq" target="_blank" rel="noreferrer">X</a><i>·</i><a href="https://github.com/nuluviumhq/nuluvium" target="_blank" rel="noreferrer">GitHub</a><i>·</i><Link href="/app/proof">Contracts</Link></p>
           </div>
