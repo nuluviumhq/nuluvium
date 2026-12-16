@@ -9,7 +9,6 @@ import { privateKeyToAccount } from "viem/accounts";
 import {
   ROBINHOOD_TESTNET as config,
   chainFor,
-
   depositUsdg,
   fetchApprovedSet,
   keysFromMnemonic,
@@ -96,7 +95,8 @@ for (const result of results) {
     client.readContract({ address: config.usdg, abi: tokenAbi, functionName: "balanceOf", args: [result.fresh] }),
     client.getBalance({ address: result.fresh }),
   ]);
-  const expected = ((result.amount - result.fee) * 10n ** 18n) / price;
+  // The mock stock sells at a fixed price; the relayer fee and the Router's protocol fee come off first.
+  const expected = ((result.amount - result.fee - result.protocolFee) * 10n ** 18n) / price;
   const ok = stock === expected && usdg === 0n && eth === 0n;
   checks.push({ fresh: result.fresh, stock: stock.toString(), usdg: usdg.toString(), eth: eth.toString(), ok });
   console.log(`  ${result.fresh}: ${Number(stock) / 1e18} MSTK, ${usdg} tUSDG, ${eth} ETH ${ok ? "ok" : "MISMATCH"}`);
@@ -107,12 +107,13 @@ const run = {
   startedAt: new Date(start * 1000).toISOString(),
   deposit: { tx: depositTx, index: note.depositIndex.toString(), amount: amount.toString() },
   plan: plan.map((piece) => ({ number: piece.number, amount: piece.amount.toString(), at: time(piece.at) })),
-  results: results.map((r) => ({ ...r, amount: r.amount.toString(), fee: r.fee.toString(), sentAt: time(r.sentAt) })),
+  results: results.map((r) => ({ ...r, sentAt: time(r.sentAt) })),
   checks,
 };
 mkdirSync(new URL("./runs/", import.meta.url), { recursive: true });
 const file = new URL(`./runs/route-${run.startedAt.replace(/[:.]/g, "-")}.json`, import.meta.url);
-writeFileSync(file, JSON.stringify(run, null, 2));
+// Every bigint (amounts, fees, gas) as a decimal string.
+writeFileSync(file, JSON.stringify(run, (_key, value) => (typeof value === "bigint" ? value.toString() : value), 2));
 console.log(`  Run saved to ${file.pathname}`);
 if (checks.some((check) => !check.ok)) process.exitCode = 1;
 setTimeout(() => process.exit(process.exitCode ?? 0), 100); // snarkjs workers keep Node alive
