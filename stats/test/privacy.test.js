@@ -10,7 +10,9 @@ const context = { usdg: USDG, now: NOW };
 
 function totalsWith(depositors) {
   const totals = emptyTotals(0n);
-  depositors.forEach((depositor, index) => addEvent(totals, { type: "deposit", label: BigInt(index + 1), depositor, value: 5_000_000n }, context));
+  depositors.forEach((depositor, index) => {
+    addEvent(totals, { type: "deposit", label: BigInt(index + 1), depositor, value: 5_000_000n }, context);
+  });
   addEvent(totals, { type: "swap", tokenIn: USDG, tokenOut: NVDA, amountIn: 3_000_000n, amountOut: 1n, fee: 100_000n, time: NOW - 60 }, context);
   return totals;
 }
