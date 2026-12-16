@@ -61,7 +61,7 @@ export function DocsPage({ slug, lead, variant, children }: { slug: DocSlug; lea
                   <p className="sub">{lead}</p>
                   <a className="text-link" href="#chapter-01">Start reading <ArrowIcon /></a>
                 </div>
-                <Seal text="NULUVIUM · PRIVATE ROUTING · ROBINHOOD CHAIN TESTNET · " />
+                <Seal text="NULUVIUM · PRIVATE ROUTING · ROBINHOOD CHAIN MAINNET · " />
               </div>
               <MetaStrip items={[`${DOC_PAGES.length} chapters`, "Robinhood Chain mainnet · chain 4663", "Not investment advice"]} />
             </>
