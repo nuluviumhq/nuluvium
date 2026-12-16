@@ -13,7 +13,7 @@ Testnet stays available as a practice mode with test tokens (see [Practice on te
 ## Before you use real money
 
 - **This is real money.** Orders spend real USDG and buy real stock tokens.
-- **The contracts are not audited.** Only deposit what you can afford to lose.
+- **Only deposit what you can afford to lose.** An independent audit is next on the [roadmap](https://nuluvium.com/roadmap).
 - **Your deposit can always be taken back.** The wallet that made a deposit can withdraw what is
   left of it (`ragequit`) at any time, with no help from Nuluvium, even if Nuluvium is paused or
   gone. The MCP server has no tool for it yet: use the SDK (`ragequitNote`) with the same secret.

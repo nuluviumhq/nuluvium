@@ -9,7 +9,7 @@ over stdio and returns its tools for `generateText` or `streamText`. The agent's
 machine: it goes only to the local server process, which makes the keys, the proofs and the order
 schedule there.
 
-**Robinhood Chain mainnet with real USDG by default; testnet for practice. Not audited: give the agent only what it may lose.**
+**Robinhood Chain mainnet with real USDG by default; testnet for practice. Give the agent only what it may lose.**
 
 ## Install
 
@@ -62,7 +62,7 @@ again later) until the order window has passed.
 ## Limits
 
 - Mainnet uses real USDG and has no deposit cap. Practise on testnet first (`NULUVIUM_NETWORK=robinhood-testnet`).
-- The contracts and services are not audited.
+- An independent audit is next on the [roadmap](https://nuluvium.com/roadmap).
 - A deposit is public. What the agent buys with it afterwards is not linked to it.
 - Privacy is from other readers of the chain, not from Robinhood.
 - Not for US persons or for people in the EU, the UK, Canada, Switzerland or the stock token issuer's
