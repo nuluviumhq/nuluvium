@@ -12,7 +12,7 @@ shielded USDG balance, so trades do not trace back to the wallet or the strategy
 - Reviewing the code? Start with [docs/review.md](docs/review.md): how to build and test everything,
   what each claim rests on, who holds which key, and the known gaps.
 
-> **Live on Robinhood Chain mainnet, not audited.** Deposits are real USDG and are not capped:
+> **Live on Robinhood Chain mainnet.** Deposits are real USDG and are not capped:
 > deposit only what you can afford to lose. A deposit can always be taken back by the wallet that made
 > it. Testnet stays open as a practice mode with test tokens.
 
@@ -133,7 +133,7 @@ What changed and when: [CHANGELOG.md](CHANGELOG.md).
 
 ## Security
 
-Not audited. Deposit only what you can afford to lose; a deposit can always be taken back (`ragequit`).
+An independent audit is next on the [roadmap](https://nuluvium.com/roadmap). Deposit only what you can afford to lose; a deposit can always be taken back (`ragequit`).
 
 Found a vulnerability? Please report it privately through
 [Report a vulnerability](https://github.com/nuluviumhq/nuluvium/security/advisories/new)
