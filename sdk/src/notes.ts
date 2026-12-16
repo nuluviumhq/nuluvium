@@ -1,7 +1,9 @@
 // Spendable notes, rebuilt from the chain and the user's keys alone (nothing secret is stored).
 //
-// Deposit i uses secrets derived from (scope, i); its precommitment hash appears in the Deposited
-// event, which is how our deposits are found. Each private withdrawal spends a note and creates a
+// Deposit i uses secrets derived from (scope, i) and the note keys of its key version (2 for new
+// deposits, 1 for older ones; see keys.ts); its precommitment hash appears in the Deposited event,
+// which is how our deposits are found. Both versions share one sequence of deposit indexes, so a
+// fresh address (picked by deposit index) is never reused. Each private withdrawal spends a note and creates a
 // "change" note with secrets derived from (label, k) for the k-th withdrawal of that deposit. The
 // Withdrawn event names the spent nullifier hash and the amount, so the chain can be followed.
 
@@ -17,11 +19,13 @@ import type { Address, Hex, PublicClient } from "viem";
 import { poolLogs } from "./chain.ts";
 import type { NetworkConfig } from "./config.ts";
 import type { PoolDeposit } from "./crowd.ts";
-import type { UserKeys } from "./keys.ts";
+import { CURRENT_KEY_VERSION, masterKeysOf, type KeyVersion, type UserKeys } from "./keys.ts";
 
 export interface Note {
   /** Index of the deposit this note descends from (also picks its fresh addresses). */
   depositIndex: bigint;
+  /** Note keys the deposit was made with; every change note keeps them. */
+  keyVersion: KeyVersion;
   label: bigint;
   /** Current value in token units. */
   value: bigint;
@@ -41,20 +45,20 @@ export interface Note {
 /** Hash the pool records when a note is spent (Poseidon of the nullifier, as in the circuit). */
 export const nullifierHash = (nullifier: bigint): bigint => poseidon1([nullifier]);
 
-/** Secrets of deposit number `index` for this pool. */
-export function depositSecrets(keys: UserKeys, scope: bigint, index: bigint) {
-  return generateDepositSecrets(keys.masterKeys, scope as Hash, index);
+/** Secrets of deposit number `index` for this pool (new deposits use the current key version). */
+export function depositSecrets(keys: UserKeys, scope: bigint, index: bigint, version: KeyVersion = CURRENT_KEY_VERSION) {
+  return generateDepositSecrets(masterKeysOf(keys, version), scope as Hash, index);
 }
 
 /** Secrets of the change note created by withdrawal number `k` from deposit `label`. */
-export function changeSecrets(keys: UserKeys, label: bigint, k: number) {
-  return generateWithdrawalSecrets(keys.masterKeys, label as Hash, BigInt(k));
+export function changeSecrets(keys: UserKeys, label: bigint, k: number, version: KeyVersion) {
+  return generateWithdrawalSecrets(masterKeysOf(keys, version), label as Hash, BigInt(k));
 }
 
 /** The note left after withdrawing `amount` from `note` (the next change note). */
 export function noteAfterWithdrawal(keys: UserKeys, note: Note, amount: bigint): Note {
   if (amount <= 0n || amount > note.value) throw new Error("withdrawal amount out of range");
-  const next = changeSecrets(keys, note.label, note.withdrawals);
+  const next = changeSecrets(keys, note.label, note.withdrawals, note.keyVersion);
   const value = note.value - amount;
   return {
     ...note,
@@ -89,16 +93,26 @@ export async function recoverNotes(
   const spent: Note[] = [];
   let misses = 0;
   for (let index = 0n; misses < gapLimit; index++) {
-    const secrets = depositSecrets(keys, config.scope, index);
-    const log = depositByPrecommitment.get(hashPrecommitment(secrets.nullifier, secrets.secret));
-    if (!log) {
+    // One index sequence for both key versions: try the current one, then the older one.
+    let found: { version: KeyVersion; secrets: ReturnType<typeof depositSecrets>; log: (typeof deposits)[number] } | undefined;
+    for (const version of [2, 1] as const) {
+      const secrets = depositSecrets(keys, config.scope, index, version);
+      const log = depositByPrecommitment.get(hashPrecommitment(secrets.nullifier, secrets.secret));
+      if (log) {
+        found = { version, secrets, log };
+        break;
+      }
+    }
+    if (!found) {
       misses += 1;
       continue;
     }
     misses = 0;
+    const { version, secrets, log } = found;
 
     let note: Note = {
       depositIndex: index,
+      keyVersion: version,
       label: log.args._label as bigint,
       value: log.args._value as bigint,
       nullifier: secrets.nullifier,

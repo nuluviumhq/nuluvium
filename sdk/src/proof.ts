@@ -76,7 +76,7 @@ export async function proveWithdrawal(
       [[terms.recipient, terms.feeRecipient, terms.relayFeeBps]],
     ),
   };
-  const change = changeSecrets(keys, note.label, note.withdrawals);
+  const change = changeSecrets(keys, note.label, note.withdrawals, note.keyVersion);
   const started = Date.now();
   const commitment = getCommitment(note.value, note.label, note.nullifier as Secret, note.secret as Secret);
   const proof = await prover.proveWithdrawal(commitment, {

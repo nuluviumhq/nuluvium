@@ -1,17 +1,55 @@
 // Everything secret derives from one user secret, so nothing secret is ever stored:
-//   - note keys (Privacy Pools master nullifier and master secret)
+//   - note keys (Privacy Pools master nullifier and master secret), from keys on their own branch
+//     m/44'/60'/1000000'/0/{0,1} that never hold funds or sign anything (key version 2)
 //   - one fresh address per piece, at m/44'/60'/1'/<deposit index>/<piece number>
+//
+// Key version 1 (the Privacy Pools SDK's generateMasterKeys) hashed the keys at m/44'/60'/0'/0/0 and
+// m/44'/60'/1'/0/0, which are also the agent's deposit wallet and the fresh address of deposit 0's
+// first piece. A key exported or exposed there (and, later, any key whose public key is on chain,
+// to a quantum computer) then told something about the note keys. New deposits use version 2; notes
+// made with version 1 keep it for their whole chain of change notes and are still recovered.
 // In v1 the secret is a BIP-39 mnemonic; the web app (1.8) derives it from a wallet signature.
 
 import { generateMasterKeys } from "@0xbow/privacy-pools-core-sdk";
 import { entropyToMnemonic, generateMnemonic, validateMnemonic } from "@scure/bip39";
 import { wordlist as english } from "@scure/bip39/wordlists/english";
-import { hexToBytes, keccak256, type Hex } from "viem";
+import { poseidon1 } from "poseidon-lite";
+import { bytesToBigInt, hexToBytes, keccak256, type Hex } from "viem";
 import { mnemonicToAccount, type HDAccount } from "viem/accounts";
+
+export type MasterKeys = ReturnType<typeof generateMasterKeys>;
+
+/** 2 for every new deposit; 1 only for notes made before 2026-12 (see the comment at the top). */
+export type KeyVersion = 1 | 2;
+export const CURRENT_KEY_VERSION: KeyVersion = 2;
 
 export interface UserKeys {
   readonly mnemonic: string;
-  readonly masterKeys: ReturnType<typeof generateMasterKeys>;
+  /** Note keys of version 2, for new deposits. */
+  readonly masterKeys: MasterKeys;
+  /** Note keys of version 1, only to recover and spend older notes (and to read data encrypted with them). */
+  readonly legacyMasterKeys: MasterKeys;
+}
+
+/**
+ * Hardened HD account that holds only the note keys: no address on this branch is ever funded,
+ * shown or used to sign, so its public keys never appear anywhere. Changing it loses every note.
+ */
+const NOTE_KEY_ACCOUNT_INDEX = 1_000_000;
+
+/** Version 2 note keys: the same construction as generateMasterKeys, on the note-key branch. */
+function noteMasterKeys(mnemonic: string): MasterKeys {
+  const key = (addressIndex: number) => {
+    const privateKey = mnemonicToAccount(mnemonic, { accountIndex: NOTE_KEY_ACCOUNT_INDEX, addressIndex }).getHdKey().privateKey;
+    if (!privateKey) throw new Error("no private key on the note-key branch");
+    return bytesToBigInt(privateKey);
+  };
+  return { masterNullifier: poseidon1([key(0)]), masterSecret: poseidon1([key(1)]) } as MasterKeys;
+}
+
+/** Note keys of a given version. */
+export function masterKeysOf(keys: UserKeys, version: KeyVersion): MasterKeys {
+  return version === 2 ? keys.masterKeys : keys.legacyMasterKeys;
 }
 
 /** HD account index reserved for fresh addresses (account 0 stays the user's normal wallet path). */
@@ -63,7 +101,8 @@ export function isValidMnemonic(mnemonic: string): boolean {
 export function keysFromMnemonic(mnemonic: string): UserKeys {
   const words = mnemonic.trim().split(/\s+/);
   if (words.length !== 12 && words.length !== 24) throw new Error("mnemonic must have 12 or 24 words");
-  return { mnemonic: words.join(" "), masterKeys: generateMasterKeys(words.join(" ")) };
+  const phrase = words.join(" ");
+  return { mnemonic: phrase, masterKeys: noteMasterKeys(phrase), legacyMasterKeys: generateMasterKeys(phrase) };
 }
 
 /**

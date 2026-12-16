@@ -1,18 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getCommitment, type Secret } from "@0xbow/privacy-pools-core-sdk";
+import { generateMasterKeys, getCommitment, type Secret } from "@0xbow/privacy-pools-core-sdk";
+import { poseidon1 } from "poseidon-lite";
+import { bytesToBigInt } from "viem";
 import { cidDigestHex } from "../src/asp.ts";
-import { freshAccount, isValidMnemonic, keysFromMnemonic, newMnemonic } from "../src/keys.ts";
+import { depositAccount, freshAccount, isValidMnemonic, keysFromMnemonic, newMnemonic } from "../src/keys.ts";
 import { changeSecrets, depositSecrets, noteAfterWithdrawal, type Note } from "../src/notes.ts";
 
 // Public test mnemonic (BIP-39 test vector), never used for real funds.
 const keys = keysFromMnemonic("test test test test test test test test test test test junk");
 const SCOPE = 20883339666151915200592145183006062909365231028523521475069391119255857699183n;
 
-function depositNote(index: bigint, value: bigint, label: bigint): Note {
-  const secrets = depositSecrets(keys, SCOPE, index);
+function depositNote(index: bigint, value: bigint, label: bigint, keyVersion: 1 | 2 = 2): Note {
+  const secrets = depositSecrets(keys, SCOPE, index, keyVersion);
   return {
     depositIndex: index,
+    keyVersion,
     label,
     value,
     nullifier: secrets.nullifier,
@@ -32,8 +35,8 @@ test("change notes chain: value goes down, secrets come from (label, k), commitm
   assert.equal(first.value, 38_000_000n);
   assert.equal(second.value, 30_000_000n);
   assert.equal(second.withdrawals, 2);
-  assert.equal(first.nullifier, changeSecrets(keys, 12345n, 0).nullifier);
-  assert.equal(second.nullifier, changeSecrets(keys, 12345n, 1).nullifier);
+  assert.equal(first.nullifier, changeSecrets(keys, 12345n, 0, 2).nullifier);
+  assert.equal(second.nullifier, changeSecrets(keys, 12345n, 1, 2).nullifier);
   assert.equal(
     second.commitment,
     getCommitment(30_000_000n, 12345n, second.nullifier as Secret, second.secret as Secret).hash,
@@ -78,4 +81,31 @@ test("recovery phrases: new ones are valid 12-word phrases, typos are caught", (
   assert.notEqual(newMnemonic(), phrase);
   assert.ok(!isValidMnemonic("test test test"));
   assert.ok(!isValidMnemonic("test test test test test test test test test test test test"));
+});
+
+test("note keys v2: not derivable from the deposit wallet or any fresh address key", () => {
+  const MNEMONIC = "test test test test test test test test test test test junk";
+  // Version 1 is exactly the Privacy Pools SDK's generateMasterKeys (older notes must still match).
+  assert.deepEqual(keys.legacyMasterKeys, generateMasterKeys(MNEMONIC));
+  // Version 1's overlap, kept as a record of why version 2 exists.
+  const hashOf = (privateKey: Uint8Array | null | undefined) => poseidon1([bytesToBigInt(privateKey!)]);
+  assert.equal(keys.legacyMasterKeys.masterNullifier, hashOf(depositAccount(keys).getHdKey().privateKey));
+  assert.equal(keys.legacyMasterKeys.masterSecret, hashOf(freshAccount(keys, 0n, 0).getHdKey().privateKey));
+  // Version 2 matches none of the keys the SDK ever uses for an address.
+  const addressKeys = [depositAccount(keys), ...[0n, 1n, 2n].flatMap((deposit) => [0, 1, 2].map((piece) => freshAccount(keys, deposit, piece)))];
+  const hashes = new Set(addressKeys.map((account) => hashOf(account.getHdKey().privateKey)));
+  assert.ok(!hashes.has(keys.masterKeys.masterNullifier));
+  assert.ok(!hashes.has(keys.masterKeys.masterSecret));
+  assert.notEqual(keys.masterKeys.masterNullifier, keys.legacyMasterKeys.masterNullifier);
+  assert.notEqual(keys.masterKeys.masterSecret, keys.masterKeys.masterNullifier);
+  // Deterministic: the same phrase always gives the same note keys (nothing is stored).
+  assert.deepEqual(keysFromMnemonic(MNEMONIC).masterKeys, keys.masterKeys);
+});
+
+test("a version 1 note keeps version 1 secrets for its change notes", () => {
+  const old = depositNote(0n, 20_000_000n, 777n, 1);
+  const next = noteAfterWithdrawal(keys, old, 5_000_000n);
+  assert.equal(next.keyVersion, 1);
+  assert.equal(next.nullifier, changeSecrets(keys, 777n, 0, 1).nullifier);
+  assert.notEqual(next.nullifier, changeSecrets(keys, 777n, 0, 2).nullifier);
 });

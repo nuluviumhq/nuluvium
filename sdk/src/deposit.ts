@@ -5,6 +5,7 @@ import { parseEventLogs, type PublicClient, type WalletClient } from "viem";
 import { entrypointAbi, erc20Abi, poolAbi } from "./chain.ts";
 import type { NetworkConfig } from "./config.ts";
 import type { UserKeys } from "./keys.ts";
+import { CURRENT_KEY_VERSION } from "./keys.ts";
 import { depositSecrets, recoverNotes, type Note } from "./notes.ts";
 
 export async function depositUsdg(
@@ -44,6 +45,7 @@ export async function depositUsdg(
     tx: receipt.transactionHash,
     note: {
       depositIndex: index,
+      keyVersion: CURRENT_KEY_VERSION,
       label: event.args._label,
       value: event.args._value,
       nullifier: secrets.nullifier,

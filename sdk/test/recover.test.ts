@@ -20,11 +20,12 @@ const log = (eventName: string, args: Record<string, unknown>, tx: string) => ({
   transactionHash: tx,
 });
 
-function deposit(index: bigint, value: bigint, label: bigint) {
-  const secrets = depositSecrets(keys, config.scope, index);
+function deposit(index: bigint, value: bigint, label: bigint, keyVersion: 1 | 2 = 2) {
+  const secrets = depositSecrets(keys, config.scope, index, keyVersion);
   const commitment = getCommitment(value, label, secrets.nullifier as Secret, secrets.secret as Secret).hash;
   const note: Note = {
     depositIndex: index,
+    keyVersion,
     label,
     value,
     nullifier: secrets.nullifier,
@@ -69,4 +70,26 @@ test("recoverNotes: a ragequit of the deposit or of a change note marks it spent
     [1n, "0xq1", 5_000_000n],
     [2n, "0xq2", 20_000_000n],
   ]);
+});
+
+test("recoverNotes: version 1 and version 2 deposits share one index sequence", async () => {
+  // Twelve older deposits (more than the gap limit of 10), then a new one with version 2 keys.
+  const olds = Array.from({ length: 12 }, (_, i) => deposit(BigInt(i), 1_000_000n, 100n + BigInt(i), 1));
+  const spentOld = withdrawn(olds[3]!.note, 400_000n);
+  const fresh = deposit(12n, 9_000_000n, 900n, 2);
+  const freshPiece = withdrawn(fresh.note, 2_000_000n);
+
+  const { spendable } = await recoverNotes(
+    fakeClient([...olds.map((item) => item.event), spentOld.event, fresh.event, freshPiece.event]),
+    config,
+    keys,
+  );
+
+  assert.equal(spendable.length, 13);
+  const byIndex = new Map(spendable.map((note) => [note.depositIndex, note]));
+  assert.equal(byIndex.get(3n)!.keyVersion, 1);
+  assert.equal(byIndex.get(3n)!.value, 600_000n);
+  assert.equal(byIndex.get(12n)!.keyVersion, 2);
+  assert.equal(byIndex.get(12n)!.value, 7_000_000n);
+  assert.equal(byIndex.get(12n)!.withdrawals, 1);
 });

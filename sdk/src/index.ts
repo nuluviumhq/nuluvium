@@ -10,7 +10,7 @@
 //   exit      ragequit a deposit back to its wallet; sell a fresh address's tokens for USDG
 
 export { ROBINHOOD_MAINNET, ROBINHOOD_TESTNET, type NetworkConfig } from "./config.ts";
-export { KEY_MESSAGE_VERSION, depositAccount, freshAccount, isValidMnemonic, keyMessage, keysFromMnemonic, keysFromSignature, newMnemonic, type UserKeys } from "./keys.ts";
+export { CURRENT_KEY_VERSION, KEY_MESSAGE_VERSION, depositAccount, freshAccount, isValidMnemonic, keyMessage, keysFromMnemonic, keysFromSignature, masterKeysOf, newMnemonic, type KeyVersion, type MasterKeys, type UserKeys } from "./keys.ts";
 export { changeSecrets, depositSecrets, noteAfterWithdrawal, nullifierHash, recoverNotes, type Note } from "./notes.ts";
 export { planPieces, secureRandom, type PlanInput, type PlannedPiece } from "./planner.ts";
 export { createUrlProver, formatProof, proveWithdrawal, type FormattedProof, type WithdrawalTerms } from "./proof.ts";

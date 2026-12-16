@@ -15,6 +15,15 @@ One user secret (a BIP-39 mnemonic in v1; derived from a wallet signature in the
   (scope, i); the change note after withdrawal `k` of a deposit uses secrets from (label, k);
 - **fresh addresses**: one per piece at `m/44'/60'/1'/<deposit index>/<piece number>`.
 
+Note keys come from their own branch, `m/44'/60'/1000000'/0/{0,1}` (key version 2): Poseidon of
+those two private keys, the same construction as the Privacy Pools SDK's `generateMasterKeys`, whose
+paths (`m/44'/60'/0'/0/0` and `m/44'/60'/1'/0/0`) are also an agent's deposit wallet and the first
+fresh address. No address on the note-key branch is ever funded or signs, so no key that is exported
+or whose public key is on chain tells anything about the note keys. Deposits made before version 2
+keep version 1 keys for their whole chain of change notes; both versions share one sequence of
+deposit indexes (no fresh address is reused) and `recoverNotes` tries both at every index. Each
+`Note` carries its `keyVersion`.
+
 `recoverNotes` rebuilds every note from the chain: it finds our deposits by their precommitment
 hash in `Deposited` events, then follows `Withdrawn` events by spent nullifier hash
 (Poseidon(nullifier)), checking each new commitment against the one on chain. A note taken back with

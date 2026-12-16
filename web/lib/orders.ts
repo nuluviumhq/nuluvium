@@ -54,8 +54,9 @@ const storagePrefix = () => (activeNetworkId() === "mainnet" ? "nuluvium-orders-
 const encoder = new TextEncoder();
 
 async function storageKey(keys: UserKeys): Promise<CryptoKey> {
-  // SHA-256 over a label and the master nullifier: only someone with the keys can derive it.
-  const material = encoder.encode(`nuluvium-orders-v1:${keys.masterKeys.masterNullifier.toString(16)}`);
+  // SHA-256 over a label and the master nullifier: only someone with the keys can derive it. Stays on
+  // the version 1 note keys (see the SDK's keys.ts), so orders saved before version 2 still open.
+  const material = encoder.encode(`nuluvium-orders-v1:${keys.legacyMasterKeys.masterNullifier.toString(16)}`);
   const digest = await crypto.subtle.digest("SHA-256", material);
   return crypto.subtle.importKey("raw", digest, "AES-GCM", false, ["encrypt", "decrypt"]);
 }

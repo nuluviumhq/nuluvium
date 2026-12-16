@@ -31,9 +31,9 @@ if (import.meta.main) {
   console.log(`(scanned in ${((Date.now() - started) / 1000).toFixed(1)} s)`);
   const show = (units: bigint) => `${Number(units) / 1e6} tUSDG`;
   console.log("Spendable:");
-  for (const note of spendable) console.log(`  deposit ${note.depositIndex}: ${show(note.value)} after ${note.withdrawals} withdrawal(s)`);
+  for (const note of spendable) console.log(`  deposit ${note.depositIndex}: ${show(note.value)} after ${note.withdrawals} withdrawal(s), keys v${note.keyVersion}`);
   console.log("Spent (fully withdrawn or ragequit):");
-  for (const note of spent) console.log(`  deposit ${note.depositIndex}: ${note.withdrawals} withdrawal(s)`);
+  for (const note of spent) console.log(`  deposit ${note.depositIndex}: ${note.withdrawals} withdrawal(s), keys v${note.keyVersion}`);
   const total = spendable.reduce((sum, note) => sum + note.value, 0n);
   console.log(`Total shielded: ${show(total)}`);
 }
