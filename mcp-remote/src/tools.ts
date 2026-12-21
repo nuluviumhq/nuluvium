@@ -3,7 +3,7 @@
 // key, a mnemonic or a wallet address, so this server never learns who is asking about what.
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { createPublicClient, getAddress, http, type Address, type PublicClient } from "viem";
+import { createPublicClient, fallback, getAddress, http, type Address, type PublicClient } from "viem";
 import { z } from "zod";
 import { ROBINHOOD_MAINNET as MAINNET } from "../../sdk/src/config.ts";
 import { crowdAdvice } from "../../sdk/src/crowd.ts";
@@ -12,7 +12,10 @@ import { COMMON_DEPOSIT_SIZES, depositSizeAdvice } from "../../sdk/src/sizes.ts"
 import listed from "../../contracts/deployments/4663-tokens.json";
 
 export interface Env {
+  /** Public Robinhood Chain RPC, used when the private one fails. */
   RPC_URL: string;
+  /** Secret: private RPC (Alchemy). The public RPC refuses many calls from Cloudflare's network. Never logged. */
+  PRIVATE_RPC_URL?: string;
   STATS_URL: string;
 }
 
@@ -97,7 +100,9 @@ function safe<A>(handler: (args: A) => Promise<ReturnType<typeof text>>) {
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } as const;
 
 export function registerTools(server: McpServer, env: Env) {
-  const client = createPublicClient({ transport: http(env.RPC_URL, { timeout: FETCH_TIMEOUT_MS }) }) as PublicClient;
+  const rpc = (url: string) => http(url, { timeout: FETCH_TIMEOUT_MS, retryCount: 1 });
+  const transport = env.PRIVATE_RPC_URL ? fallback([rpc(env.PRIVATE_RPC_URL), rpc(env.RPC_URL)]) : rpc(env.RPC_URL);
+  const client = createPublicClient({ transport }) as PublicClient;
 
   server.registerTool(
     "list_markets",

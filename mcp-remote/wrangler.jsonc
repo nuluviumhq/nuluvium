@@ -2,6 +2,8 @@
 // other clients add Nuluvium as a connector by URL. Public data only: it never takes keys,
 // mnemonics or wallet addresses, and it cannot deposit or trade (trading stays in the local
 // server, npx @nuluvium/mcp). Deploy (user OK): npx -y wrangler@4 deploy
+// Secret (not in this file): PRIVATE_RPC_URL, the value of MAINNET_RPC_URL in ../.dev.vars; the
+// public RPC below is the fallback (it refuses many calls from Cloudflare).
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "nuluvium-mcp-remote",
