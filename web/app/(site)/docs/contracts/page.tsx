@@ -3,6 +3,8 @@ import Link from "next/link";
 import { DocSection, DocsPage } from "@/components/docs";
 import { MAINNET_CONTRACTS, TESTNET_CONTRACTS, explorerAddress, type ContractRow } from "@/lib/contracts";
 import type { NetworkId } from "@/lib/network";
+import { TokenAddress } from "@/components/TokenAddress";
+import { launchedToken } from "@/lib/token";
 
 export const metadata: Metadata = {
   title: "Contracts · Docs",
@@ -64,6 +66,12 @@ export default function Page() {
         <ContractTable rows={MAINNET_CONTRACTS} network="mainnet" />
         <p>The Privacy Pools v1.3.0 contracts (pool, Entrypoint, verifiers) are deployed unchanged. The Router is Nuluvium&#39;s own: it checks the order signed by the fresh address, swaps on Uniswap v3 for the 21 listed stock tokens only, and can be paused by its owner, a Safe that needs both of its 2 signers. Mainnet runs Router v1: no protocol fee and no relayer registry; each piece pays only the relayer&#39;s gas fee. The contracts are not audited yet.</p>
         <p>Nuluvium is registered as agent 28589 in the ERC-8004 IdentityRegistry on mainnet (<a className="text-link" href="https://robin.etherscan.io/token/0x8004A169FB4a3325136EB29fA0ceB6D2e539a432?a=28589" target="_blank" rel="noreferrer">0x8004A169…a432</a>). The Safe owns the entry, and its <a className="text-link" href="/.well-known/agent-registration.json">registration file</a> is served from this domain.</p>
+        {launchedToken() ? (
+          <>
+            <p>The ${launchedToken()?.symbol} token is a community token on Robinhood Chain mainnet. You do not need it to use Nuluvium.</p>
+            <TokenAddress className="in-docs" />
+          </>
+        ) : null}
       </DocSection>
       <DocSection n={2} title="Mainnet services">
         <ServiceTable rows={MAINNET_SERVICES} />

@@ -6,6 +6,7 @@ import { SiteHeader, Banner, SiteFooter } from "@/components/site";
 import { HomeSections } from "@/components/home";
 import { STOCK_MARKS } from "@/components/stockMarks";
 import { NETWORKS } from "@/lib/network";
+import { TokenAddress } from "@/components/TokenAddress";
 import { INTRO_SCRIPT, IntroCurtain } from "@/components/IntroCurtain";
 
 export const metadata: Metadata = {
@@ -76,6 +77,8 @@ export default function Page() {
                 </div>
               </div>
             </section>
+            {/* The token contract address; renders nothing until lib/token.ts has one. */}
+            <TokenAddress />
           </div>
 
           {/* One pinned scene, driven by scroll (scene.js). Order of events, as on the reference:
