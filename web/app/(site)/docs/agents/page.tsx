@@ -18,6 +18,17 @@ const MCP_CONFIG = `{
   }
 }`;
 
+// Read-only remote server (mcp-remote/, Worker nuluvium-mcp-remote): public data only, no keys.
+const REMOTE_URL = "https://mcp.nuluvium.com/mcp";
+const REMOTE_TOOLS: [string, string][] = [
+  ["list_markets", "The listed stock tokens with their addresses"],
+  ["quote_order", "Fees and estimated tokens for a buy split into pieces, at current prices"],
+  ["deposit_size_advice", "Common deposit sizes for an amount"],
+  ["get_crowd", "How many wallets the pieces hide among, and what was routed"],
+  ["get_contracts", "Contracts, verification, the ERC-8004 entry and the NLV token"],
+  ["how_to_trade", "Setup for the local server that trades"],
+];
+
 const START_STEPS = [
   { command: "npx -y @nuluvium/mcp init", text: "Makes a new secret for the agent, saves it in ~/.nuluvium/secret, shows the twelve words once, downloads the circuit files (about 23 MB) and prints the agent's deposit wallet. Write the words down and keep them offline: they are the only way to reach the agent's deposits." },
   { command: null, text: "Send the deposit wallet USDG (10 USDG is a good first deposit) and about 0.0002 ETH for gas, both on Robinhood Chain." },
@@ -97,6 +108,21 @@ export default function Page() {
       </DocSection>
       <DocSection n={7} title="Try it">
         <p>Ask in plain words, for example: &quot;Deposit 10 USDG into Nuluvium.&quot; Once the deposit is approved: &quot;Buy NVDA for 10 USDG in 2 pieces over 30 minutes.&quot; In practice mode, MSTK instead of NVDA.</p>
+      </DocSection>
+      <DocSection n={8} title="Read-only connector (Grok, ChatGPT, Claude)">
+        <p>Chat apps that take an MCP server by URL can add Nuluvium as a connector, with no install and no secret. It only reads: it lists the markets, quotes an order in pieces, shows how big the crowd is and links the contracts. It cannot deposit or trade, and it never asks for a wallet address. To trade, the agent runs the server above on its own machine.</p>
+        <pre className="code tinted"><code>{REMOTE_URL}</code></pre>
+        <div className="scroll-x">
+          <table className="rows narrow">
+            <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
+            <tbody>
+              {REMOTE_TOOLS.map(([name, does]) => (
+                <tr key={name}><td className="hash">{name}</td><td>{does}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>Streamable HTTP, no sign-in. Nothing is stored and requests are not logged. Add it as a custom connector in Grok, ChatGPT or Claude.</p>
       </DocSection>
     </DocsPage>
   );

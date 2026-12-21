@@ -1,0 +1,20 @@
+// Nuluvium read-only remote MCP server, Robinhood Chain MAINNET. Lets Grok, ChatGPT, Claude and
+// other clients add Nuluvium as a connector by URL. Public data only: it never takes keys,
+// mnemonics or wallet addresses, and it cannot deposit or trade (trading stays in the local
+// server, npx @nuluvium/mcp). Deploy (user OK): npx -y wrangler@4 deploy
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "nuluvium-mcp-remote",
+  "main": "src/worker.ts",
+  // Served at mcp.nuluvium.com only (custom domain; Cloudflare makes the DNS record and certificate).
+  "routes": [{ "pattern": "mcp.nuluvium.com", "custom_domain": true }],
+  "workers_dev": false,
+  "compatibility_date": "2026-10-26",
+  "compatibility_flags": ["nodejs_compat"],
+  // Off on purpose: no request data is kept (same rule as the relayers).
+  "observability": { "enabled": false },
+  "vars": {
+    "RPC_URL": "https://rpc.mainnet.chain.robinhood.com",
+    "STATS_URL": "https://stats-mainnet.nuluvium.com/stats"
+  }
+}

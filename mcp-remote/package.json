@@ -1,0 +1,21 @@
+{
+  "name": "nuluvium-mcp-remote",
+  "private": true,
+  "type": "module",
+  "description": "Nuluvium read-only remote MCP server (Streamable HTTP on a Cloudflare Worker): markets, quotes, crowd size, contracts and setup. No keys, no trading.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "npx -y wrangler@4 dev --port 8798",
+    "typecheck": "tsc --noEmit",
+    "test": "node test/smoke.mjs",
+    "deploy": "npx -y wrangler@4 deploy"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "viem": "2.57.17",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

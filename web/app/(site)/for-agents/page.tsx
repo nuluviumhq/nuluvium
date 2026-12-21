@@ -32,7 +32,7 @@ export default function Page() {
             ]} />
 
             <div className="big-rows">
-              <p className="mono soft">Connect an agent in three steps</p>
+              <p className="mono soft">Connect an agent</p>
               <BigRow label="Give the agent its own secret">
                 <p>Twelve words that only the agent&#39;s machine knows. They make its shielded balance and a fresh address for every piece. Nuluvium never sees them, and the agent never holds your wallet.</p>
               </BigRow>
@@ -42,6 +42,10 @@ export default function Page() {
               </BigRow>
               <BigRow label="Ask in plain words">
                 <p>&quot;Buy 500 USDG of NVDA in five pieces over the next two hours.&quot; The agent calls one tool; the server plans the pieces and sends each one through the relayer.</p>
+              </BigRow>
+              <BigRow label="Or look first, from a chat app">
+                <p>Grok, ChatGPT and Claude can add Nuluvium as a read-only connector by URL: markets, quotes, crowd size and contracts, with no secret. It cannot trade.</p>
+                <pre className="code tinted"><code>https://mcp.nuluvium.com/mcp</code></pre>
               </BigRow>
             </div>
           </div>
