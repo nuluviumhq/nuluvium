@@ -124,7 +124,7 @@ tokens already on a fresh address stay under that address's key.
 - The gas float alert is a Telegram message from each relayer's cron, sent only once the bot token
   and chat id are set as Worker secrets.
 - The web app has no UI tests; its tests cover pure logic (country check, chain reads, RPC policy).
-- No independent audit yet. Mainnet deposits are not capped (decided 2026-12-02); the app shows a
+- No independent audit, and none is planned (decided 2026-12-21). Mainnet deposits are not capped (decided 2026-12-02); the app shows a
   risk notice before a wallet's first mainnet deposit. Practice mode keeps its caps.
 - Source-of-funds screening goes one hop back only: USDG that passed through a clean wallet first is not traced. It relies on Alchemy's transfers API (`alchemy_getAssetTransfers`); on another RPC the trace fails and deposits wait (fail closed).
 - Approved sets are pinned to IPFS through one service (Pinata, free plan: 500 files). Mainnet: a second pin (another service or our own node).

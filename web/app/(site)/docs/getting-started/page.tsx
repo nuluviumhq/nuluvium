@@ -32,7 +32,7 @@ export default function Page() {
         <p>In practice mode, choose Get test funds instead: the Nuluvium faucet sends 100 tUSDG and a little testnet ETH, once a day per wallet. You sign nothing and pay nothing.</p>
       </DocSection>
       <DocSection n={5} title="Deposit">
-        <p>Enter an amount and choose Deposit. Before the first mainnet deposit, the app shows what to know: real money, contracts not audited yet, and that you can always take a deposit back yourself. Then your wallet asks for two transactions: an approval for the pool to take the USDG, then the deposit itself.</p>
+        <p>Enter an amount and choose Deposit. Before the first mainnet deposit, the app shows what to know: real money, contracts not audited, and that you can always take a deposit back yourself. Then your wallet asks for two transactions: an approval for the pool to take the USDG, then the deposit itself.</p>
         <p>Every deposit is a separate note in your shielded balance. Only your keys can spend it.</p>
       </DocSection>
       <DocSection n={6} title="Wait for approval">

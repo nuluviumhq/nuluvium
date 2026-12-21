@@ -378,7 +378,7 @@ export function Overview() {
               {funds && funds.eth === 0n ? (
                 <p className="fine">{practice ? "Your wallet needs a little testnet ETH for gas. Get test funds sends some with the test USDG, once a day." : "Your wallet needs a little ETH on Robinhood Chain for gas: about 0.0005 ETH covers a deposit."}</p>
               ) : null}
-              <p className="fine">{practice ? "Up to 1,000 tUSDG per practice deposit." : "Real USDG, contracts not audited yet: deposit only what you can afford to lose."} A deposit can be spent once the clean-funds check approves it, usually within a minute.</p>
+              <p className="fine">{practice ? "Up to 1,000 tUSDG per practice deposit." : "Real USDG, contracts not audited: deposit only what you can afford to lose."} A deposit can be spent once the clean-funds check approves it, usually within a minute.</p>
               {/* Email logins only (renders nothing otherwise); phones hide the sidebar that also has it. */}
               <RecoveryPhraseButton />
             </section>

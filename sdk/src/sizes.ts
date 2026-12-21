@@ -5,7 +5,7 @@
 
 const UNIT = 1_000_000n; // USDG has 6 decimals
 
-/** Common deposit sizes in whole USDG, largest first (the per-deposit cap is 1,000 until the audit). */
+/** Common deposit sizes in whole USDG, largest first (the testnet approved-set provider caps a deposit at 1,000). */
 export const COMMON_DEPOSIT_SIZES: readonly bigint[] = [1000n, 500n, 250n, 100n, 50n, 25n, 10n].map((size) => size * UNIT);
 
 export interface DepositSizeAdvice {

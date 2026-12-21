@@ -255,7 +255,7 @@ export function registerTools(server: McpServer, env: Env) {
           explorer: link("0xAA26a276d39465dBCFC4e8051be5829d4A12C6aD"),
           note: "Community token. Not needed to use Nuluvium: fees are paid in USDG.",
         },
-        audit: "The contracts are not audited yet.",
+        audit: "The contracts are not audited.",
         docs: "https://nuluvium.com/docs/contracts",
         source: "https://github.com/nuluviumhq/nuluvium",
       });
@@ -293,7 +293,7 @@ export function registerTools(server: McpServer, env: Env) {
         fees: "Relayer fee per piece: the larger of 0.10 USDG and gas + 20%. No protocol fee on mainnet. No NLV needed.",
         notOffered:
           "Not offered in the United States (stock tokens are not for US persons), places on the token issuer's prohibited list, Canada, Switzerland, the United Kingdom or, for now, the European Union. The app refuses visitors from these places and over Tor, and deposits are screened.",
-        risk: "The contracts are not audited yet. Deposit only what you can afford to lose.",
+        risk: "The contracts are not audited. Deposit only what you can afford to lose.",
         docs: DOCS,
       }),
     ),

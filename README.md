@@ -136,12 +136,12 @@ approved-set provider and the stats Worker. Open to everyone since 2026-12-02, w
 The owner roles (Router owner, Entrypoint `OWNER_ROLE`) are held by a Safe 2-of-2 and the deployer
 holds no role ([docs/review.md](docs/review.md)). Testnet ran first and stays as a practice mode
 ([docs/testnet.md](docs/testnet.md)); the relayer model (tNLV, RelayerRegistry, Router v2 with the
-protocol fee) runs there. Not done yet: an independent audit, and relayers run by independent operators.
+protocol fee) runs there. Not done yet: relayers run by independent operators.
 What changed and when: [CHANGELOG.md](CHANGELOG.md).
 
 ## Security
 
-An independent audit is next on the [roadmap](https://nuluvium.com/roadmap). Deposit only what you can afford to lose; a deposit can always be taken back (`ragequit`).
+The contracts are not audited. Deposit only what you can afford to lose; a deposit can always be taken back (`ragequit`).
 
 Found a vulnerability? Please report it privately through
 [Report a vulnerability](https://github.com/nuluviumhq/nuluvium/security/advisories/new)

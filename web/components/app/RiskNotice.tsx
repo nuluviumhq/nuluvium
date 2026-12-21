@@ -46,7 +46,7 @@ export function RiskNotice({ open, address, onClose, onAccept }: RiskNoticeProps
       <ul className="risk-points">
         <li>
           <Icon><circle cx="10" cy="10" r="7.5" /><path d="M10 6v5M10 13.5v.5" /></Icon>
-          <span><b>Contracts not audited yet.</b> A bug could cost what you deposit. Only deposit what you can afford to lose.</span>
+          <span><b>Contracts not audited.</b> A bug could cost what you deposit. Only deposit what you can afford to lose.</span>
         </li>
         <li>
           <Icon><path d="M4 10.5l4 4 8-9" /></Icon>

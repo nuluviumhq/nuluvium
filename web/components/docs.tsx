@@ -70,7 +70,7 @@ export function DocsPage({ slug, lead, variant, children }: { slug: DocSlug; lea
               <p className="mono chapter">Chapter {number(index)} / Docs</p>
               <h1 className="display">{page.title}</h1>
               <p className="lead">{lead}</p>
-              <p className="footnote top">Nuluvium runs on Robinhood Chain mainnet with real USDG; the contracts are not audited yet. Nothing here is investment advice.</p>
+              <p className="footnote top">Nuluvium runs on Robinhood Chain mainnet with real USDG; the contracts are not audited. Nothing here is investment advice.</p>
             </>
           )}
           {children}

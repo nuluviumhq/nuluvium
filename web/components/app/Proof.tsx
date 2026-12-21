@@ -20,7 +20,7 @@ function claimsFor(network: NetworkId) {
     { name: "No order matching, no pooled stock tokens", state: "By design", checkable: true },
     { name: "Shielded pool contract", state: network === "mainnet" ? "Deployed on mainnet" : "Deployed on testnet", checkable: true },
     { name: "Clean-funds proofs", state: live, checkable: true },
-    { name: "Independent audit", state: "Not done", checkable: false },
+    { name: "Independent audit", state: "None", checkable: false },
     { name: "Fresh-address routing", state: live, checkable: true },
     { name: "Sanctions screening", state: live, checkable: true },
     network === "mainnet"
@@ -126,7 +126,7 @@ export function Proof() {
             <div><dt>Private from the public, not from Robinhood</dt><dd>Robinhood runs the chain&#39;s sequencer and issues the stock tokens; it can see and block every address. Nuluvium hides the link between your trades from other readers of the chain.</dd></div>
             <div><dt>Who can trade</dt><dd>Not available to US persons, in restricted countries or in the European Union. Deposits are screened against sanctions lists and the issuer&#39;s blocklist.</dd></div>
             {network.id === "mainnet" ? (
-              <div><dt>Before the audit</dt><dd>The contracts are not audited yet, and mainnet deposits are not capped: deposit only what you can afford to lose. You can always take a deposit back yourself. USDG itself can be frozen by its issuer.</dd></div>
+              <div><dt>Real money</dt><dd>The contracts are not audited, and mainnet deposits are not capped: deposit only what you can afford to lose. You can always take a deposit back yourself. USDG itself can be frozen by its issuer.</dd></div>
             ) : (
               <div><dt>Practice mode</dt><dd>Testnet with test tokens: nothing here is real money. Deposits are capped at 1,000 per deposit and 25,000 in total.</dd></div>
             )}

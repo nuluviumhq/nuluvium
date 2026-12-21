@@ -22,7 +22,7 @@ export default function Page() {
           ["Smallest deposit", "1 USDG"],
           ["Deposit cap on mainnet", "None"],
         ]}
-        foot={["Paid in USDG from the piece", "Not audited yet"]}
+        foot={["Paid in USDG from the piece", "Not audited"]}
       />
       <DocSection n={1} title="Relayer fee">
         <p>Each piece pays the relayer a fee in USDG from your shielded balance: the larger of 0.10 USDG and the piece&#39;s gas cost plus 20%. Gas on Robinhood Chain costs cents, so today the fee is 0.10 per piece. The app shows the total for all pieces before you route.</p>
@@ -39,7 +39,7 @@ export default function Page() {
         <p>The fees are paid for work: only relayer operators earn, for the pieces they send. Holding NLV without running a relayer earns nothing.</p>
       </DocSection>
       <DocSection n={4} title="Deposits">
-        <p>Mainnet deposits are not capped. The contracts are not audited yet, so deposit only what you can afford to lose. The smallest deposit the pool accepts is 1 USDG.</p>
+        <p>Mainnet deposits are not capped. The contracts are not audited, so deposit only what you can afford to lose. The smallest deposit the pool accepts is 1 USDG.</p>
         <p>In practice mode the approved-set provider approves at most 1,000 tUSDG per deposit and 25,000 in total. A deposit that is not approved cannot be traded; it can still be taken back to the wallet that made it (see <Link className="text-link" href="/docs/faq">Questions</Link>).</p>
       </DocSection>
       <DocSection n={5} title="Order limits">

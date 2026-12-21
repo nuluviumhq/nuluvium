@@ -53,7 +53,6 @@ const STAGES: Stage[] = [
     title: "Next · January to February",
     summary: "Trust that does not depend on us.",
     items: [
-      "An independent security audit, with the report on the Proof page",
       "The app also served from IPFS, so it stays reachable without our servers",
       "Open relayers: anyone can run one by bonding NLV and earn the fees of the pieces they send (being built)",
       "Private payments: pay any address from the shielded balance, and let agents pay for APIs (x402) without linking their wallet",

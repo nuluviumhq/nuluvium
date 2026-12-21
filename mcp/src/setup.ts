@@ -56,7 +56,7 @@ export function claudeCodeCommand(networkName: string): string {
   return `claude mcp add nuluvium${env} -- npx -y @nuluvium/mcp`;
 }
 
-/** Suggested first deposit: a common size, small while the contracts are unaudited. */
+/** Suggested first deposit: a common size, small, since the contracts are not audited. */
 export const FIRST_DEPOSIT = 10_000_000n; // 10 USDG
 /** ETH to send with it: approve + deposit cost far less; pieces are paid by the relayer. */
 export const SUGGESTED_GAS_ETH = "0.0002";
