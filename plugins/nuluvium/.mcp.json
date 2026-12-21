@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "nuluvium": {
+      "command": "npx",
+      "args": ["-y", "@nuluvium/mcp"]
+    }
+  }
+}

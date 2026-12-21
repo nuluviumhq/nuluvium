@@ -1,0 +1,18 @@
+{
+  "name": "nuluvium",
+  "owner": {
+    "name": "Nuluvium",
+    "url": "https://nuluvium.com"
+  },
+  "metadata": {
+    "description": "Nuluvium plugins: trade Robinhood Chain stock tokens from an AI agent without the trades tracing back to it."
+  },
+  "plugins": [
+    {
+      "name": "nuluvium",
+      "source": "./plugins/nuluvium",
+      "description": "Nuluvium MCP server plus a skill for using it: a shielded USDG balance, orders split into pieces bought from fresh addresses.",
+      "skills": ["./skills/nuluvium"]
+    }
+  ]
+}

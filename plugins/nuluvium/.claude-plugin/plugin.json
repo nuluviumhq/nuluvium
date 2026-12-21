@@ -1,0 +1,13 @@
+{
+  "name": "nuluvium",
+  "description": "Trade Robinhood Chain stock tokens from an AI agent without the trades tracing back to it. Adds the Nuluvium MCP server (npx @nuluvium/mcp) and a skill that explains setup, the tools and the safety rules.",
+  "version": "0.6.0",
+  "author": {
+    "name": "Nuluvium",
+    "url": "https://nuluvium.com"
+  },
+  "homepage": "https://nuluvium.com/docs/agents",
+  "repository": "https://github.com/nuluviumhq/nuluvium",
+  "license": "Apache-2.0",
+  "keywords": ["mcp", "privacy", "robinhood-chain", "stock-tokens", "ai-agent"]
+}

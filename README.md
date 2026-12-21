@@ -125,6 +125,17 @@ export NULUVIUM_NETWORK="robinhood-mainnet"           # default; robinhood-testn
 export NULUVIUM_RPC_URL="https://your-rpc"            # optional, if your network blocks robinhood.com
 ```
 
+**Claude Code plugin.** This repository is also a plugin marketplace. The `nuluvium` plugin adds the
+MCP server and a skill that explains setup, the tools and the safety rules:
+
+```
+/plugin install nuluvium --marketplace nuluviumhq/nuluvium
+```
+
+**Agent skill.** The same skill ([plugins/nuluvium/skills/nuluvium/SKILL.md](plugins/nuluvium/skills/nuluvium/SKILL.md))
+follows the open Agent Skills format, for Hermes Agent, Codex and other agents:
+`npx skills add nuluviumhq/nuluvium`, or in Hermes `hermes skills install well-known:https://nuluvium.com/.well-known/skills/nuluvium`.
+
 From a clone of this repository, the root `.mcp.json` runs the server from source instead. The server offers `get_balance`, `deposit`,
 `route_order`, `cancel_order`, `get_orders` and `get_fills`. Details: [docs/mcp.md](docs/mcp.md).
 

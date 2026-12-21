@@ -14,9 +14,9 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "test": "node --test \"lib/**/*.test.ts\"",
     "sdk:sync": "node -e \"require('fs').rmSync('node_modules/@nuluvium/sdk',{recursive:true,force:true})\" && npm install",
-    "artifacts": "node scripts/copy-artifacts.mjs",
-    "predev": "node scripts/copy-artifacts.mjs",
-    "prebuild": "node scripts/check-sdk-copy.mjs && node scripts/copy-artifacts.mjs"
+    "artifacts": "node scripts/copy-artifacts.mjs && node scripts/copy-skills.mjs",
+    "predev": "node scripts/copy-artifacts.mjs && node scripts/copy-skills.mjs",
+    "prebuild": "node scripts/check-sdk-copy.mjs && node scripts/copy-artifacts.mjs && node scripts/copy-skills.mjs"
   },
   "dependencies": {
     "@nuluvium/sdk": "file:../sdk",
