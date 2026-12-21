@@ -1492,7 +1492,8 @@ a:hover > .icon-arrow.left, a:focus-visible > .icon-arrow.left { transform: rota
 
 /* Markets row: every listed token in a marquee (two identical runs, the track moves by one run),
    with one-colour marks of the underlying stocks where we have one (components/stockMarks.tsx). */
-.market-marquee { min-width: 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 4rem, #000 calc(100% - 4rem), transparent); }
+/* Block padding gives the hover lift room inside the clip; the negative margin keeps the row height. */
+.market-marquee { min-width: 0; overflow: hidden; padding-block: 0.75rem; margin-block: -0.75rem; mask-image: linear-gradient(90deg, transparent, #000 4rem, #000 calc(100% - 4rem), transparent); }
 .market-marquee .track { display: flex; width: max-content; animation: ticker-run 60s linear infinite; }
 .market-marquee:hover .track { animation-play-state: paused; }
 .market-marquee .run { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
