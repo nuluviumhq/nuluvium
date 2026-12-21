@@ -26,7 +26,7 @@ function claimsFor(network: NetworkId) {
     network === "mainnet"
       ? { name: "Relayer bonds", state: "Testnet only (Router v2)", checkable: false }
       : { name: "Relayer bonds (tNLV test token)", state: "Live on testnet", checkable: true },
-    { name: "Mainnet NLV token", state: "Not launched", checkable: false },
+    { name: "Mainnet NLV token", state: "Live, not needed to trade", checkable: false },
     { name: "Open source code", state: "Published on GitHub", checkable: true },
   ];
 }

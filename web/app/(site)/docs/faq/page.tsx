@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DocSection, DocsPage } from "@/components/docs";
+import { NLV_TOKEN } from "@/lib/token";
 
 export const metadata: Metadata = {
   title: "Questions · Docs",
@@ -36,7 +37,8 @@ export default function Page() {
         <p>At the fresh address of each piece. Holdings, on the Orders page, lists what each one holds, with Sell and Export key. Only your keys control those addresses.</p>
       </DocSection>
       <DocSection fold n={9} title="Is there a Nuluvium token?">
-        <p>No.</p>
+        <p>Yes: ${NLV_TOKEN.symbol}, on Robinhood Chain mainnet at <code>{NLV_TOKEN.address}</code> (see <Link className="text-link" href="/docs/contracts">Contracts</Link>). You never need it to trade: fees are paid in USDG from each piece, and you never hold, pay or prove NLV.</p>
+        <p>Its planned use is the relayer bond: relayers bond NLV in the relayer registry and earn the fees of the pieces they send. The registry runs in practice mode today and is being built for mainnet. Only relayer operators earn, for work they do; holding NLV without running a relayer earns nothing.</p>
       </DocSection>
     </DocsPage>
   );

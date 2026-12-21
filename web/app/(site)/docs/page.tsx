@@ -19,7 +19,7 @@ export default function Page() {
           <li>Not an exchange: Nuluvium never matches buyers with sellers. Every piece is a normal swap on a public pool.</li>
           <li>Not a custodian of stock tokens: no Nuluvium contract holds them. They go straight to your fresh address.</li>
           <li>Not private from Robinhood: Robinhood runs the chain and issues the stock tokens, and can see every address.</li>
-          <li>No token: there is no Nuluvium token.</li>
+          <li>No token needed: fees are paid in USDG. The $NLV token is live on Robinhood Chain, but you never need it to use Nuluvium (<Link className="text-link" href="/docs/faq">Questions</Link>).</li>
         </ul>
       </DocSection>
       <DocSection n={3} title="Who it is for">

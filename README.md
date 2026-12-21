@@ -40,7 +40,8 @@ On mainnet (Router v1) each piece pays only the relayer's gas fee, 0.10 USDG tod
 SDK use Nuluvium's two relayers. On testnet, Router v2 also runs the planned relayer model: relayers
 bond NLV in a relayer registry (tNLV, a no-value test token), and each piece pays a 0.1% protocol fee
 in USDG, half to the relayer that sent it and half to the treasury Safe. Traders never hold, pay or
-prove NLV. In v1, removing a relayer or slashing its bond is a decision of the Safe signers.
+prove NLV. The NLV token is live on Robinhood Chain mainnet at
+`0xAA26a276d39465dBCFC4e8051be5829d4A12C6aD`; using Nuluvium never needs it. In v1, removing a relayer or slashing its bond is a decision of the Safe signers.
 
 An order is split into pieces of random size at random times within a window. Readers of the chain
 see the pieces, not that they belong together or to whom.
