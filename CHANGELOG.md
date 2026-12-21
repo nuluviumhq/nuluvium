@@ -10,7 +10,9 @@ Package versions on npm are named where a release went out with the change.
   markets, quote an order in pieces, suggest deposit sizes, show the crowd size and link the contracts.
   It never takes keys or wallet addresses and cannot trade; trading stays in the local server.
 - **@nuluvium/mcp 0.6.1**: README says plainly that the contracts are not audited; the registry entry
-  lists the remote server next to the npm package.
+  lists the remote server next to the npm package. Every tool now says whether it only reads (readOnlyHint) or can spend
+  (destructiveHint), so clients such as Hermes ask before deposits, orders and sells but not before
+  balance checks.
 
 ## 2026-12-02
 

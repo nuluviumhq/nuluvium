@@ -110,6 +110,7 @@ server.registerTool(
   "get_balance",
   {
     title: "Shielded balance",
+    annotations: { readOnlyHint: true, openWorldHint: true },
     description:
       "Shows the agent's shielded USDG balance on Nuluvium, per note, and the deposit wallet that funds new deposits. One order is paid from one note, so the largest note is the largest order you can route right now.",
   },
@@ -141,6 +142,7 @@ server.registerTool(
   "deposit",
   {
     title: "Deposit USDG into the shielded balance",
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
     description:
       `Moves USDG from the agent's deposit wallet (see get_balance) into its shielded balance as a new note. The deposit itself is public: anyone can see this wallet deposited this amount; what the note pays for later is not linked to it. Sends two transactions (approve, deposit) and waits for them. The new note can pay for orders once the clean-funds check approves it, usually within a minute.${depositCapText} Prefer a common size (10, 25, 50, 100, 250, 500 or 1,000 USDG): while few people use the pool, an odd amount is easier to pick out; split an odd amount into several deposits of common sizes.`,
     inputSchema: {
@@ -168,6 +170,7 @@ server.registerTool(
   "route_order",
   {
     title: "Route a private buy order",
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
     description:
       "Buys a stock token with shielded USDG, split into pieces of random size sent at random times inside the window. Each piece goes to its own fresh address, so the trades do not trace back to the agent's wallet. Returns at once; pieces are sent in the background (check with get_orders / get_fills). Privacy is from other readers of the chain, not from Robinhood. The reply has `crowd`: how many wallets have approved deposits in the pool. While it is small the pieces are easy to narrow down, and `crowd.warning` says so: pass that warning on to your owner.",
     inputSchema: {
@@ -217,6 +220,7 @@ server.registerTool(
   "cancel_order",
   {
     title: "Cancel an order",
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description: "Cancels the pieces of an order that have not been sent yet. A piece already being sent may still complete.",
     inputSchema: { orderId: z.string().describe("Order id from route_order or get_orders") },
   },
@@ -232,6 +236,7 @@ server.registerTool(
   "get_orders",
   {
     title: "List orders",
+    annotations: { readOnlyHint: true, openWorldHint: false },
     description: "Lists this agent's orders with the status of every piece (scheduled, sending, done, failed, cancelled).",
     inputSchema: { onlyOpen: z.boolean().default(false).describe("Only orders still scheduled or routing") },
   },
@@ -245,6 +250,7 @@ server.registerTool(
   "get_fills",
   {
     title: "Executed pieces",
+    annotations: { readOnlyHint: true, openWorldHint: true },
     description: "Shows executed pieces: USDG spent, tokens received, the fresh address holding them, and the transaction link.",
     inputSchema: { orderId: z.string().optional().describe("Limit to one order") },
   },
@@ -332,6 +338,7 @@ server.registerTool(
   "get_holdings",
   {
     title: "Holdings",
+    annotations: { readOnlyHint: true, openWorldHint: true },
     description:
       "Shows the stock tokens the agent holds, in total per token and per fresh address, plus USDG left on fresh addresses by sells, and recent sells with their status. Read from the chain, so it also covers pieces sent from the Nuluvium web app with the same secret.",
   },
@@ -362,6 +369,7 @@ server.registerTool(
   "sell",
   {
     title: "Sell a stock token privately",
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
     description:
       "Sells a stock token the agent holds for USDG. Each fresh address that holds the token sells its own part through the relayer (no gas needed; the relayer fee comes out of the USDG), at random times inside the window, so the sells do not land together and link the addresses. The USDG stays on each fresh address (see get_holdings); it does not go back into the shielded balance. Returns at once; sells run in the background while the server runs.",
     inputSchema: {
@@ -412,6 +420,7 @@ server.registerTool(
   "cancel_sell",
   {
     title: "Cancel sells",
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description: "Cancels scheduled sells that have not been sent yet: one by its sellId, or all of them.",
     inputSchema: { sellId: z.string().optional().describe("One sell from sell or get_holdings; leave out to cancel every scheduled sell") },
   },
