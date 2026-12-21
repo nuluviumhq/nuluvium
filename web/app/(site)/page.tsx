@@ -4,7 +4,8 @@ import { LandingScene, StatementWords } from "@/components/LandingScene";
 import { SiteBehaviour } from "@/components/SiteBehaviour";
 import { SiteHeader, Banner, SiteFooter } from "@/components/site";
 import { HomeSections } from "@/components/home";
-import { NvidiaMark, SpyBadge, TeslaMark } from "@/components/stockMarks";
+import { STOCK_MARKS } from "@/components/stockMarks";
+import { NETWORKS } from "@/lib/network";
 import { INTRO_SCRIPT, IntroCurtain } from "@/components/IntroCurtain";
 
 export const metadata: Metadata = {
@@ -53,19 +54,26 @@ export default function Page() {
 
           <div className="wrap">
             <section className="markets" aria-label="Live on mainnet">
-              <p className="mono">Live on mainnet · 21 stock tokens</p>
-              {/* One-colour marks identify the underlying stocks only (components/stockMarks.tsx). */}
-              <div className="market">
-                <NvidiaMark />
-                <p className="name">NVDA</p>
-              </div>
-              <div className="market">
-                <TeslaMark />
-                <p className="name">TSLA</p>
-              </div>
-              <div className="market">
-                <SpyBadge />
-                <p className="name">SPY</p>
+              <p className="mono">Live on mainnet · {NETWORKS.mainnet.tokens.length} stock tokens</p>
+              {/* Every listed token, scrolling. The list is drawn twice so the loop has no seam; the
+                  copy is hidden from screen readers. One-colour marks identify the underlying stocks
+                  only (components/stockMarks.tsx); tokens without a usable mark show the ticker alone. */}
+              <div className="market-marquee">
+                <div className="track">
+                  {[false, true].map((isCopy) => (
+                    <ul className="run" key={String(isCopy)} aria-hidden={isCopy || undefined}>
+                      {NETWORKS.mainnet.tokens.map((token) => {
+                        const Mark = STOCK_MARKS[token.symbol];
+                        return (
+                          <li className="market" key={token.symbol} title={token.name}>
+                            {Mark ? <Mark /> : null}
+                            <span className="name">{token.symbol}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ))}
+                </div>
               </div>
             </section>
           </div>

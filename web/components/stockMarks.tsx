@@ -30,3 +30,10 @@ export function SpyBadge() {
     </svg>
   );
 }
+
+/** Marks by token symbol for the landing Markets marquee; tokens not listed here show the ticker only. */
+export const STOCK_MARKS: Record<string, () => React.JSX.Element> = {
+  NVDA: NvidiaMark,
+  TSLA: TeslaMark,
+  SPY: SpyBadge,
+};

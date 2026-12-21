@@ -191,7 +191,7 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 
 /* ---------- markets row (the reference's "Backed by" row) ---------- */
 
-.markets { display: grid; grid-template-columns: 12.4rem 1fr 1fr 1fr; align-items: center; padding: 4.9rem 0 5rem; }
+.markets { display: grid; grid-template-columns: 12.4rem minmax(0, 1fr); align-items: center; padding: 4.9rem 0 5rem; }
 .markets .mono { color: var(--green); }
 .markets .name { justify-self: center; font-family: var(--serif); font-size: 2.25rem; line-height: 2.5rem; letter-spacing: -0.02em; color: var(--green); }
 
@@ -822,9 +822,8 @@ button.text-link { text-transform: uppercase; }
   .hero { border-radius: 0.5rem; }
   .hero .inner { padding: 0 1.25rem; }
   .hero .below { flex-direction: column; padding-top: 1.5rem; }
-  .markets { grid-template-columns: 1fr 1fr 1fr; row-gap: 1.25rem; padding: 2.5rem 0; }
-  .markets .mono { grid-column: 1 / -1; }
-  .markets .name { justify-self: start; font-size: 1.75rem; }
+  .markets { grid-template-columns: minmax(0, 1fr); row-gap: 1.25rem; padding: 2.5rem 0; }
+  .markets .name { font-size: 1.75rem; }
 
   .scene { height: auto; --rise: 1; --slide: 1; --lines: 1; --col: 1; --doc: 1; }
   .scene .pin { position: static; height: auto; overflow: visible; }
@@ -1491,17 +1490,30 @@ a:hover > .icon-arrow.left, a:focus-visible > .icon-arrow.left { transform: rota
 .proof-link .icon-arrow { margin-left: 0; }
 .banner .icon-arrow { margin-left: 0; }
 
-/* Markets row: one-colour marks of the underlying stocks (components/stockMarks.tsx). */
-.market { justify-self: center; display: flex; align-items: center; gap: 1rem; }
+/* Markets row: every listed token in a marquee (two identical runs, the track moves by one run),
+   with one-colour marks of the underlying stocks where we have one (components/stockMarks.tsx). */
+.market-marquee { min-width: 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 4rem, #000 calc(100% - 4rem), transparent); }
+.market-marquee .track { display: flex; width: max-content; animation: ticker-run 60s linear infinite; }
+.market-marquee:hover .track { animation-play-state: paused; }
+.market-marquee .run { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+.market-marquee .market { padding-right: 4.5rem; }
+.market { justify-self: center; display: flex; align-items: center; gap: 1rem; white-space: nowrap; }
 .stock-mark { flex: none; width: auto; height: 2.6rem; color: var(--green); transition: transform 0.5s var(--ease-link), opacity 0.5s var(--ease-link); }
 .market:hover .stock-mark { transform: translateY(-0.2rem) scale(1.05); }
 @media (max-width: 900px) {
   .markets { column-gap: 1rem; }
   .market { justify-self: start; gap: 0.45rem; }
+  .market-marquee .market { padding-right: 2.25rem; }
   .market .name { font-size: 1.375rem; }
   .stock-mark { height: 1.6rem; }
 }
-@media (prefers-reduced-motion: reduce) { .stock-mark { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .stock-mark { transition: none; }
+  /* No motion: the row scrolls by hand instead, and the copy run is hidden. */
+  .market-marquee { overflow-x: auto; }
+  .market-marquee .track { animation: none; }
+  .market-marquee .run[aria-hidden] { display: none; }
+}
 
 /* App sidebar account: one card (short address + login type) opening the Account page, and a
    log-out icon button. Copy, explorer and the recovery phrase live on the Account page. */
