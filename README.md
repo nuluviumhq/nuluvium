@@ -7,6 +7,7 @@
 [![Router on RobinScan](https://img.shields.io/badge/Router-verified%20on%20RobinScan-2e7d32)](https://robin.etherscan.io/address/0x70E7d97bD23f4A1f60CEE47317Ed6617DD7F8FF2#code)
 [![Privacy Pools](https://img.shields.io/badge/Privacy%20Pools-v1.3.0%20unchanged-555)](docs/review.md)
 [![npm](https://img.shields.io/npm/v/@nuluvium/mcp?label=%40nuluvium%2Fmcp&color=cb3837)](https://www.npmjs.com/package/@nuluvium/mcp)
+[![ERC-8004](https://img.shields.io/badge/ERC--8004-agent%20%2328589-6b4fbb)](https://robin.etherscan.io/token/0x8004A169FB4a3325136EB29fA0ceB6D2e539a432?a=28589)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-com.nuluvium%2Fmcp-2563eb)](https://registry.modelcontextprotocol.io/v0/servers?search=com.nuluvium/mcp)
 
 The privacy layer for onchain stocks on Robinhood Chain.
