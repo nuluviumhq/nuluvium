@@ -131,7 +131,15 @@ export NULUVIUM_RPC_URL="https://your-rpc"            # optional, if your networ
 MCP server and a skill that explains setup, the tools and the safety rules:
 
 ```
-/plugin install nuluvium --marketplace nuluviumhq/nuluvium
+/plugin marketplace add nuluviumhq/nuluvium
+/plugin install nuluvium@nuluvium
+```
+
+**Hermes Agent plugin.** The same folder is a portable plugin for Hermes Agent (server and skill, the server marked untrusted so Hermes asks before every call that spends):
+
+```
+hermes plugins install https://github.com/nuluviumhq/nuluvium/tree/main/plugins/nuluvium
+hermes plugins enable nuluvium
 ```
 
 **Agent skill.** The same skill ([plugins/nuluvium/skills/nuluvium/SKILL.md](plugins/nuluvium/skills/nuluvium/SKILL.md))

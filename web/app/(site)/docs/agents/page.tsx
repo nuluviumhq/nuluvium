@@ -25,6 +25,10 @@ const HERMES_CONFIG = `mcp_servers:
     args: ["-y", "@nuluvium/mcp"]`;
 
 // Read-only remote server (mcp-remote/, Worker nuluvium-mcp-remote): public data only, no keys.
+const CLAUDE_PLUGIN = `/plugin marketplace add nuluviumhq/nuluvium
+/plugin install nuluvium@nuluvium`;
+const HERMES_PLUGIN = `hermes plugins install https://github.com/nuluviumhq/nuluvium/tree/main/plugins/nuluvium
+hermes plugins enable nuluvium`;
 const REMOTE_URL = "https://mcp.nuluvium.com/mcp";
 const REMOTE_TOOLS: [string, string][] = [
   ["list_markets", "The listed stock tokens with their addresses"],
@@ -92,8 +96,10 @@ export default function Page() {
         </ul>
         <p>The app&#39;s <Link className="text-link" href="/app/agents">Agents</Link> page has a block with a copy button that passes the secret as <code>NULUVIUM_MNEMONIC</code> instead; both work.</p>
         <p><strong>Claude Code plugin.</strong> The Nuluvium repository is also a plugin marketplace. The plugin adds the server and a skill that tells the agent how to set up, which tools to use and to confirm amounts before it spends:</p>
-        <pre className="code tinted"><code>/plugin install nuluvium --marketplace nuluviumhq/nuluvium</code></pre>
-        <p><strong>Hermes Agent.</strong> Add the server with <code>hermes mcp add nuluvium --command npx --args -y @nuluvium/mcp</code>, or under <code>mcp_servers</code> in <code>~/.hermes/config.yaml</code>:</p>
+        <pre className="code tinted"><code>{CLAUDE_PLUGIN}</code></pre>
+        <p><strong>Hermes Agent.</strong> Install the plugin, which adds the server and the skill and makes Hermes ask before every call that spends:</p>
+        <pre className="code tinted"><code>{HERMES_PLUGIN}</code></pre>
+        <p>Or add only the server with <code>hermes mcp add nuluvium --command npx --args -y @nuluvium/mcp</code>, or under <code>mcp_servers</code> in <code>~/.hermes/config.yaml</code>:</p>
         <pre className="code tinted"><code>{HERMES_CONFIG}</code></pre>
         <p><strong>Agent skill.</strong> The same skill is published in the open Agent Skills format for Hermes, Codex and other agents: <code>hermes skills install well-known:https://nuluvium.com/.well-known/skills/nuluvium</code> or <code>npx skills add nuluviumhq/nuluvium</code>. Its text is at <a className="text-link" href="/.well-known/skills/nuluvium/SKILL.md">/.well-known/skills/nuluvium/SKILL.md</a>.</p>
       </DocSection>

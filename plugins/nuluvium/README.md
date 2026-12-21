@@ -21,14 +21,17 @@ Plugins v1 package for Hermes Agent (`plugin.json`, `mcp.json`).
 Hermes Agent:
 
 ```sh
-hermes plugins install nuluvium
+hermes plugins install https://github.com/nuluviumhq/nuluvium/tree/main/plugins/nuluvium
 hermes plugins enable nuluvium
 ```
+
+Once the Hermes plugin catalog lists it, `hermes plugins install nuluvium` works too.
 
 Claude Code:
 
 ```
-/plugin install nuluvium --marketplace nuluviumhq/nuluvium
+/plugin marketplace add nuluviumhq/nuluvium
+/plugin install nuluvium@nuluvium
 ```
 
 Then make the agent's secret once (Node.js 22.18 or newer):
