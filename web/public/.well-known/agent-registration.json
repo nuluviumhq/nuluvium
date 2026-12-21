@@ -1,0 +1,14 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "Nuluvium",
+  "description": "Privacy layer for stock tokens on Robinhood Chain. An AI agent routes orders through fresh addresses funded from a shielded USDG balance, so its trades do not trace back to its wallet or strategy for other readers of the chain (not private from Robinhood). Agents connect through the MCP server: npx @nuluvium/mcp.",
+  "image": "https://nuluvium.com/brand/mark.png",
+  "services": [
+    { "name": "web", "endpoint": "https://nuluvium.com/for-agents" },
+    { "name": "MCP", "endpoint": "https://www.npmjs.com/package/@nuluvium/mcp", "version": "2025-11-25" }
+  ],
+  "x402Support": false,
+  "active": true,
+  "registrations": [],
+  "supportedTrust": ["reputation"]
+}

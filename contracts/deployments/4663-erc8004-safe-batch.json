@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "chainId": "4663",
+  "createdAt": 1797860103423,
+  "meta": {
+    "name": "Nuluvium ERC-8004 registration",
+    "description": "Register Nuluvium in the ERC-8004 IdentityRegistry; the Safe becomes the agent owner",
+    "txBuilderVersion": "1.18.0",
+    "createdFromSafeAddress": "0x6989882E4000b101696B02d81D5BC714171D9dd6",
+    "createdFromOwnerAddress": ""
+  },
+  "transactions": [
+    {
+      "to": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "value": "0",
+      "data": "0xf2c298be0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000003868747470733a2f2f6e756c757669756d2e636f6d2f2e77656c6c2d6b6e6f776e2f6167656e742d726567697374726174696f6e2e6a736f6e0000000000000000",
+      "contractMethod": null,
+      "contractInputsValues": null,
+      "_decoded": "IdentityRegistry.register(\"https://nuluvium.com/.well-known/agent-registration.json\")"
+    }
+  ]
+}
