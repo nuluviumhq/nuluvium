@@ -133,7 +133,7 @@ export default function Page() {
             </tbody>
           </table>
         </div>
-        <p>Streamable HTTP, no sign-in. Nothing is stored and requests are not logged. Add it as a custom connector in Grok, ChatGPT or Claude.</p>
+        <p>Streamable HTTP, no sign-in. Nothing is stored and requests are not logged. Add it as a custom connector in Grok, ChatGPT or Claude. It is also listed on <a className="text-link" href="https://glama.ai/mcp/connectors/com.nuluvium/mcp" target="_blank" rel="noreferrer">Glama</a>, which checks the endpoint and scores its tools.</p>
       </DocSection>
     </DocsPage>
   );

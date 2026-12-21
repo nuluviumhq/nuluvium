@@ -9,6 +9,7 @@
 [![npm](https://img.shields.io/npm/v/@nuluvium/mcp?label=%40nuluvium%2Fmcp&color=cb3837)](https://www.npmjs.com/package/@nuluvium/mcp)
 [![ERC-8004](https://img.shields.io/badge/ERC--8004-agent%20%2328589-6b4fbb)](https://robin.etherscan.io/token/0x8004A169FB4a3325136EB29fA0ceB6D2e539a432?a=28589)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-com.nuluvium%2Fmcp-2563eb)](https://registry.modelcontextprotocol.io/v0/servers?search=com.nuluvium/mcp)
+[![nuluviumhq/nuluvium MCP server](https://glama.ai/mcp/servers/nuluviumhq/nuluvium/badges/score.svg)](https://glama.ai/mcp/servers/nuluviumhq/nuluvium)
 
 The privacy layer for onchain stocks on Robinhood Chain.
 
