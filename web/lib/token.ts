@@ -15,8 +15,8 @@ export interface TokenInfo {
 export const NLV_TOKEN: TokenInfo = {
   symbol: "NLV",
   name: "Nuluvium",
-  address: null,
-  launchpadUrl: null,
+  address: "0xAA26a276d39465dBCFC4e8051be5829d4A12C6aD",
+  launchpadUrl: "https://ponsfamily.com/launchpad/0xaa26a276d39465dbcfc4e8051be5829d4a12c6ad",
 };
 
 /** The token with a known address, or null before launch. */
