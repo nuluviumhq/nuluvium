@@ -54,7 +54,7 @@ export default function Page() {
 
           <div className="wrap">
             <section className="markets" aria-label="Live on mainnet">
-              <p className="mono">Live on mainnet · {NETWORKS.mainnet.tokens.length} stock tokens</p>
+              <p className="mono">Live on mainnet<br />{NETWORKS.mainnet.tokens.length} stock tokens</p>
               {/* Every listed token, scrolling. The list is drawn twice so the loop has no seam; the
                   copy is hidden from screen readers. One-colour marks identify the underlying stocks
                   only (components/stockMarks.tsx); tokens without a usable mark show the ticker alone. */}
