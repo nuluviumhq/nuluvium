@@ -1,6 +1,12 @@
 # Nuluvium
 
 [![CI](https://github.com/nuluviumhq/nuluvium/actions/workflows/ci.yml/badge.svg)](https://github.com/nuluviumhq/nuluvium/actions/workflows/ci.yml)
+[![license](https://img.shields.io/badge/license-Apache--2.0-1f4d3a)](LICENSE)
+[![chain](https://img.shields.io/badge/chain-Robinhood%20Chain%204663-c8e64a)](https://nuluvium.com/docs/contracts)
+[![Router source](https://img.shields.io/badge/Router-verified%20on%20Sourcify-2e7d32)](https://repo.sourcify.dev/4663/0x70E7d97bD23f4A1f60CEE47317Ed6617DD7F8FF2)
+[![Privacy Pools](https://img.shields.io/badge/Privacy%20Pools-v1.3.0%20unchanged-555)](docs/review.md)
+[![npm](https://img.shields.io/npm/v/@nuluvium/mcp?label=%40nuluvium%2Fmcp&color=cb3837)](https://www.npmjs.com/package/@nuluvium/mcp)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-com.nuluvium%2Fmcp-2563eb)](https://registry.modelcontextprotocol.io/v0/servers?search=com.nuluvium/mcp)
 
 The privacy layer for onchain stocks on Robinhood Chain.
 
