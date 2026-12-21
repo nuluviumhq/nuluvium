@@ -92,6 +92,6 @@ practise), `NULUVIUM_RPC_URL` (own RPC, for networks that block `*.robinhood.com
 - The wallet that made a deposit can always take back what is left of it (ragequit), even if
   Nuluvium is paused. The MCP server has no tool for it yet; the SDK (`ragequitNote`) does.
 - USDG from a sell stays on its fresh address for now; it does not return to the shielded balance.
-- The contracts are not audited yet. Only deposit what the user can afford to lose.
+- The contracts are not audited. Only deposit what the user can afford to lose.
 
 Docs: https://nuluvium.com/docs/agents. Source: https://github.com/nuluviumhq/nuluvium (Apache-2.0).
