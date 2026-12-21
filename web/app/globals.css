@@ -2066,3 +2066,11 @@ html[data-reveal-ready] .tape-screen:not(.revealed) .tape-lines li { opacity: 0;
 @media (max-width: 700px) {
   .token-address .command-pill code { font-size: 0.75rem; }
 }
+
+/* Hero: the lead with the token contract under it, on the dark painting. */
+.hero .lead-block { display: grid; gap: 1.75rem; justify-items: start; }
+.token-address.on-dark { justify-items: start; padding: 0; text-align: left; }
+.token-address.on-dark .mono, .token-address.on-dark .links, .token-address.on-dark .text-link { color: var(--white); }
+.token-address.on-dark .command-pill { background: var(--white); color: var(--green); }
+.token-address.on-dark .command-pill button { background: var(--green); color: var(--white); }
+.token-address.on-dark .command-pill button:hover { background: var(--green-70, var(--green)); }

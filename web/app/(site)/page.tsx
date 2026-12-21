@@ -46,7 +46,11 @@ export default function Page() {
                 </h1>
                 <div className="rule"></div>
                 <div className="below">
-                  <p className="lead">Your trades don&#39;t trace back to you. Nuluvium routes orders for your agents, and for you, through fresh addresses funded from a shielded balance.</p>
+                  <div className="lead-block">
+                    <p className="lead">Your trades don&#39;t trace back to you. Nuluvium routes orders for your agents, and for you, through fresh addresses funded from a shielded balance.</p>
+                    {/* The token contract address; renders nothing until lib/token.ts has one. */}
+                    <TokenAddress className="on-dark" />
+                  </div>
                   <a className="button light" href="#product">How it works</a>
                 </div>
                 </div>
@@ -77,8 +81,6 @@ export default function Page() {
                 </div>
               </div>
             </section>
-            {/* The token contract address; renders nothing until lib/token.ts has one. */}
-            <TokenAddress />
           </div>
 
           {/* One pinned scene, driven by scroll (scene.js). Order of events, as on the reference:
