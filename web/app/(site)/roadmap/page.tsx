@@ -100,7 +100,7 @@ export default function Page() {
           </section>
         ))}
         <p className="footnote">Nuluvium routes orders through public pools; it does not match buyers with sellers. Privacy is from other readers of the chain, not from Robinhood. Nothing here is investment advice.</p>
-        <p className="doc-links"><Link className="text-link" href="/">Back to the site</Link> · <Link className="text-link" href="/app/proof">Known limits</Link> · <Link className="text-link" href="/for-agents">For agents</Link></p>
+        <p className="doc-links"><Link className="text-link" href="/">Back to the site</Link> · <Link className="text-link" href="/docs/security">Known limits</Link> · <Link className="text-link" href="/for-agents">For agents</Link></p>
       </main>
       <SiteBehaviour />
     </>
