@@ -104,7 +104,7 @@ async function walletFunds() {
 
 const depositCapText = network.depositCap ? ` Up to ${usdgPlain(network.depositCap)} USDG per deposit on this network.` : "";
 
-const server = new McpServer({ name: "nuluvium", version: "0.6.0" });
+const server = new McpServer({ name: "nuluvium", version: "0.6.1" });
 
 server.registerTool(
   "get_balance",

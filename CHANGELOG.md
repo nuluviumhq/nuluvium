@@ -3,6 +3,15 @@
 What changed in Nuluvium, newest first. Until 2026-12-01 everything ran on Robinhood Chain testnet with test tokens.
 Package versions on npm are named where a release went out with the change.
 
+## 2026-12-21
+
+- **Read-only remote MCP server** at https://mcp.nuluvium.com/mcp (Streamable HTTP, no sign-in): chat
+  apps such as Grok, ChatGPT and Claude can add Nuluvium as a connector by URL. Six tools list the
+  markets, quote an order in pieces, suggest deposit sizes, show the crowd size and link the contracts.
+  It never takes keys or wallet addresses and cannot trade; trading stays in the local server.
+- **@nuluvium/mcp 0.6.1**: README says plainly that the contracts are not audited; the registry entry
+  lists the remote server next to the npm package.
+
 ## 2026-12-02
 
 - **@nuluvium/ai-sdk 0.2.0**: starts @nuluvium/mcp 0.3, so AI SDK agents run on mainnet by default
