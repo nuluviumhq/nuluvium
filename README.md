@@ -11,6 +11,8 @@
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-com.nuluvium%2Fmcp-2563eb)](https://registry.modelcontextprotocol.io/v0/servers?search=com.nuluvium/mcp)
 [![nuluviumhq/nuluvium MCP server](https://glama.ai/mcp/servers/nuluviumhq/nuluvium/badges/score.svg)](https://glama.ai/mcp/servers/nuluviumhq/nuluvium)
 
+[![Nuluvium on HEY Research Lab](https://heyresearch.xyz/api/badge/nuluvium?style=pill)](https://heyresearch.xyz/project/nuluvium?utm_source=badge&utm_medium=readme)
+
 The privacy layer for onchain stocks on Robinhood Chain.
 
 Nuluvium routes stock token orders for people and AI agents through fresh addresses, paid from a
