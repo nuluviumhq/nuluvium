@@ -524,7 +524,8 @@ pre.sheet { margin: 0; max-width: 100%; }
 .footer-art .inner { padding: 0 2rem; }
 .footer-art .top { display: grid; grid-template-columns: 1fr 21.9rem; padding-bottom: 2.4rem; }
 .footer-art h2 { font-family: var(--serif); font-weight: 400; font-size: 3.0625rem; line-height: 1.14; letter-spacing: -0.0125em; }
-.footer-art nav { display: flex; gap: 0.95rem; padding-top: 0.5rem; font-size: 1rem; }
+.footer-art nav { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.4rem 0.95rem; padding-top: 0.5rem; font-size: 1rem; }
+.footer-art nav a { white-space: nowrap; }
 .footer-art a:hover { text-decoration: underline; }
 .footer-art .dash { border-top: 1px dashed rgba(255, 255, 255, 0.7); }
 .footer-art .bottom { margin-top: auto; padding-top: 2rem; display: grid; grid-template-columns: 1fr 21.9rem; align-items: end; }
@@ -853,6 +854,7 @@ button.text-link { text-transform: uppercase; }
   .footer-art { min-height: 30rem; padding: 1.25rem 0; }
   .footer-art .inner { padding: 0 1.25rem; }
   .footer-art .top, .footer-art .bottom { grid-template-columns: 1fr; gap: 1.25rem; }
+  .footer-art .top { padding-bottom: 1.25rem; }
   .footer-art h2 { font-size: 2.25rem; }
 
   .app { grid-template-columns: 1fr; }

@@ -134,7 +134,7 @@ export function SiteFooter() {
           <img className="art" src="/assets/footer.jpg" alt="" />
           <div className="inner top">
             <h2>The privacy layer for<br />onchain stocks</h2>
-            <nav aria-label="Footer"><Link href="/for-agents">Agents</Link><Link href="/product">Product</Link><Link href="/why">Why</Link><Link href="/docs">Docs</Link><Link href="/updates">Updates</Link><Link href="/stats">Stats</Link></nav>
+            <nav aria-label="Footer"><Link href="/for-agents">Agents</Link><Link href="/product">Product</Link><Link href="/why">Why</Link><Link href="/docs">Docs</Link><Link href="/updates">Updates</Link><Link href="/stats">Stats</Link><Link href="/x-ray">Wallet X-ray</Link></nav>
           </div>
           <div className="dash"></div>
           <div className="inner bottom">
