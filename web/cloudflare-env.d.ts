@@ -3,6 +3,7 @@
 // Runtime types generated with workerd@1.20261012.1 2026-10-01 global_fetch_strictly_public,nodejs_compat
 interface __BaseEnv_CloudflareEnv {
 	RPC_LIMITER: RateLimit;
+	XRAY_LIMITER: RateLimit;
 	ASSETS: Fetcher;
 	PRIVATE_RPC_URL: string;
 	WORKER_SELF_REFERENCE: Service<typeof import("./custom-worker").default>;

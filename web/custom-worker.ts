@@ -37,6 +37,12 @@ const worker: ExportedHandler<CloudflareEnv> = {
       const { success } = await env.RPC_LIMITER.limit({ key: visitor });
       if (!success) return Response.json({ error: "Too many requests, try again in a minute" }, { status: 429 });
     }
+    // Each Wallet X-ray costs several RPC calls, so it has a much lower limit.
+    if (url.pathname === "/x-ray/read") {
+      const visitor = request.headers.get("cf-connecting-ip") ?? "unknown";
+      const { success } = await env.XRAY_LIMITER.limit({ key: visitor });
+      if (!success) return Response.json({ error: "Too many lookups. Try again in a minute." }, { status: 429 });
+    }
     return handler.fetch(request, env, ctx);
   },
 };

@@ -18,7 +18,11 @@
     "not_found_handling": "none"
   },
   // 600 calls a minute per visitor on /api/rpc (a balance read needs about 40 to 60).
-  "ratelimits": [{ "name": "RPC_LIMITER", "namespace_id": "1101", "simple": { "limit": 600, "period": 60 } }],
+  // 10 wallets a minute per visitor on /x-ray/read (up to eight RPC calls each).
+  "ratelimits": [
+    { "name": "RPC_LIMITER", "namespace_id": "1101", "simple": { "limit": 600, "period": 60 } },
+    { "name": "XRAY_LIMITER", "namespace_id": "1110", "simple": { "limit": 10, "period": 60 } }
+  ],
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "darkpool-web-testnet" }],
   // nuluvium.com (Cloudflare Registrar, same account). Cloudflare creates the DNS records and the
   // certificates for custom domains. The site is served on this domain only.
