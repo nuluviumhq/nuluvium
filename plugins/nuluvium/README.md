@@ -34,16 +34,17 @@ Claude Code:
 /plugin install nuluvium@nuluvium
 ```
 
-Then make the agent's secret once (Node.js 22.18 or newer):
+Then make the agent's secret once (Node.js 22.18 or newer). **Run this yourself in a separate
+terminal, never through the agent:** it prints the secret, which must not end up in a chat.
 
 ```sh
-npx -y @nuluvium/mcp init
+npx -y @nuluvium/mcp@0.6.1 init
 ```
 
 This writes twelve new words to `~/.nuluvium/secret`, prints them once and prints the agent's
 deposit wallet. Write the words down offline: they are the only way to reach the deposits. Fund the
 deposit wallet with USDG and about 0.0002 ETH for gas on Robinhood Chain, then check with
-`npx -y @nuluvium/mcp status`.
+`npx -y @nuluvium/mcp@0.6.1 status`.
 
 Settings, passed through from your environment (Hermes: the profile `.env`) when set:
 

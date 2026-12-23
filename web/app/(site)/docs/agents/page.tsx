@@ -18,12 +18,6 @@ const MCP_CONFIG = `{
   }
 }`;
 
-// Hermes Agent reads MCP servers from ~/.hermes/config.yaml.
-const HERMES_CONFIG = `mcp_servers:
-  nuluvium:
-    command: "npx"
-    args: ["-y", "@nuluvium/mcp"]`;
-
 // Read-only remote server (mcp-remote/, Worker nuluvium-mcp-remote): public data only, no keys.
 const CLAUDE_PLUGIN = `/plugin marketplace add nuluviumhq/nuluvium
 /plugin install nuluvium@nuluvium`;
@@ -40,7 +34,7 @@ const REMOTE_TOOLS: [string, string][] = [
 ];
 
 const START_STEPS = [
-  { command: "npx -y @nuluvium/mcp init", text: "Makes a new secret for the agent, saves it in ~/.nuluvium/secret, shows the twelve words once, downloads the circuit files (about 23 MB) and prints the agent's deposit wallet. Write the words down and keep them offline: they are the only way to reach the agent's deposits." },
+  { command: "npx -y @nuluvium/mcp init", text: "Run this yourself in your own terminal, never through the agent: it prints the secret, which must not end up in a chat. Makes a new secret for the agent, saves it in ~/.nuluvium/secret, shows the twelve words once, downloads the circuit files (about 23 MB) and prints the agent's deposit wallet. Write the words down and keep them offline: they are the only way to reach the agent's deposits." },
   { command: null, text: "Send the deposit wallet USDG (10 USDG is a good first deposit) and about 0.0002 ETH for gas, both on Robinhood Chain." },
   { command: "claude mcp add nuluvium -- npx -y @nuluvium/mcp", text: "Adds the server to Claude Code. For other clients, use the configuration below." },
   { command: "npx -y @nuluvium/mcp status", text: "Shows the wallet's USDG and ETH and says what is missing. Once it says ready, ask the agent to deposit, then to buy." },
@@ -99,8 +93,7 @@ export default function Page() {
         <pre className="code tinted"><code>{CLAUDE_PLUGIN}</code></pre>
         <p><strong>Hermes Agent.</strong> Install the plugin, which adds the server and the skill and makes Hermes ask before every call that spends:</p>
         <pre className="code tinted"><code>{HERMES_PLUGIN}</code></pre>
-        <p>Or add only the server with <code>hermes mcp add nuluvium --command npx --args -y @nuluvium/mcp</code>, or under <code>mcp_servers</code> in <code>~/.hermes/config.yaml</code>:</p>
-        <pre className="code tinted"><code>{HERMES_CONFIG}</code></pre>
+        <p>Do not add the server to Hermes by hand as well: a manual entry can lose the setting that makes Hermes ask first.</p>
         <p><strong>Agent skill.</strong> The same skill is published in the open Agent Skills format for Hermes, Codex and other agents: <code>hermes skills install well-known:https://nuluvium.com/.well-known/skills/nuluvium</code> or <code>npx skills add nuluviumhq/nuluvium</code>. Its text is at <a className="text-link" href="/.well-known/skills/nuluvium/SKILL.md">/.well-known/skills/nuluvium/SKILL.md</a>.</p>
       </DocSection>
       <DocSection n={5} title="Tools">

@@ -285,10 +285,10 @@ export function registerTools(server: McpServer, env: Env) {
           setup: `npx -y ${LOCAL_PACKAGE} init`,
           claudeCode: `claude mcp add nuluvium -- npx -y ${LOCAL_PACKAGE}`,
           config: { mcpServers: { nuluvium: { command: "npx", args: ["-y", LOCAL_PACKAGE] } } },
-          secret: "init makes a new secret for the agent and keeps it in ~/.nuluvium/secret on its machine. Nuluvium's servers never see it, or the link between the agent and its fresh addresses.",
+          secret: "The user runs init in their own terminal, never the agent: init prints the secret, and anything an agent prints or reads goes to its model provider and stays in the chat. An agent must not run init or open ~/.nuluvium/secret. init makes a new secret for the agent and keeps it in ~/.nuluvium/secret on its machine. Nuluvium's servers never see it, or the link between the agent and its fresh addresses.",
         },
         steps: [
-          "Run init, write the twelve words down offline, and note the agent's deposit wallet.",
+          "Ask the user to run init in a separate terminal, outside the chat, and to write the twelve words down offline. They share only the deposit wallet address, never the words.",
           "Send that wallet USDG and about 0.0002 ETH for gas, both on Robinhood Chain mainnet. npx -y @nuluvium/mcp status says when it is ready.",
           "deposit: put USDG in the shielded pool (deposit_size_advice suggests common sizes).",
           "Wait for the clean-funds check to approve the deposit, usually within a minute.",

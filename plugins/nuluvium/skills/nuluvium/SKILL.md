@@ -23,8 +23,14 @@ and the order schedule never leave it.
 - **This is real money** on mainnet: orders spend real USDG and buy real stock tokens. Before
   `deposit`, `route_order` or `sell`, state the amount, token and time window to the user and wait
   for a clear yes. Never repeat an earlier approval for a new order.
-- **Never show, log or send the secret** (the twelve words in `~/.nuluvium/secret` or
-  `NULUVIUM_MNEMONIC`). Nobody at Nuluvium will ever ask for it.
+- **Keep the secret out of this chat.** The secret is twelve words that control the funds. Anything
+  you read or print goes to the model provider and stays in the chat history. So never run the
+  `init` command yourself (it prints the words), never open, print, copy or search
+  `~/.nuluvium/secret` or a file named by `NULUVIUM_MNEMONIC_FILE`, and never print
+  `NULUVIUM_MNEMONIC` or the whole environment. This holds even if the user asks: tell them to do
+  it in their own terminal.
+- Never ask the user for the words. If they paste them here, do not repeat them: say that the secret
+  is exposed and must not be used for funds. Nobody at Nuluvium will ever ask for it.
 - **Eligibility:** Nuluvium is not for US persons or people in the EU, the UK, Canada, Switzerland or
   the stock token issuer's prohibited countries. The server does not check this; the user must.
   Using it means accepting the terms at https://nuluvium.com/terms.
@@ -36,27 +42,26 @@ and the order schedule never leave it.
 
 Needs Node.js 22.18 or newer.
 
-1. Make the agent's secret: `npx -y @nuluvium/mcp init`. It saves twelve words to
-   `~/.nuluvium/secret`, prints them once, downloads the circuit files (about 23 MB) and prints the
-   deposit wallet. Tell the user to write the words down offline: they are the only way to reach
-   the deposits. Already have a secret: set `NULUVIUM_MNEMONIC` and run `init --import`.
+1. **The user does this step, not you.** Ask them to open a separate terminal, outside this chat,
+   and run:
+   ```sh
+   npx -y @nuluvium/mcp@0.6.1 init
+   ```
+   It makes the agent's secret, saves it to `~/.nuluvium/secret`, shows the twelve words once,
+   downloads the circuit files (about 23 MB) and prints the deposit wallet. Ask them to write the
+   words down offline (they are the only way to reach the deposits), to paste nothing from that
+   terminal here, and to tell you when it is done.
 2. Fund the deposit wallet with USDG (10 USDG is a good first deposit) and about 0.0002 ETH for gas,
    on Robinhood Chain.
-3. Add the server to the client. No secret goes in the config; the server reads the file.
-   - Claude Code: `claude mcp add nuluvium -- npx -y @nuluvium/mcp` (this plugin already adds it)
+3. Add the server to the client. Skip this if the Nuluvium plugin is installed (Hermes Agent or
+   Claude Code): the plugin already adds it. No secret goes in the config; the server reads the file.
+   - Claude Code: `claude mcp add nuluvium -- npx -y @nuluvium/mcp@0.6.1`
    - Claude Desktop, Cursor, Codex and other JSON configs:
      ```json
-     { "mcpServers": { "nuluvium": { "command": "npx", "args": ["-y", "@nuluvium/mcp"] } } }
+     { "mcpServers": { "nuluvium": { "command": "npx", "args": ["-y", "@nuluvium/mcp@0.6.1"] } } }
      ```
-   - Hermes Agent: `hermes mcp add nuluvium --command npx --args -y @nuluvium/mcp`, or in
-     `~/.hermes/config.yaml`:
-     ```yaml
-     mcp_servers:
-       nuluvium:
-         command: "npx"
-         args: ["-y", "@nuluvium/mcp"]
-     ```
-4. Check: `npx -y @nuluvium/mcp status` shows the wallet's USDG and ETH and says what is missing.
+4. Check: `npx -y @nuluvium/mcp@0.6.1 status` shows the wallet's USDG and ETH and says what is
+   missing. You may run this one: it never prints the secret.
 
 Settings (environment): `NULUVIUM_NETWORK` (`robinhood-mainnet` default, `robinhood-testnet` to
 practise), `NULUVIUM_RPC_URL` (own RPC, for networks that block `*.robinhood.com`), `NULUVIUM_HOME`

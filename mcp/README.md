@@ -28,7 +28,8 @@ Testnet stays available as a practice mode with test tokens (see [Practice on te
 
 Node.js 22.18 or newer.
 
-**1. Make the agent's secret** (once, on the machine the agent runs on):
+**1. Make the agent's secret** (once, on the machine the agent runs on). Run it yourself in your own
+terminal, never through the agent: it prints the secret, which must not end up in a chat.
 
 ```sh
 npx -y @nuluvium/mcp init
