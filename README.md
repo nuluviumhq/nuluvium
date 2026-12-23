@@ -10,6 +10,7 @@
 [![ERC-8004](https://img.shields.io/badge/ERC--8004-agent%20%2328589-6b4fbb)](https://robin.etherscan.io/token/0x8004A169FB4a3325136EB29fA0ceB6D2e539a432?a=28589)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-com.nuluvium%2Fmcp-2563eb)](https://registry.modelcontextprotocol.io/v0/servers?search=com.nuluvium/mcp)
 [![nuluviumhq/nuluvium MCP server](https://glama.ai/mcp/servers/nuluviumhq/nuluvium/badges/score.svg)](https://glama.ai/mcp/servers/nuluviumhq/nuluvium)
+[![Nuluvium on mcptry](https://mcptry.com/badge/com.nuluvium/mcp)](https://mcptry.com/servers/com.nuluvium/mcp)
 
 [![Nuluvium on HEY Research Lab](https://heyresearch.xyz/api/badge/nuluvium?style=pill)](https://heyresearch.xyz/project/nuluvium?utm_source=badge&utm_medium=readme)
 
