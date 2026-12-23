@@ -3,6 +3,13 @@
 What changed in Nuluvium, newest first. Until 2026-12-01 everything ran on Robinhood Chain testnet with test tokens.
 Package versions on npm are named where a release went out with the change.
 
+## 2026-12-23
+
+- **@nuluvium/mcp 0.6.2**: `init` refuses to make a new secret when its output is not a terminal, so an
+  AI agent that runs it cannot print the twelve words into a chat. Nothing is written in that case.
+  `init --import`, `status` and existing secrets work as before.
+- **Skill, docs and connector**: the user runs `init` in their own terminal, never the agent.
+
 ## 2026-12-21
 
 - **Read-only remote MCP server** at https://mcp.nuluvium.com/mcp (Streamable HTTP, no sign-in): chat

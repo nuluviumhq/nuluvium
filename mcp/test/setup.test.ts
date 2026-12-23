@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { newMnemonic } from "../../sdk/src/index.ts";
 import { MIN_GAS_WEI } from "../src/deposit.ts";
-import { claudeCodeCommand, clientConfig, defaultSecretPath, nextStep, readSecretFile, secretSource, writeSecretFile } from "../src/setup.ts";
+import { canShowSecret, claudeCodeCommand, clientConfig, defaultSecretPath, nextStep, readSecretFile, secretSource, writeSecretFile } from "../src/setup.ts";
 
 const wallet = "0x0000000000000000000000000000000000000001";
 const tempHome = () => mkdtempSync(join(tmpdir(), "nuluvium-setup-"));
@@ -19,6 +21,25 @@ test("a secret file is written once, read back, and never overwritten", () => {
   assert.throws(() => writeSecretFile(path, newMnemonic()), /EEXIST/);
   assert.equal(readSecretFile(path), words);
   if (process.platform !== "win32") assert.equal(statSync(path).mode & 0o777, 0o600);
+});
+
+test("a new secret is shown on a terminal only", () => {
+  assert.equal(canShowSecret({ isTTY: true }), true);
+  assert.equal(canShowSecret({ isTTY: false }), false);
+  assert.equal(canShowSecret({}), false); // Node leaves isTTY undefined on pipes and files
+});
+
+test("init with captured output, as when an agent runs it, makes and prints no secret", () => {
+  const home = tempHome();
+  const env: NodeJS.ProcessEnv = { ...process.env, NULUVIUM_HOME: home, NULUVIUM_NETWORK: "robinhood-testnet" };
+  delete env.NULUVIUM_MNEMONIC;
+  delete env.NULUVIUM_MNEMONIC_FILE;
+  const server = fileURLToPath(new URL("../src/server.ts", import.meta.url));
+  const run = spawnSync(process.execPath, [server, "init"], { env, encoding: "utf8", timeout: 60_000 });
+  assert.equal(run.status, 1);
+  assert.equal(run.stdout, "");
+  assert.match(run.stderr, /Ask the user to run this command themselves/);
+  assert.equal(existsSync(defaultSecretPath(home)), false);
 });
 
 test("invalid secrets are refused on write and on read", () => {

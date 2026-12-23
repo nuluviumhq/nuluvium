@@ -1,5 +1,6 @@
 // `npx -y @nuluvium/mcp init` and `npx -y @nuluvium/mcp status`, for a person at a terminal (not the
-// MCP protocol). Output goes to stdout; the secret is printed once, by `init`, only when it is new.
+// MCP protocol). Output goes to stdout; the secret is printed once, by `init`, only when it is
+// new and only on a real terminal (canShowSecret in setup.ts).
 
 import { existsSync } from "node:fs";
 import { formatEther } from "viem";
@@ -9,7 +10,9 @@ import { formatUsdg } from "./deposit.ts";
 import type { Network } from "./networks.ts";
 import {
   FIRST_DEPOSIT,
+  INIT_NEEDS_TERMINAL,
   SUGGESTED_GAS_ETH,
+  canShowSecret,
   claudeCodeCommand,
   clientConfig,
   defaultSecretPath,
@@ -60,6 +63,8 @@ async function init({ network, networkName, home, artifacts, importSecret }: Cli
     mnemonic = given;
     print(`Secret from NULUVIUM_MNEMONIC saved to ${path}.`);
   } else {
+    // Checked before anything is written: a saved secret nobody has seen would have no backup.
+    if (!canShowSecret(process.stdout)) throw new Error(INIT_NEEDS_TERMINAL);
     mnemonic = newMnemonic();
     writeSecretFile(path, mnemonic);
     created = true;
@@ -106,7 +111,7 @@ async function init({ network, networkName, home, artifacts, importSecret }: Cli
 
 async function status({ network, networkName, home }: CliContext): Promise<void> {
   const source = secretSource(process.env, home);
-  if (source.kind === "none") throw new Error(`no secret yet: run "npx -y @nuluvium/mcp init" first`);
+  if (source.kind === "none") throw new Error(`no secret yet: the user runs "npx -y @nuluvium/mcp init" in their own terminal first (not through an agent)`);
   const mnemonic = source.kind === "env" ? (process.env.NULUVIUM_MNEMONIC as string) : readSecretFile(source.path);
   delete process.env.NULUVIUM_MNEMONIC;
   const wallet = depositAccount(keysFromMnemonic(mnemonic)).address;

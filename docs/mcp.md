@@ -61,7 +61,9 @@ holds the USDG and at least 0.00001 ETH; otherwise it answers with what to send 
 1. `npx -y @nuluvium/mcp init`: makes a new secret for the agent, saves it in `~/.nuluvium/secret`
    (plain text, owner-only `0600` where the OS supports it; on Windows the user folder's default
    permissions), prints the twelve words once, downloads the circuit files and prints the deposit
-   wallet and the client config. Never overwrites an existing secret file. `init --import` saves the
+   wallet and the client config. Never overwrites an existing secret file. Since 0.6.2 it refuses to
+   make a new secret when stdout is not a terminal (an agent ran it, or the output is piped), so the
+   words do not land in a chat. `init --import` saves the
    secret given in `NULUVIUM_MNEMONIC` instead of making a new one.
 2. Fund the deposit wallet: on mainnet real USDG (10 is a good first deposit) and about 0.0002 ETH on
    Robinhood Chain; on testnet `POST https://faucet.nuluvium.com/drip` with `{"address": "..."}`

@@ -22,7 +22,7 @@ const START_DELAY_SECONDS = 30;
 
 const source = secretSource(process.env, home);
 if (source.kind === "none") {
-  throw new Error(`No secret found. Run "npx -y @nuluvium/mcp init" once, or set NULUVIUM_MNEMONIC or NULUVIUM_MNEMONIC_FILE.`);
+  throw new Error(`No secret found. The user runs "npx -y @nuluvium/mcp init" once in their own terminal (not through an agent), or sets NULUVIUM_MNEMONIC or NULUVIUM_MNEMONIC_FILE.`);
 }
 const mnemonic = source.kind === "env" ? (process.env.NULUVIUM_MNEMONIC as string) : readSecretFile(source.path);
 const keys = keysFromMnemonic(mnemonic);
@@ -104,7 +104,7 @@ async function walletFunds() {
 
 const depositCapText = network.depositCap ? ` Up to ${usdgPlain(network.depositCap)} USDG per deposit on this network.` : "";
 
-const server = new McpServer({ name: "nuluvium", version: "0.6.1" });
+const server = new McpServer({ name: "nuluvium", version: "0.6.2" });
 
 server.registerTool(
   "get_balance",

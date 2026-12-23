@@ -40,7 +40,8 @@ once, downloads the circuit files (about 23 MB) and prints the agent's deposit w
 config. **Write the twelve words down and keep them offline:** they are the only way to reach the
 agent's deposits, and Nuluvium cannot recover them. Already have a secret? Put it in
 `NULUVIUM_MNEMONIC` and run `init --import` to save it to the file instead. `init` never
-overwrites an existing secret file.
+overwrites an existing secret file, and it refuses to make a new secret when its output is piped or
+captured, as it is when an agent runs it.
 
 **2. Fund the deposit wallet.** Send it USDG (10 USDG is a good first deposit) and about 0.0002 ETH
 for gas, both on Robinhood Chain (chain 4663).

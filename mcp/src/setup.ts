@@ -43,6 +43,23 @@ export function secretSource(env: Record<string, string | undefined>, home: stri
   return existsSync(path) ? { kind: "file", path } : { kind: "none", path };
 }
 
+/**
+ * `init` shows a new secret only on a real terminal. When output is piped or captured, an AI agent is
+ * probably running the command, and whatever it prints goes to the model provider and stays in the
+ * chat. An agent tool that emulates a terminal still passes, so the skill also forbids running it.
+ */
+export function canShowSecret(output: { isTTY?: boolean }): boolean {
+  return output.isTTY === true;
+}
+
+/** Printed when `init` refuses; read by agents as well as people. */
+export const INIT_NEEDS_TERMINAL = [
+  "init makes a new secret and shows it once, so it only runs in a terminal window. Nothing was created.",
+  "If you are an AI agent: do not try another way. Ask the user to run this command themselves in a separate terminal, and to keep the words out of the chat.",
+  "If you are at a terminal and see this: do not pipe or redirect the output. In Git Bash on Windows, use PowerShell or Windows Terminal instead.",
+  "Setups without a terminal: pass your own secret in NULUVIUM_MNEMONIC, or save it with init --import.",
+].join("\n");
+
 /** MCP client config with no secret in it: the server reads the secret file itself. */
 export function clientConfig(networkName: string): string {
   const server: Record<string, unknown> = { command: "npx", args: ["-y", "@nuluvium/mcp"] };
