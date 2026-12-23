@@ -45,7 +45,7 @@ Needs Node.js 22.18 or newer.
 1. **The user does this step, not you.** Ask them to open a separate terminal, outside this chat,
    and run:
    ```sh
-   npx -y @nuluvium/mcp@0.6.1 init
+   npx -y @nuluvium/mcp@0.6.2 init
    ```
    It makes the agent's secret, saves it to `~/.nuluvium/secret`, shows the twelve words once,
    downloads the circuit files (about 23 MB) and prints the deposit wallet. Ask them to write the
@@ -55,12 +55,12 @@ Needs Node.js 22.18 or newer.
    on Robinhood Chain.
 3. Add the server to the client. Skip this if the Nuluvium plugin is installed (Hermes Agent or
    Claude Code): the plugin already adds it. No secret goes in the config; the server reads the file.
-   - Claude Code: `claude mcp add nuluvium -- npx -y @nuluvium/mcp@0.6.1`
+   - Claude Code: `claude mcp add nuluvium -- npx -y @nuluvium/mcp@0.6.2`
    - Claude Desktop, Cursor, Codex and other JSON configs:
      ```json
-     { "mcpServers": { "nuluvium": { "command": "npx", "args": ["-y", "@nuluvium/mcp@0.6.1"] } } }
+     { "mcpServers": { "nuluvium": { "command": "npx", "args": ["-y", "@nuluvium/mcp@0.6.2"] } } }
      ```
-4. Check: `npx -y @nuluvium/mcp@0.6.1 status` shows the wallet's USDG and ETH and says what is
+4. Check: `npx -y @nuluvium/mcp@0.6.2 status` shows the wallet's USDG and ETH and says what is
    missing. You may run this one: it never prints the secret.
 
 Settings (environment): `NULUVIUM_NETWORK` (`robinhood-mainnet` default, `robinhood-testnet` to
