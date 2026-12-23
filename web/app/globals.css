@@ -1989,6 +1989,21 @@ html[data-reveal-ready] .tape-screen:not(.revealed) .tape-lines li { opacity: 0;
 .guide-actions { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; justify-content: flex-end; }
 .guide-wait { position: relative; display: inline-flex; align-items: center; gap: 0.6rem; color: var(--green); }
 .guide-wait .pulse { position: relative; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--green); animation: now-pulse 2s ease-out infinite; }
+/* Funds step and "needs funds" dialog (2026-12-23, web components/app/AddFunds.tsx). */
+.guide-body.wide { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.add-funds { display: grid; gap: 1rem; }
+.modal-card .add-funds { margin-top: 1.25rem; }
+.add-funds-row { display: grid; justify-items: start; gap: 0.5rem; }
+.add-funds-row .mono, .add-funds-now dt { color: var(--green-70); }
+.add-funds-row .addr-full { color: var(--green); font-size: 0.9375rem; user-select: all; }
+.add-funds-now { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 0; }
+.add-funds-now > div { display: flex; align-items: baseline; gap: 0.6rem; }
+.add-funds-now dt { font-size: 0.875rem; }
+.add-funds-now dd { margin: 0; font-family: var(--serif); font-size: 1.25rem; color: var(--green); }
+.add-funds p { margin-top: 0; font-size: 0.9375rem; color: var(--green-70); }
+.add-funds button.text-link { text-transform: none; }
+/* Phones: the guide comes before the balance until it is done. */
+@media (max-width: 900px) { .desk > .guide { order: -2; } }
 /* "Show me": the real control glows for a moment. */
 .spotlit { position: relative; z-index: 5; box-shadow: 0 0 0 4px var(--cream), 0 0 0 7px var(--green), 0 0 0 9999px rgba(12, 54, 40, 0.18); transition: box-shadow 0.4s var(--ease-link); }
 @media (max-width: 760px) {

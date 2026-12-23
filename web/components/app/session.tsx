@@ -11,7 +11,7 @@
 
 import type { UserKeys } from "@nuluvium/sdk";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { readShieldedBalance, sdk, type ShieldedBalance } from "@/lib/chain";
+import { browserConfig, readShieldedBalance, sdk, type ShieldedBalance } from "@/lib/chain";
 import { loadDeviceSecret, saveDeviceSecret } from "@/lib/deviceKeys";
 import { isEmbedded, usePrivyState, type BridgeWallet } from "@/lib/privyState";
 import { LoginScreen, type PhraseStep } from "./LoginScreen";
@@ -89,12 +89,26 @@ export function friendlyError(error: unknown): string {
   const code = (error as { code?: number }).code;
   if (code === 4001) return "You declined in your wallet. Nothing was sent.";
   const short = (error as { shortMessage?: string }).shortMessage;
+  // viem wraps the wallet's refusal, so the code above is not always there.
+  if (short && /user rejected|user denied/i.test(short)) return "You declined in your wallet. Nothing was sent.";
   if (short && /insufficient funds/i.test(short)) {
     return activeNetwork().faucet
       ? "Your wallet has no testnet ETH for gas. Use Get test funds on Overview (once a day), or the official faucet: faucet.testnet.chain.robinhood.com."
       : "Your wallet has no ETH on Robinhood Chain for gas. Send a little ETH (0.0005 is enough for a deposit) to this wallet, then try again.";
   }
   return short ?? (error instanceof Error ? error.message : "Something went wrong. Please try again.");
+}
+
+/** True when these keys never made a deposit on the active network. False when it cannot be read: a slow RPC must not block a restore. */
+async function hasNoDeposits(keys: UserKeys): Promise<boolean> {
+  try {
+    const { publicClientFor, recoverNotes } = await sdk();
+    const config = await browserConfig();
+    const { spendable, spent } = await recoverNotes(publicClientFor(config), config, keys);
+    return spendable.length === 0 && spent.length === 0;
+  } catch {
+    return false;
+  }
 }
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
@@ -312,6 +326,12 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     const clean = text.trim().toLowerCase().split(/\s+/).join(" ");
     if (!isValidMnemonic(clean)) return setLoginError("That is not a valid recovery phrase. Check the words and their order.");
     setBusy(true);
+    // A mistyped or different phrase can still be valid and would open an empty account: say so once.
+    if (phrase?.mode === "restore" && !phrase.empty && (await hasNoDeposits(keysFromMnemonic(clean)))) {
+      setPhrase({ ...phrase, empty: true });
+      setBusy(false);
+      return;
+    }
     try {
       await saveDeviceSecret(userId, clean);
       finish(wallet.address as `0x${string}`, keysFromMnemonic(clean), "email");

@@ -89,7 +89,7 @@ export default function PrivyBridge({ onState }: { onState: (state: PrivyState) 
       appId={PRIVY_APP_ID}
       config={{
         loginMethods: ["email", "wallet"],
-        appearance: { theme: "light", accentColor: "#0c3628", walletChainType: "ethereum-only", landingHeader: "Log in to Nuluvium" },
+        appearance: { theme: "light", accentColor: "#0c3628", walletChainType: "ethereum-only", landingHeader: "Log in to Nuluvium", logo: `${window.location.origin}/brand/lockup-2x1.png` },
         // An email login gets an embedded wallet for deposits; an external wallet login does not.
         embeddedWallets: { ethereum: { createOnLogin: "users-without-wallets" }, showWalletUIs: true },
         defaultChain: activeChain,

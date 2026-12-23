@@ -4,13 +4,14 @@
 // Balance and orders are real, on the active network (mainnet, or testnet in practice mode).
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { formatUsdg, parseUsdg, readWalletFunds, unitsToInput, type ShieldedNote } from "@/lib/chain";
 import { requestTestFunds } from "@/lib/faucet";
 import { ragequitDeposit } from "@/lib/exits";
 import { STATUS_CLASS, STATUS_LABEL, marble } from "@/lib/format";
 import { isOpen, orderStatus, piecesDone } from "@/lib/orders";
 import { shortAddress, type WalletStep } from "@/lib/wallet";
+import { AddFunds, type WalletFunds } from "./AddFunds";
 import { Dialog } from "./Dialog";
 import { MarketHours } from "./MarketHours";
 import { OnboardGuide } from "./OnboardGuide";
@@ -26,6 +27,8 @@ const APPROVAL_LABEL = { approved: "Approved", waiting: "Checking, about a minut
 const APPROVAL_CLASS = { approved: "done", waiting: "scheduled", rejected: "expired" } as const;
 /** Quick-fill buttons: share of the wallet's USDG, in percent. */
 const QUICK_FILL: Array<[string, bigint]> = [["25%", 25n], ["50%", 50n], ["Max", 100n]];
+/** How often the wallet is read while it is short of USDG or ETH. */
+const FUNDS_POLL_MS = 15_000;
 const minBig = (a: bigint, b: bigint) => (a < b ? a : b);
 // Getting started can be hidden by hand (for people whose orders live in another browser).
 const ONBOARD_HIDDEN_KEY = "nuluvium.onboard.hidden";
@@ -49,13 +52,45 @@ export function Overview() {
         : "Reading…";
 
   // Deposit form: the wallet's USDG and ETH, the amount, and what is happening now.
-  const [funds, setFunds] = useState<{ usdg: bigint; eth: bigint } | null>(null);
+  const [funds, setFunds] = useState<WalletFunds | null>(null);
+  const fundsRun = useRef(0);
   const [amountText, setAmountText] = useState("25");
   const [working, setWorking] = useState<string | null>(null);
   const readFunds = useCallback(() => {
-    if (session) readWalletFunds(session.address).then(setFunds, () => setFunds(null));
+    if (!session) return;
+    const run = ++fundsRun.current;
+    // A failed read keeps the last figures: the guide must not blink away on one lost request.
+    readWalletFunds(session.address).then((value) => run === fundsRun.current && setFunds(value), () => {});
   }, [session]);
-  useEffect(readFunds, [readFunds]);
+  useEffect(() => {
+    setFunds(null);
+    readFunds();
+  }, [readFunds]);
+
+  // Money arrives from outside the app: read again when the person comes back to this tab, and on a
+  // timer while the wallet is short of USDG or ETH.
+  const fundsShort = !funds || funds.usdg === 0n || funds.eth === 0n;
+  const [fundsNeeded, setFundsNeeded] = useState<bigint | null>(null);
+  const closeFundsNeeded = useCallback(() => setFundsNeeded(null), []);
+  const watchFunds = fundsShort || fundsNeeded !== null;
+  useEffect(() => {
+    if (!session) return;
+    const readIfVisible = () => {
+      if (document.visibilityState === "visible") readFunds();
+    };
+    document.addEventListener("visibilitychange", readIfVisible);
+    const timer = watchFunds ? window.setInterval(readIfVisible, FUNDS_POLL_MS) : undefined;
+    return () => {
+      document.removeEventListener("visibilitychange", readIfVisible);
+      window.clearInterval(timer);
+    };
+  }, [session, watchFunds, readFunds]);
+  // The missing money arrived while the dialog was open: close it, the deposit can go ahead.
+  useEffect(() => {
+    if (fundsNeeded === null || !funds || funds.usdg < fundsNeeded || funds.eth === 0n) return;
+    setFundsNeeded(null);
+    toast("Your funds arrived. You can deposit now.");
+  }, [fundsNeeded, funds, toast]);
 
   // Runs one wallet action; `working` is the line that says what is happening now.
   const run = async (label: string, action: () => Promise<string>, done: (tx: string) => string) => {
@@ -97,12 +132,16 @@ export function Overview() {
     event.preventDefault();
     if (!amount) return toast("Enter an amount above zero.");
     if (practice && amount > DEPOSIT_CAP) return toast("Practice deposits are capped at 1,000 tUSDG.");
-    if (funds && amount > funds.usdg) return toast(practice ? "Your wallet holds less tUSDG than that. Use Get test funds first." : "Your wallet holds less USDG than that.");
+    if (funds && (amount > funds.usdg || funds.eth === 0n)) {
+      // Mainnet: show what is missing and how to bring it, instead of letting the wallet fail.
+      if (!practice) return setFundsNeeded(amount);
+      return toast(amount > funds.usdg ? "Your wallet holds less tUSDG than that. Use Get test funds first." : "Your wallet has no testnet ETH for gas. Use Get test funds first.");
+    }
     if (!practice && session && !riskAccepted(session.address)) return setRiskOpen(true);
     startDeposit(amount);
   };
   const startDeposit = (amount: bigint) => {
-    // The wallet asks up to twice: allow USDG (first deposit only), then the deposit itself.
+    // The wallet asks twice: allow this amount of USDG, then the deposit itself (sdk/src/deposit.ts).
     let approvedFirst = false;
     const onStep = (step: WalletStep) => {
       if (step === "approve") approvedFirst = true;
@@ -207,6 +246,8 @@ export function Overview() {
               canDeposit={Boolean(amount)}
               checking={checkingDeposit}
               practice={practice}
+              address={session?.address ?? ""}
+              funds={funds}
               onGetFunds={getTestFunds}
               onDeposit={onDeposit}
               onHide={hideOnboard}
@@ -401,6 +442,14 @@ export function Overview() {
         <div className="modal-options">
           <button type="button" onClick={() => takeBack && confirmTakeBack(takeBack)}><span>Take back {takeBack ? formatUsdg(takeBack.value) : ""} {usdg}</span><span className="chip">Ragequit</span></button>
         </div>
+      </Dialog>
+      <Dialog
+        open={fundsNeeded !== null}
+        onClose={closeFundsNeeded}
+        title={funds && fundsNeeded !== null && fundsNeeded > funds.usdg ? "Your wallet needs more USDG" : "Your wallet needs a little ETH"}
+        lead={fundsNeeded !== null ? `To deposit ${formatUsdg(fundsNeeded)} USDG, your wallet must hold that much USDG and about 0.0005 ETH for gas, both on Robinhood Chain.` : ""}
+      >
+        <AddFunds address={session?.address ?? ""} funds={funds} />
       </Dialog>
       <RiskNotice
         open={riskOpen}

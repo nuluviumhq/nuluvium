@@ -12,7 +12,7 @@ import type { PrivyState } from "@/lib/privyState";
 import { useNetwork } from "@/lib/useNetwork";
 import { NetworkSwitch } from "./NetworkSwitch";
 
-export type PhraseStep = { mode: "choose" } | { mode: "new"; phrase: string; saved: boolean } | { mode: "restore"; text: string };
+export type PhraseStep = { mode: "choose" } | { mode: "new"; phrase: string; saved: boolean } | { mode: "restore"; text: string; /** The phrase is valid but has no deposits: asked to confirm. */ empty?: boolean };
 
 interface LoginScreenProps {
   privy: PrivyState;
@@ -153,7 +153,7 @@ export function LoginScreen(props: LoginScreenProps) {
             {phrase?.mode === "choose" ? (
               <section className="login-step" key="choose">
                 <h1 className="display" id="login-title">Your keys</h1>
-                <p className="lead">Your Nuluvium keys are made on this device and protected by a recovery phrase only you keep. Privy never sees it.</p>
+                <p className="lead">Your Nuluvium keys are made on this device and protected by a recovery phrase only you keep. Privy never sees it. Used Nuluvium with this email before? Choose the phrase: new keys open a new, empty account.</p>
                 <div className="modal-options">
                   <button type="button" disabled={busy} onClick={onNewPhrase}><span>First time: make new keys</span><span className="chip">01</span></button>
                   <button type="button" disabled={busy} onClick={() => { setError(null); setPhrase({ mode: "restore", text: "" }); }}><span>I have a recovery phrase</span><span className="chip">02</span></button>
@@ -182,7 +182,8 @@ export function LoginScreen(props: LoginScreenProps) {
                   autoComplete="off"
                   spellCheck={false}
                 />
-                <button className="button" type="button" disabled={busy || !phrase.text.trim()} onClick={() => onApplyPhrase(phrase.text)}>{busy ? "Checking…" : "Restore my keys"}</button>
+                {phrase.empty ? <p className="fine login-error" role="alert">This phrase has no deposits on {network.id === "practice" ? "the practice network" : "mainnet"}. If you deposited before, check the words, or the network at the top right.</p> : null}
+                <button className="button" type="button" disabled={busy || !phrase.text.trim()} onClick={() => onApplyPhrase(phrase.text)}>{busy ? "Checking…" : phrase.empty ? "Open it anyway" : "Restore my keys"}</button>
                 <p className="fine login-row"><button className="text-link" type="button" disabled={busy} onClick={() => { setError(null); setPhrase({ mode: "choose" }); }}>Back</button></p>
               </section>
             ) : privy.authenticated ? (

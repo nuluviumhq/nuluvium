@@ -7,6 +7,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { AddFunds, type WalletFunds } from "./AddFunds";
 
 export type GuideStep = "funds" | "deposit" | "approved" | "order";
 const ORDER: GuideStep[] = ["funds", "deposit", "approved", "order"];
@@ -24,6 +25,9 @@ interface OnboardGuideProps {
   checking: string | null;
   /** Practice mode gets free test funds; mainnet asks the person to bring USDG and ETH. */
   practice: boolean;
+  /** The login wallet and what it holds, for the mainnet funds step. */
+  address: string;
+  funds: WalletFunds | null;
   onGetFunds: () => void;
   onDeposit: (event: React.MouseEvent) => void;
   onHide: () => void;
@@ -41,7 +45,7 @@ function showMe(id: string) {
   window.setTimeout(() => target.classList.remove("spotlit"), 2400);
 }
 
-export function OnboardGuide({ current, working, depositLabel, canDeposit, checking, practice, onGetFunds, onDeposit, onHide, onFinished }: OnboardGuideProps) {
+export function OnboardGuide({ current, working, depositLabel, canDeposit, checking, practice, address, funds, onGetFunds, onDeposit, onHide, onFinished }: OnboardGuideProps) {
   const root = useRef<HTMLElement | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -73,7 +77,7 @@ export function OnboardGuide({ current, working, depositLabel, canDeposit, check
   return (
     <section ref={root} className={leaving ? "app-card guide leaving" : "app-card guide"} aria-label="Start here">
       <div className="guide-head">
-        <p className="mono">Start here · {at} of 4 done · about three minutes</p>
+        <p className="mono">Start here · {at} of 4 done{practice ? " · about three minutes" : ""}</p>
         <button className="text-link mono soft" type="button" onClick={onHide}>Hide guide</button>
       </div>
 
@@ -87,14 +91,12 @@ export function OnboardGuide({ current, working, depositLabel, canDeposit, check
       </ol>
 
       {current === "funds" && !practice ? (
-        <div className="guide-body" key="funds">
+        <div className="guide-body wide" key="funds">
           <div>
             <h2 className="title">Add USDG and a little ETH</h2>
             <p>Send USDG and about 0.0005 ETH on Robinhood Chain to your wallet. This step ticks itself off when both arrive.</p>
           </div>
-          <div className="guide-actions">
-            <button className="text-link mono" type="button" onClick={() => showMe(TARGETS.deposit)}>Show me</button>
-          </div>
+          <AddFunds address={address} funds={funds} />
         </div>
       ) : current === "funds" ? (
         <div className="guide-body" key="funds">
@@ -111,7 +113,7 @@ export function OnboardGuide({ current, working, depositLabel, canDeposit, check
         <div className="guide-body" key="deposit">
           <div>
             <h2 className="title">Deposit into your shielded balance</h2>
-            <p>Your wallet asks twice the first time: allow, then deposit. The deposit itself is public; what it pays for later is not linked to it.</p>
+            <p>Your wallet asks twice: allow, then deposit. The deposit itself is public; what it pays for later is not linked to it.</p>
           </div>
           <div className="guide-actions">
             <button className="button" type="button" disabled={working || !canDeposit} onClick={onDeposit}>Deposit {depositLabel} {practice ? "tUSDG" : "USDG"}</button>
