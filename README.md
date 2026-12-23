@@ -2,16 +2,19 @@
 
 [![CI](https://github.com/nuluviumhq/nuluvium/actions/workflows/ci.yml/badge.svg)](https://github.com/nuluviumhq/nuluvium/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-1f4d3a)](LICENSE)
+[![npm](https://img.shields.io/npm/v/@nuluvium/mcp?label=%40nuluvium%2Fmcp&color=cb3837)](https://www.npmjs.com/package/@nuluvium/mcp)
+[![npm ai-sdk](https://img.shields.io/npm/v/@nuluvium/ai-sdk?label=%40nuluvium%2Fai-sdk&color=cb3837)](https://www.npmjs.com/package/@nuluvium/ai-sdk)
+
 [![chain](https://img.shields.io/badge/chain-Robinhood%20Chain%204663-c8e64a)](https://nuluvium.com/docs/contracts)
 [![Router source](https://img.shields.io/badge/Router-verified%20on%20Sourcify-2e7d32)](https://repo.sourcify.dev/4663/0x70E7d97bD23f4A1f60CEE47317Ed6617DD7F8FF2)
 [![Router on RobinScan](https://img.shields.io/badge/Router-verified%20on%20RobinScan-2e7d32)](https://robin.etherscan.io/address/0x70E7d97bD23f4A1f60CEE47317Ed6617DD7F8FF2#code)
 [![Privacy Pools](https://img.shields.io/badge/Privacy%20Pools-v1.3.0%20unchanged-555)](docs/review.md)
-[![npm](https://img.shields.io/npm/v/@nuluvium/mcp?label=%40nuluvium%2Fmcp&color=cb3837)](https://www.npmjs.com/package/@nuluvium/mcp)
 [![ERC-8004](https://img.shields.io/badge/ERC--8004-agent%20%2328589-6b4fbb)](https://robin.etherscan.io/token/0x8004A169FB4a3325136EB29fA0ceB6D2e539a432?a=28589)
+
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-com.nuluvium%2Fmcp-2563eb)](https://registry.modelcontextprotocol.io/v0/servers?search=com.nuluvium/mcp)
 [![nuluviumhq/nuluvium MCP server](https://glama.ai/mcp/servers/nuluviumhq/nuluvium/badges/score.svg)](https://glama.ai/mcp/servers/nuluviumhq/nuluvium)
 [![Nuluvium on mcptry](https://mcptry.com/badge/com.nuluvium/mcp)](https://mcptry.com/servers/com.nuluvium/mcp)
-
+[![ClawHub](https://img.shields.io/badge/ClawHub-nuluvium-1f4d3a)](https://clawhub.ai/nuluviumhq/skills/nuluvium)
 [![Nuluvium on HEY Research Lab](https://heyresearch.xyz/api/badge/nuluvium?style=pill)](https://heyresearch.xyz/project/nuluvium?utm_source=badge&utm_medium=readme)
 
 The privacy layer for onchain stocks on Robinhood Chain.

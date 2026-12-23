@@ -94,7 +94,7 @@ export default function Page() {
         <p><strong>Hermes Agent.</strong> Install the plugin, which adds the server and the skill and makes Hermes ask before every call that spends:</p>
         <pre className="code tinted"><code>{HERMES_PLUGIN}</code></pre>
         <p>Do not add the server to Hermes by hand as well: a manual entry can lose the setting that makes Hermes ask first.</p>
-        <p><strong>Agent skill.</strong> The same skill is published in the open Agent Skills format for Hermes, Codex and other agents: <code>hermes skills install well-known:https://nuluvium.com/.well-known/skills/nuluvium</code> or <code>npx skills add nuluviumhq/nuluvium</code>. Its text is at <a className="text-link" href="/.well-known/skills/nuluvium/SKILL.md">/.well-known/skills/nuluvium/SKILL.md</a>.</p>
+        <p><strong>Agent skill.</strong> The same skill is published in the open Agent Skills format for Hermes, Codex and other agents: <code>hermes skills install well-known:https://nuluvium.com/.well-known/skills/nuluvium</code> or <code>npx skills add nuluviumhq/nuluvium</code>. Its text is at <a className="text-link" href="/.well-known/skills/nuluvium/SKILL.md">/.well-known/skills/nuluvium/SKILL.md</a>. It is also listed on <a className="text-link" href="https://clawhub.ai/nuluviumhq/skills/nuluvium" target="_blank" rel="noreferrer">ClawHub</a>.</p>
       </DocSection>
       <DocSection n={5} title="Tools">
         <div className="scroll-x">
