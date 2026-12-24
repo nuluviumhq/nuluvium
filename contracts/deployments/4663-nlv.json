@@ -1,0 +1,13 @@
+{
+  "deployer": "0x1966dE6169550391Fcf479418397c5A81Cc57B1d",
+  "initialMinBond": "10000000000000000000000000",
+  "listed": 21,
+  "nlv": "0xAA26a276d39465dBCFC4e8051be5829d4A12C6aD",
+  "pendingOwner": "0x6989882E4000b101696B02d81D5BC714171D9dd6",
+  "protocolFeeBps": 10,
+  "relayerRegistry": "0xE57a82b664194060cD11A9e9de5862Ca9826120E",
+  "relayerShareBps": 5000,
+  "routerV2": "0x4301569eb2264be65D6DB0d557aDDE10d755Fd11",
+  "treasury": "0x6989882E4000b101696B02d81D5BC714171D9dd6",
+  "unbondDelaySeconds": 604800
+}

@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "chainId": "4663",
+  "createdAt": 1798115496000,
+  "meta": {
+    "name": "Nuluvium relayer model (mainnet)",
+    "description": "Accept ownership of NuluviumRouterV2",
+    "txBuilderVersion": "1.18.0",
+    "createdFromSafeAddress": "0x6989882E4000b101696B02d81D5BC714171D9dd6",
+    "createdFromOwnerAddress": ""
+  },
+  "transactions": [
+    {"to": "0x4301569eb2264be65D6DB0d557aDDE10d755Fd11", "value": "0", "data": "0x79ba5097", "contractMethod": null, "contractInputsValues": null, "_decoded": "NuluviumRouterV2.acceptOwnership()"}
+  ]
+}
