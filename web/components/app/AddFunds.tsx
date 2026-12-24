@@ -68,7 +68,13 @@ export function AddFunds({ address, funds, onFund, showFunds = true }: { address
         </button>
       </div>
       <p>
-        Bridging with Across? Set this address as the recipient: <a className="text-link" href={BRIDGE_LINKS.usdg} target="_blank" rel="noreferrer">USDG</a>, <a className="text-link" href={BRIDGE_LINKS.eth} target="_blank" rel="noreferrer">ETH for gas</a>. <a className="text-link" href={BRIDGE_LINKS.official} target="_blank" rel="noreferrer">Other bridges</a>
+        {/* Spice Flow already brings USDG, but not ETH. */}
+        {onFund ? (
+          <>Need ETH for gas? <a className="text-link" href={BRIDGE_LINKS.eth} target="_blank" rel="noreferrer">Bridge it with Across</a> to this address. </>
+        ) : (
+          <>Bridging with Across? Set this address as the recipient: <a className="text-link" href={BRIDGE_LINKS.usdg} target="_blank" rel="noreferrer">USDG</a>, <a className="text-link" href={BRIDGE_LINKS.eth} target="_blank" rel="noreferrer">ETH for gas</a>. </>
+        )}
+        <a className="text-link" href={BRIDGE_LINKS.official} target="_blank" rel="noreferrer">Other bridges</a>
       </p>
       {funds?.usdg === 0n && (
         <p>
