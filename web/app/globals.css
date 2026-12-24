@@ -2005,6 +2005,11 @@ html[data-reveal-ready] .tape-screen:not(.revealed) .tape-lines li { opacity: 0;
 .chain-logos { display: inline-flex; gap: 0.25rem; }
 .chain-logos img { width: 1.25rem; height: 1.25rem; border-radius: 50%; object-fit: contain; }
 .chain-logos img[src$="elysium.svg"] { padding: 0.2rem; background: var(--ink); }
+.spice-link { display: inline-flex; align-items: center; gap: 0.3rem; vertical-align: bottom; }
+.spice-link img { width: auto; height: 1rem; }
+/* Phones: closer together, and a slight overlap on the narrowest, so the row stays on one line. */
+@media (max-width: 480px) { .add-funds-chains .chain-logos { gap: 1px; } }
+@media (max-width: 380px) { .add-funds-chains .chain-logos img + img { margin-left: -0.25rem; } }
 .add-funds-or { display: flex; align-items: center; gap: 0.75rem; font-size: 0.8125rem; color: var(--green-70); }
 .add-funds-or::before, .add-funds-or::after { content: ""; flex: 1; height: 1px; background: var(--green-20); }
 .add-funds-address { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }

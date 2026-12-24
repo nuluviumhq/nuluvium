@@ -6,7 +6,7 @@
 
 import { useState } from "react";
 import { formatUsdg } from "@/lib/chain";
-import { BRIDGE_LINKS, SPICE_FLOW_CHAINS } from "@/lib/funding";
+import { BRIDGE_LINKS, SPICE_FLOW_CHAINS, SPICE_FLOW_URL } from "@/lib/funding";
 import { switchNetwork } from "@/lib/network";
 import { shortAddress } from "@/lib/wallet";
 
@@ -50,7 +50,9 @@ export function AddFunds({ address, funds, onFund, showFunds = true }: { address
             <button type="button" className="button full" onClick={onFund}>Pay from another chain</button>
             <div className="add-funds-chains">
               <ChainLogos />
-              <small>with Spice Flow</small>
+              <small>
+                with <a className="text-link spice-link" href={SPICE_FLOW_URL} target="_blank" rel="noreferrer"><img src="/chains/spice-flow.svg" alt="" width={11} height={16} />Spice Flow</a>
+              </small>
             </div>
           </div>
           <span className="add-funds-or">or send USDG on Robinhood Chain</span>

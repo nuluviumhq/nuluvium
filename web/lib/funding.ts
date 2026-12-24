@@ -10,6 +10,9 @@ export const BRIDGE_LINKS = {
   official: "https://docs.robinhood.com/chain/bridging/",
 };
 
+/** Spicenet's page about Spice Flow, linked next to its logo. */
+export const SPICE_FLOW_URL = "https://spicenet.io/technology/spice-flow";
+
 /** Chains Spice Flow takes funds from (Spicenet's mainnet list without Robinhood Chain; checked in funding.test.ts). Logos from their package. */
 export const SPICE_FLOW_CHAINS = [
   { id: 1, name: "Ethereum", logo: "/chains/ethereum.png" },
