@@ -17,6 +17,6 @@ test("allows other countries and requests without a country (local development)"
 });
 
 test("gates the app and its API, not the site", () => {
-  for (const path of ["/app", "/app/trade", "/api/rpc"]) assert.equal(isGatedPath(path), true, path);
+  for (const path of ["/app", "/app/trade", "/api/rpc", "/fund"]) assert.equal(isGatedPath(path), true, path);
   for (const path of ["/", "/product", "/terms", "/applications", "/blocked"]) assert.equal(isGatedPath(path), false, path);
 });

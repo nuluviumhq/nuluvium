@@ -2136,3 +2136,9 @@ html[data-reveal-ready] .tape-screen:not(.revealed) .tape-lines li { opacity: 0;
   .xray-control { flex-direction: column; }
   .xray-control .button { padding: 0.95rem 1rem; }
 }
+
+/* The funding window uses the same wallet rows as Add funds. */
+.funding-window { min-height: 100dvh; display: grid; place-items: center; padding: 1rem; background: var(--cream); }
+.funding-window .app-card { width: min(100%, 30rem); min-width: 0; }
+.funding-window .wordmark { color: var(--green); }
+.funding-window button:disabled { opacity: 0.5; cursor: default; }

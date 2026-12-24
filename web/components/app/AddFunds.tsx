@@ -23,7 +23,7 @@ function formatEth(wei: bigint): string {
   return `${micro / 1_000_000n}${decimals ? `.${decimals}` : ""}`;
 }
 
-export function AddFunds({ address, funds }: { address: string; funds: WalletFunds | null }) {
+export function AddFunds({ address, funds, onFund }: { address: string; funds: WalletFunds | null; onFund?: () => void }) {
   const [copied, setCopied] = useState<"yes" | "failed" | null>(null);
   const copy = async () => {
     try {
@@ -48,8 +48,14 @@ export function AddFunds({ address, funds }: { address: string; funds: WalletFun
         <div><dt>USDG</dt><dd>{funds ? formatUsdg(funds.usdg) : "…"}</dd></div>
         <div><dt>ETH for gas</dt><dd>{funds ? formatEth(funds.eth) : "…"}</dd></div>
       </dl>
+      {onFund && (
+        <div className="add-funds-row">
+          <button type="button" className="button" onClick={onFund}>Add USDG with Spice Flow</button>
+          <p>Use funds from another chain to send USDG to this wallet. Deposit separately when it arrives.</p>
+        </div>
+      )}
       <p>
-        Holding USDC or ETH on another chain? Bridge it with Across: <a className="text-link" href={BRIDGE_LINKS.usdg} target="_blank" rel="noreferrer">USDC to USDG</a> and{" "}
+        Across also supports <a className="text-link" href={BRIDGE_LINKS.usdg} target="_blank" rel="noreferrer">USDC to USDG</a> and{" "}
         <a className="text-link" href={BRIDGE_LINKS.eth} target="_blank" rel="noreferrer">ETH for gas</a>. Set the address above as the recipient. More routes are in{" "}
         <a className="text-link" href={BRIDGE_LINKS.official} target="_blank" rel="noreferrer">Robinhood Chain's bridge list</a>.
       </p>

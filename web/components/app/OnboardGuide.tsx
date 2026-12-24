@@ -29,6 +29,7 @@ interface OnboardGuideProps {
   address: string;
   funds: WalletFunds | null;
   onGetFunds: () => void;
+  onFund?: () => void;
   onDeposit: (event: React.MouseEvent) => void;
   onHide: () => void;
   /** Called once the guide has folded away after the last step. */
@@ -45,7 +46,7 @@ function showMe(id: string) {
   window.setTimeout(() => target.classList.remove("spotlit"), 2400);
 }
 
-export function OnboardGuide({ current, working, depositLabel, canDeposit, checking, practice, address, funds, onGetFunds, onDeposit, onHide, onFinished }: OnboardGuideProps) {
+export function OnboardGuide({ current, working, depositLabel, canDeposit, checking, practice, address, funds, onGetFunds, onFund, onDeposit, onHide, onFinished }: OnboardGuideProps) {
   const root = useRef<HTMLElement | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -96,7 +97,7 @@ export function OnboardGuide({ current, working, depositLabel, canDeposit, check
             <h2 className="title">Add USDG and a little ETH</h2>
             <p>Send USDG and about 0.0005 ETH on Robinhood Chain to your wallet. This step ticks itself off when both arrive.</p>
           </div>
-          <AddFunds address={address} funds={funds} />
+          <AddFunds address={address} funds={funds} onFund={onFund} />
         </div>
       ) : current === "funds" ? (
         <div className="guide-body" key="funds">

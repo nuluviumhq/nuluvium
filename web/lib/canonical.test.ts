@@ -13,3 +13,12 @@ test("the canonical address and other hosts are left alone", () => {
   assert.equal(canonicalRedirect(new URL("https://example.workers.dev/")), null);
   assert.equal(canonicalRedirect(new URL("http://localhost:3047/")), null);
 });
+
+test("only the funding page and its dependencies stay on the separate HTTPS origin", () => {
+  assert.equal(canonicalRedirect(new URL("https://nuluvium.com/fund")), "https://www.nuluvium.com/fund");
+  assert.equal(canonicalRedirect(new URL("http://www.nuluvium.com/fund")), "https://www.nuluvium.com/fund");
+  for (const path of ["/fund", "/_next/static/chunks/app.js", "/api/rpc?network=mainnet"]) {
+    assert.equal(canonicalRedirect(new URL(`https://www.nuluvium.com${path}`)), null);
+  }
+  assert.equal(canonicalRedirect(new URL("https://www.nuluvium.com/api/rpc")), "https://nuluvium.com/api/rpc");
+});

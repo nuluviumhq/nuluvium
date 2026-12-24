@@ -23,11 +23,14 @@
     "@opennextjs/cloudflare": "1.20.18",
     "@privy-io/react-auth": "3.52.0",
     "@solana/kit": "8.5.0",
+    "@spicenet-io/spiceflow-ui": "5.0.11",
     "@stripe/stripe-js": "1.54.2",
+    "@tanstack/react-query": "5.90.10",
     "next": "16.4.6",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "viem": "2.57.17"
+    "viem": "2.57.17",
+    "wagmi": "2.19.5"
   },
   "devDependencies": {
     "@types/node": "22.19.1",

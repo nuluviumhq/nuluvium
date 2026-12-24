@@ -21,7 +21,7 @@ export const BLOCKED_COUNTRIES: ReadonlySet<string> = new Set([
 
 /** Paths that need an allowed country: the app and everything it calls. */
 export function isGatedPath(pathname: string): boolean {
-  return pathname === "/app" || pathname.startsWith("/app/") || pathname.startsWith("/api/");
+  return pathname === "/fund" || pathname === "/app" || pathname.startsWith("/app/") || pathname.startsWith("/api/");
 }
 
 /**

@@ -1,6 +1,6 @@
 // Worker entry point: the OpenNext app behind a country check.
 //
-// The app (/app/*) and its API (/api/*) are refused where Nuluvium is not offered (lib/geo.ts),
+// The app (/app/*), funding window (/fund) and API (/api/*) are refused where Nuluvium is not offered (lib/geo.ts),
 // using Cloudflare's own country for the request (request.cf.country, set by Cloudflare, not the
 // visitor). The site pages stay readable everywhere. VPNs get around this, which is why wallets
 // are screened too (ASP, issuer blocklist).
@@ -16,7 +16,7 @@ import { serveWithRanges } from "./lib/ranges";
 const worker: ExportedHandler<CloudflareEnv> = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    // http:// and www. go to https://nuluvium.com (lib/canonical.ts).
+    // Only the funding window uses www (lib/canonical.ts).
     const canonical = canonicalRedirect(url);
     if (canonical) return Response.redirect(canonical, 301);
     const country = (request.cf as { country?: string } | undefined)?.country;
