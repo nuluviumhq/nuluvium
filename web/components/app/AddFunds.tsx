@@ -6,7 +6,7 @@
 
 import { useState } from "react";
 import { formatUsdg } from "@/lib/chain";
-import { BRIDGE_LINKS } from "@/lib/funding";
+import { BRIDGE_LINKS, SPICE_FLOW_CHAINS } from "@/lib/funding";
 import { switchNetwork } from "@/lib/network";
 
 export interface WalletFunds {
@@ -45,6 +45,11 @@ export function AddFunds({ address, funds, onFund }: { address: string; funds: W
         <div className="add-funds-row">
           <button type="button" className="button" onClick={onFund}>Add USDG with Spice Flow</button>
           <p>Pay with funds you hold on another chain. USDG arrives in this wallet; you deposit it after that.</p>
+          <ul className="chain-list" aria-label="Chains you can pay from">
+            {SPICE_FLOW_CHAINS.map((chain) => (
+              <li key={chain.id}><img src={chain.logo} alt="" width={20} height={20} />{chain.name}</li>
+            ))}
+          </ul>
         </div>
       )}
       <div className="add-funds-row">

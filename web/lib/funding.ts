@@ -9,3 +9,15 @@ export const BRIDGE_LINKS = {
   eth: across("ETH", "ETH"),
   official: "https://docs.robinhood.com/chain/bridging/",
 };
+
+/** Chains Spice Flow takes funds from (Spicenet's mainnet list without Robinhood Chain; checked in funding.test.ts). Logos from their package. */
+export const SPICE_FLOW_CHAINS = [
+  { id: 1, name: "Ethereum", logo: "/chains/ethereum.png" },
+  { id: 8453, name: "Base", logo: "/chains/base.png" },
+  { id: 42161, name: "Arbitrum", logo: "/chains/arbitrum.png" },
+  { id: 56, name: "BNB Chain", logo: "/chains/bsc.png" },
+  { id: 137, name: "Polygon", logo: "/chains/polygon.png" },
+  { id: 143, name: "Monad", logo: "/chains/monad.png" },
+  { id: 4114, name: "Citrea", logo: "/chains/citrea.png" },
+  { id: 99901, name: "Elysium", logo: "/chains/elysium.svg" },
+] as const;
