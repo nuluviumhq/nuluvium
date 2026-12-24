@@ -81,7 +81,7 @@ function Result({ xray }: { xray: Xray }) {
                 <li key={`${trade.time}-${index}`}>
                   <span className="mono soft">{moment(trade.time)}</span>
                   <span>{trade.side === "buy" ? "Bought" : "Sold"} {shortNumber(trade.amount)} {trade.symbol}</span>
-                  <span className="pay">{shortNumber(trade.pay.amount)} {trade.pay.symbol}</span>
+                  <span className="pay">{trade.pay ? `${shortNumber(trade.pay.amount)} ${trade.pay.symbol}` : "price not visible"}</span>
                 </li>
               ))}
             </ol>

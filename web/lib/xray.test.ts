@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { type Book, buildXray, cleanSymbol, firstFunding, gradeOf, isAddress, isContractCode, type RawTransfer, type Reads, readPatterns, readTrades, rhythm, shortNumber, type Trade, usualHours } from "./xray.ts";
+import { type Book, buildXray, cleanSymbol, firstFunding, gradeOf, isAddress, isContractCode, oneSided, type RawTransfer, type Reads, readPatterns, readTrades, rhythm, shortNumber, type Trade, usualHours } from "./xray.ts";
 
 const ME = `0x${"11".repeat(20)}`;
 const POOL = `0x${"22".repeat(20)}`;
@@ -29,24 +29,35 @@ function move(hash: string, from: string, to: string, contract: string | null, a
 }
 const buyNvda = (hash: string, time: number, usdg = 120) => [move(hash, ME, POOL, book.usdg, usdg, time), move(hash, POOL, ME, NVDA, 1, time)];
 const trade = (time: number, extra: Partial<Trade> = {}): Trade => ({ time, side: "buy", symbol: "NVDA", kind: "stock", amount: 1, pay: { symbol: "USDG", amount: 100 }, ...extra });
-const reads = (extra: Partial<Reads> = {}): Reads => ({ address: ME, incoming: [], outgoing: [], moreIn: false, moreOut: false, nativeWei: 0n, balances: new Map(), isContract: false, funding: null, ...extra });
+const reads = (extra: Partial<Reads> = {}): Reads => ({ address: ME, incoming: [], outgoing: [], moreIn: false, moreOut: false, swaps: new Set(), nativeWei: 0n, balances: new Map(), isContract: false, funding: null, ...extra });
 
 test("reads buys and sells, paid in USDG or ETH", () => {
   const { trades } = readTrades(ME, [
     ...buyNvda("0x1", START),
     move("0x2", ME, POOL, NVDA, 1, START + 60), move("0x2", POOL, ME, null, 0.05, START + 60),
   ], book);
-  assert.deepEqual(trades.map((entry) => [entry.side, entry.symbol, entry.pay.symbol, entry.pay.amount]), [["sell", "NVDA", "ETH", 0.05], ["buy", "NVDA", "USDG", 120]]);
+  assert.deepEqual(trades.map((entry) => [entry.side, entry.symbol, entry.pay?.symbol, entry.pay?.amount]), [["sell", "NVDA", "ETH", 0.05], ["buy", "NVDA", "USDG", 120]]);
 });
 
 test("change returned in the same transaction is taken off the price", () => {
   const { trades } = readTrades(ME, [...buyNvda("0x1", START, 100), move("0x1", POOL, ME, book.usdg, 10)], book);
-  assert.equal(trades[0].pay.amount, 90);
+  assert.equal(trades[0].pay?.amount, 90);
 });
 
 test("airdrops and plain payments are not trades", () => {
   const { trades } = readTrades(ME, [move("0x1", FRIEND, ME, MEME, 1000), move("0x2", ME, FRIEND, book.usdg, 50)], book);
   assert.equal(trades.length, 0);
+});
+
+test("a swap paid from the router's own contract counts, a plain transfer or an airdrop does not", () => {
+  const ROUTER = `0x${"66".repeat(20)}`;
+  const moves = [move("0x1", POOL, ME, MEME, 1000), move("0x2", ME, POOL, MEME, 400, START + 60), move("0x3", ME, FRIEND, MEME, 5), move("0x4", FRIEND, ME, MEME, 7), ...buyNvda("0x5", START)];
+  const sent = [{ hash: "0x5", to: ROUTER }, { hash: "0x3", to: MEME }, { hash: "0x2", to: ROUTER }, { hash: "0x1", to: ROUTER }];
+  const found = oneSided(ME, moves, sent, book);
+  assert.deepEqual([...found], [[ROUTER, ["0x2", "0x1"]]]);
+  const { trades } = readTrades(ME, moves, book, new Set(found.get(ROUTER)));
+  assert.deepEqual(trades.map((entry) => [entry.side, entry.symbol, entry.pay?.symbol]), [["sell", "X", undefined], ["buy", "X", undefined], ["buy", "NVDA", "USDG"]]);
+  assert.equal(readTrades(ME, moves, book).trades.length, 1);
 });
 
 test("a clone of an official ticker is marked, whatever its symbol says", () => {

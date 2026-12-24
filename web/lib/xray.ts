@@ -30,7 +30,8 @@ export interface Trade {
   kind: "stock" | "other";
   amount: number;
   /** What it was paid with, or sold for. */
-  pay: { symbol: string; amount: number };
+  /** Null when the router paid from its own contract, so the wallet shows only the token. */
+  pay: { symbol: string; amount: number } | null;
 }
 export type Grade = "A" | "B" | "C" | "D" | "F";
 export interface Funding { from: string; symbol: string; amount: number; time: number; fromContract: boolean }
@@ -96,14 +97,13 @@ function amountOf(transfer: RawTransfer): number | null {
   return Number.isFinite(amount) ? amount : null;
 }
 
-/**
- * Buys and sells: transactions where one token came in and another went out. A token that only arrives
- * (an airdrop, a gift) is not a trade. Newest first; `traded` holds the contracts that were traded.
- */
-export function readTrades(address: string, transfers: RawTransfer[], book: Book): { trades: Trade[]; traded: Map<string, Asset> } {
+interface NetMove { time: number; net: Map<string, { asset: Asset; amount: number }> }
+
+/** What each transaction added to and took from the wallet, by transaction hash. */
+function netMoves(address: string, transfers: RawTransfer[], book: Book): Map<string, NetMove> {
   const me = address.toLowerCase();
   const seen = new Set<string>();
-  const byHash = new Map<string, { time: number; net: Map<string, { asset: Asset; amount: number }> }>();
+  const byHash = new Map<string, NetMove>();
   for (const transfer of transfers) {
     if (seen.has(transfer.uniqueId)) continue; // a transfer to oneself is in both lists
     seen.add(transfer.uniqueId);
@@ -117,10 +117,39 @@ export function readTrades(address: string, transfers: RawTransfer[], book: Book
     if (transfer.from.toLowerCase() === me) line.amount -= amount;
     entry.net.set(asset.key, line);
   }
+  return byHash;
+}
 
+/** A transaction the wallet sent itself. */
+export interface SentTx { hash: string; to: string | null }
+
+/**
+ * Some routers pay from a shared contract, so a swap shows only the token coming in or going out. These
+ * are the wallet's own transactions that look like that, newest first by contract called. The caller
+ * checks a receipt per contract for a swap: a claim or a deposit moves one token too.
+ */
+export function oneSided(address: string, transfers: RawTransfer[], sent: SentTx[], book: Book): Map<string, string[]> {
+  const moves = netMoves(address, transfers, book);
+  const byContract = new Map<string, string[]>();
+  for (const { hash, to } of sent) {
+    const lines = [...(moves.get(hash)?.net.values() ?? [])].filter((line) => line.amount !== 0);
+    const contract = to?.toLowerCase();
+    if (!contract || lines.length !== 1 || lines[0].asset.kind === "cash" || lines[0].asset.copy) continue;
+    if (lines[0].asset.key === contract) continue; // a plain transfer calls the token itself
+    byContract.set(contract, [...(byContract.get(contract) ?? []), hash]);
+  }
+  return byContract;
+}
+
+/**
+ * Buys and sells: transactions where one token came in and another went out. A token that only arrives
+ * (an airdrop, a gift) is not a trade, unless the transaction is in `swaps` (see oneSided). Newest
+ * first; `traded` holds the contracts that were traded.
+ */
+export function readTrades(address: string, transfers: RawTransfer[], book: Book, swaps: ReadonlySet<string> = new Set()): { trades: Trade[]; traded: Map<string, Asset> } {
   const trades: Trade[] = [];
   const traded = new Map<string, Asset>();
-  for (const { time, net } of byHash.values()) {
+  for (const [hash, { time, net }] of netMoves(address, transfers, book)) {
     const lines = [...net.values()].filter((line) => line.amount !== 0);
     const largest = (list: typeof lines) => list.sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount))[0];
     const tokensIn = lines.filter((line) => line.amount > 0 && line.asset.kind !== "cash");
@@ -132,17 +161,18 @@ export function readTrades(address: string, transfers: RawTransfer[], book: Book
     const buy = largest(tokensIn);
     const sell = largest(tokensOut);
     const paid = cashOut ?? sell;
-    const line = buy && paid ? { side: "buy" as const, token: buy, pay: paid } : sell && cashIn ? { side: "sell" as const, token: sell, pay: cashIn } : null;
-    if (!line) continue;
+    const unseen = swaps.has(hash) ? null : undefined;
+    const line = buy ? { side: "buy" as const, token: buy, pay: paid ?? unseen } : sell ? { side: "sell" as const, token: sell, pay: cashIn ?? unseen } : null;
+    if (!line || line.pay === undefined) continue;
     traded.set(line.token.asset.key, line.token.asset);
-    if (line.pay.asset.kind !== "cash") traded.set(line.pay.asset.key, line.pay.asset);
+    if (line.pay && line.pay.asset.kind !== "cash") traded.set(line.pay.asset.key, line.pay.asset);
     trades.push({
       time,
       side: line.side,
       symbol: line.token.asset.symbol,
       kind: line.token.asset.kind === "stock" ? "stock" : "other",
       amount: Math.abs(line.token.amount),
-      pay: { symbol: line.pay.asset.symbol, amount: Math.abs(line.pay.amount) },
+      pay: line.pay && { symbol: line.pay.asset.symbol, amount: Math.abs(line.pay.amount) },
     });
   }
   return { trades: trades.sort((a, b) => b.time - a.time), traded };
@@ -230,7 +260,7 @@ export function readPatterns(trades: Trade[], now: number): string[] {
   const hours = usualHours(trades.map((trade) => trade.time));
   if (hours) lines.push(`Usually trades between ${clock(hours[0])} and ${clock(hours[1])} UTC`);
   for (const symbol of ["USDG", "ETH"]) {
-    const sizes = trades.filter((trade) => trade.pay.symbol === symbol).map((trade) => trade.pay.amount);
+    const sizes = trades.flatMap((trade) => (trade.pay?.symbol === symbol ? [trade.pay.amount] : []));
     if (sizes.length >= 3 && sizes.length >= trades.length / 2) lines.push(`Typical trade: about ${shortNumber(median(sizes))} ${symbol}`);
   }
   return lines;
@@ -285,6 +315,8 @@ export interface Reads {
   /** True when older transfers exist beyond the ones read, per direction. */
   moreIn: boolean;
   moreOut: boolean;
+  /** Hashes of the wallet's own swaps that show one side only (see oneSided). */
+  swaps: ReadonlySet<string>;
   nativeWei: bigint;
   /** Contract (lowercase) → raw balance. */
   balances: Map<string, bigint>;
@@ -298,7 +330,7 @@ export function buildXray(reads: Reads, book: Book, now: number): Xray {
   // everything older than the shorter one is left out.
   const oldest = (list: RawTransfer[], more: boolean) => (more && list.length ? Math.min(...list.map(seconds)) + 1 : 0);
   const since = Math.max(oldest(incoming, reads.moreIn), oldest(outgoing, reads.moreOut));
-  const { trades, traded } = readTrades(address, [...incoming, ...outgoing].filter((transfer) => seconds(transfer) >= since), book);
+  const { trades, traded } = readTrades(address, [...incoming, ...outgoing].filter((transfer) => seconds(transfer) >= since), book, reads.swaps);
 
   const holdings: Holding[] = [];
   const add = (asset: Pick<Asset, "symbol" | "name" | "kind">, raw: bigint | undefined, decimals: number) => {
