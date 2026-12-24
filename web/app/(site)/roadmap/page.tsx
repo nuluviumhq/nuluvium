@@ -10,7 +10,7 @@ import { SiteHeader } from "@/components/site";
 
 export const metadata: Metadata = {
   title: "Roadmap",
-  description: "What is live on Nuluvium, what is being built now, and what comes after.",
+  description: "What is live on Nuluvium, what we work on next, and what comes after.",
 };
 
 type Stage = {
@@ -25,11 +25,14 @@ type Stage = {
 const STAGES: Stage[] = [
   {
     title: "Live now",
-    summary: "Private buys of stock tokens, for people in the app and for AI agents.",
+    summary: "Stock tokens bought and sold from fresh addresses, by people in the app and by AI agents.",
     items: [
       "Shielded USDG balance, open to everyone on mainnet, with a clean-funds check on every deposit",
       "21 stock tokens, each bought in pieces from fresh addresses through two relayers that take over from each other",
+      "Selling too: each fresh address sells its own holding, from the app or by an agent, which can spread the sells over a window",
       <>MCP server for agents: set up in 5 minutes with <code>npx -y @nuluvium/mcp init</code></>,
+      "A read-only connector for chat apps, to look at markets and quotes before you set anything up",
+      "Wallet X-ray: paste an address and see what anyone can read from it",
       "A warning before each order while only a few wallets use the pool",
       "Practice mode with free test tokens",
     ],
@@ -37,10 +40,9 @@ const STAGES: Stage[] = [
     hook: "Buy without being followed.",
   },
   {
-    title: "Building now · December to January",
+    title: "Up next · to mid January",
     summary: "Making a full round trip private, not only the buy.",
     items: [
-      "Sell from an agent: each fresh address sells its own part, spread over a window",
       "Sale proceeds back into the shielded balance, so a round trip never touches your wallet",
       "Limit and recurring orders, run on your own machine",
       "Crowd hours: shared time windows, so pieces from many people land together",
@@ -50,7 +52,7 @@ const STAGES: Stage[] = [
     hook: "A private way back out.",
   },
   {
-    title: "Next · January to February",
+    title: "After that · to mid February",
     summary: "Trust that does not depend on us.",
     items: [
       "The app also served from IPFS, so it stays reachable without our servers",
@@ -80,9 +82,9 @@ export default function Page() {
     <>
       <SiteHeader solid />
       <main className="wrap doc timeline">
-        <p className="mono">Roadmap · Updated 15 Dec 2026</p>
+        <p className="mono">Roadmap · Updated 24 Dec 2026</p>
         <h1 className="display">What we are building</h1>
-        <p className="lead">Nuluvium has run on Robinhood Chain mainnet since 2 December. Here is what is live, what is being built now, and what comes after. Each step ships when its checks pass, not on a date.</p>
+        <p className="lead">Nuluvium has run on Robinhood Chain mainnet since 2 December. Here is what is live, what we work on next, and what comes after. Each step ships when its checks pass, not on a date.</p>
         <MetaStrip items={["Live on mainnet since 2 Dec 2026", `${STAGES.length} stages`, "Plans, not promises"]} />
         {STAGES.map((stage, index) => (
           <section key={stage.title}>
