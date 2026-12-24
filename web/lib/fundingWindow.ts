@@ -10,7 +10,8 @@ export interface FundingRequest {
 
 export const origins = [
   { app: `https://${CANONICAL_HOST}`, checkout: `https://${FUNDING_HOST}` },
-  { app: "http://localhost:5173", checkout: "http://localhost:5174" },
+  // Run the same build on each Privy app's registered development origin.
+  { app: "http://localhost:3047", checkout: "http://localhost:5174" },
 ];
 
 export function fundingRequest(recipient: Address, balance: bigint, target: bigint | null, suggested: bigint): FundingRequest | null {

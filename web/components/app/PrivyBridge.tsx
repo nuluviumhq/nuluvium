@@ -1,6 +1,6 @@
 "use client";
 
-// The only module that imports Privy. Loaded in the browser only (PrivyAuth.tsx), it runs Privy's
+// Nuluvium's login, separate from the funding window. Loaded in the browser only (PrivyAuth.tsx), it runs Privy's
 // provider and login modal and publishes the login state to the app (lib/privyState.ts).
 // Login methods: email (Privy makes an embedded wallet for deposits) or an external wallet.
 // Privy only authenticates and holds the login wallet; the Nuluvium keys are made in the browser
