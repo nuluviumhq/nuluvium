@@ -6,7 +6,7 @@ import {IERC20} from "@oz/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@oz/token/ERC20/utils/SafeERC20.sol";
 
 /// @title RelayerRegistry
-/// @notice Relayers bond the bond token (testnet: tNLV) to register an address and a public URL.
+/// @notice Relayers bond the bond token (mainnet: NLV, testnet: tNLV) to register an address and a public URL.
 ///         NuluviumRouterV2 only accepts pieces sent by an active relayer. Clients read the active list
 ///         to pick a relayer.
 ///
@@ -16,7 +16,9 @@ import {SafeERC20} from "@oz/token/ERC20/utils/SafeERC20.sol";
 ///
 ///         The owner (a Safe) can slash part of a bond and remove a relayer. In this version both
 ///         are decisions of the Safe signers, not automatic: nothing on chain proves misbehaviour.
-/// @dev Registration is open: anyone with MIN_BOND can register. Not upgradeable. Holds only bonds.
+///         The owner also sets the minimum bond, because the token's price moves and the contract
+///         cannot be upgraded.
+/// @dev Registration is open: anyone with `minBond` can register. Not upgradeable. Holds only bonds.
 contract RelayerRegistry is Ownable2Step {
   using SafeERC20 for IERC20;
 
@@ -38,8 +40,9 @@ contract RelayerRegistry is Ownable2Step {
   uint256 public constant MAX_URL_LENGTH = 200;
 
   IERC20 public immutable BOND_TOKEN;
-  /// @notice Smallest bond an active relayer may hold.
-  uint256 public immutable MIN_BOND;
+  /// @notice Smallest bond that registers a relayer. A change applies to new registrations and to
+  ///         slashes; relayers already active stay active with the bond they have.
+  uint256 public minBond;
 
   mapping(address relayer => Relayer record) private records;
   address[] private activeList;
@@ -53,6 +56,7 @@ contract RelayerRegistry is Ownable2Step {
   event Withdrawn(address indexed relayer, uint256 amount);
   event Slashed(address indexed relayer, uint256 amount, uint256 bondLeft, string reason);
   event Removed(address indexed relayer, uint256 availableAt, string reason);
+  event MinBondSet(uint256 minBond);
 
   error AlreadyRegistered();
   error NotActive();
@@ -63,9 +67,9 @@ contract RelayerRegistry is Ownable2Step {
   error SlashAboveBond(uint256 amount, uint256 bond);
   error ZeroAmount();
 
-  constructor(IERC20 bondToken, uint256 minBond, address initialOwner) Ownable(initialOwner) {
+  constructor(IERC20 bondToken, uint256 initialMinBond, address initialOwner) Ownable(initialOwner) {
     BOND_TOKEN = bondToken;
-    MIN_BOND = minBond;
+    _setMinBond(initialMinBond);
   }
 
   /*///////////////////////////////////////////////////////////////
@@ -77,7 +81,7 @@ contract RelayerRegistry is Ownable2Step {
   function register(string calldata url, uint256 amount) external {
     Relayer storage record = records[msg.sender];
     if (record.active || record.unbondAvailableAt != 0) revert AlreadyRegistered();
-    if (amount < MIN_BOND) revert BondTooSmall(amount, MIN_BOND);
+    if (amount < minBond) revert BondTooSmall(amount, minBond);
     _checkUrl(url);
 
     record.bond = amount;
@@ -135,7 +139,7 @@ contract RelayerRegistry is Ownable2Step {
 
   /// @notice Takes `amount` of a relayer's bond and sends it to the owner (the Safe). Works on
   ///         active relayers and on relayers waiting to withdraw. An active relayer left below
-  ///         MIN_BOND is removed (its rest can be withdrawn after the delay).
+  ///         `minBond` is removed (its rest can be withdrawn after the delay).
   /// @param reason Short public note of why, kept in the event.
   function slash(address relayer, uint256 amount, string calldata reason) external onlyOwner {
     if (amount == 0) revert ZeroAmount();
@@ -144,7 +148,7 @@ contract RelayerRegistry is Ownable2Step {
     record.bond -= amount;
     emit Slashed(relayer, amount, record.bond, reason);
 
-    if (record.active && record.bond < MIN_BOND) {
+    if (record.active && record.bond < minBond) {
       uint256 availableAt = _deactivate(relayer, record);
       emit Removed(relayer, availableAt, "bond below minimum after slash");
     }
@@ -157,6 +161,12 @@ contract RelayerRegistry is Ownable2Step {
     if (!record.active) revert NotActive();
     uint256 availableAt = _deactivate(relayer, record);
     emit Removed(relayer, availableAt, reason);
+  }
+
+  /// @notice Changes the bond needed to register. Relayers already active are not removed by a raise;
+  ///         a later slash that leaves one below the new minimum removes it.
+  function setMinBond(uint256 newMinBond) external onlyOwner {
+    _setMinBond(newMinBond);
   }
 
   /*///////////////////////////////////////////////////////////////
@@ -190,6 +200,13 @@ contract RelayerRegistry is Ownable2Step {
   /*///////////////////////////////////////////////////////////////
                               INTERNAL
   //////////////////////////////////////////////////////////////*/
+
+  /// @dev Zero is refused: a relayer without a bond has nothing to lose.
+  function _setMinBond(uint256 newMinBond) private {
+    if (newMinBond == 0) revert ZeroAmount();
+    minBond = newMinBond;
+    emit MinBondSet(newMinBond);
+  }
 
   /// @dev Marks inactive, starts the withdrawal clock and removes from the active list (swap and pop).
   function _deactivate(address relayer, Relayer storage record) private returns (uint256 availableAt) {

@@ -24,7 +24,7 @@ contract BondRelayerTestnet is Script {
     TestNLV token = TestNLV(vm.parseJsonAddress(file, ".testNlv"));
     RelayerRegistry registry = RelayerRegistry(vm.parseJsonAddress(file, ".relayerRegistry"));
     string memory url = vm.envString("RELAYER_URL");
-    uint256 bond = registry.MIN_BOND();
+    uint256 bond = registry.minBond();
 
     vm.startBroadcast();
     (, address relayer,) = vm.readCallers();

@@ -52,8 +52,8 @@ abstract contract RouterV2Signing is Test {
   function _registerRelayer(TestNLV token, RelayerRegistry registry, address relayer, string memory url) internal {
     vm.startPrank(relayer);
     token.claim();
-    token.approve(address(registry), registry.MIN_BOND());
-    registry.register(url, registry.MIN_BOND());
+    token.approve(address(registry), registry.minBond());
+    registry.register(url, registry.minBond());
     vm.stopPrank();
   }
 }

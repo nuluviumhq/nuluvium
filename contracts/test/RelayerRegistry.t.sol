@@ -208,6 +208,51 @@ contract RelayerRegistryTest is Test {
     vm.stopPrank();
   }
 
+  function test_safeRaisesTheMinimumForNewRelayersOnly() public {
+    _register(relayer1, URL_1, 2000e18);
+
+    vm.expectEmit(address(registry));
+    emit RelayerRegistry.MinBondSet(3000e18);
+    vm.prank(safe);
+    registry.setMinBond(3000e18);
+    assertEq(registry.minBond(), 3000e18);
+    assertTrue(registry.isActive(relayer1), "an active relayer keeps running");
+
+    vm.startPrank(relayer2);
+    token.claim();
+    token.approve(address(registry), type(uint256).max);
+    vm.expectRevert(abi.encodeWithSelector(RelayerRegistry.BondTooSmall.selector, 1000e18, 3000e18));
+    registry.register("https://two.example", 1000e18);
+    vm.stopPrank();
+
+    // The old relayer is below the new minimum, so any slash removes it; the rest stays its own.
+    vm.prank(safe);
+    registry.slash(relayer1, 1, "test: after the raise");
+    assertFalse(registry.isActive(relayer1));
+    vm.warp(block.timestamp + 7 days);
+    vm.prank(relayer1);
+    registry.withdraw();
+    assertEq(token.balanceOf(relayer1), 2000e18 - 1);
+  }
+
+  function test_safeLowersTheMinimum() public {
+    vm.prank(safe);
+    registry.setMinBond(10e18);
+    _register(relayer1, URL_1, 10e18);
+    assertTrue(registry.isActive(relayer1));
+  }
+
+  function test_minimumBondIsOwnerOnlyAndNeverZero() public {
+    vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, relayer1));
+    vm.prank(relayer1);
+    registry.setMinBond(1);
+    vm.expectRevert(RelayerRegistry.ZeroAmount.selector);
+    vm.prank(safe);
+    registry.setMinBond(0);
+    vm.expectRevert(RelayerRegistry.ZeroAmount.selector);
+    new RelayerRegistry(IERC20(address(token)), 0, safe);
+  }
+
   function test_activeListStaysCorrectWhenTheMiddleOneLeaves() public {
     _register(relayer1, "https://one.example", MIN_BOND);
     _register(relayer2, "https://two.example", MIN_BOND);
