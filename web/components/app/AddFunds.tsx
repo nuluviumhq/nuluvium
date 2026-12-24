@@ -55,7 +55,7 @@ export function AddFunds({ address, funds, onFund }: { address: string; funds: W
         </div>
       )}
       <p>
-        Across also supports <a className="text-link" href={BRIDGE_LINKS.usdg} target="_blank" rel="noreferrer">USDC to USDG</a> and{" "}
+        {onFund ? "Across also supports" : "Holding USDC or ETH on another chain? Bridge it with Across:"} <a className="text-link" href={BRIDGE_LINKS.usdg} target="_blank" rel="noreferrer">USDC to USDG</a> and{" "}
         <a className="text-link" href={BRIDGE_LINKS.eth} target="_blank" rel="noreferrer">ETH for gas</a>. Set the address above as the recipient. More routes are in{" "}
         <a className="text-link" href={BRIDGE_LINKS.official} target="_blank" rel="noreferrer">Robinhood Chain's bridge list</a>.
       </p>

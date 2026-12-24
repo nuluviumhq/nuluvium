@@ -12,10 +12,27 @@ import { useNetwork } from "@/lib/useNetwork";
 import { useSession } from "./session";
 
 interface FundingContext {
+  /** Whether to offer the window at all (see PREVIEW_PARAM). */
+  available: boolean;
   /** Opens the window. `target` is a deposit the wallet is short of; null lets the person edit `suggested`. */
   openFunding: (balance: bigint, target: bigint | null, suggested: bigint) => void;
   /** Goes up each time the window reports that USDG arrived. */
   arrivals: number;
+}
+
+// Hidden until a real transfer has gone through on the live site: /app?spiceflow=1 shows the button
+// for this tab, and local development always does. Remove this gate to open it to everyone.
+const PREVIEW_PARAM = "spiceflow";
+const PREVIEW_KEY = "nuluvium.spiceflow.preview";
+
+function previewWanted(): boolean {
+  if (window.location.hostname === "localhost") return true;
+  try {
+    if (new URLSearchParams(window.location.search).get(PREVIEW_PARAM) === "1") window.sessionStorage.setItem(PREVIEW_KEY, "1");
+    return window.sessionStorage.getItem(PREVIEW_KEY) === "1";
+  } catch {
+    return false; // storage blocked
+  }
 }
 
 const Context = createContext<FundingContext | null>(null);
@@ -34,6 +51,9 @@ export function FundingProvider({ children }: { children: React.ReactNode }) {
   const recipient = session?.address;
   const checkout = useRef<{ popup: Window; request: FundingRequest } | null>(null);
   const [arrivals, setArrivals] = useState(0);
+  // Read after mount: the server cannot know, and both must render the same first.
+  const [available, setAvailable] = useState(false);
+  useEffect(() => setAvailable(previewWanted()), []);
 
   const openFunding = useCallback(
     (balance: bigint, target: bigint | null, suggested: bigint) => {
@@ -84,5 +104,5 @@ export function FundingProvider({ children }: { children: React.ReactNode }) {
     };
   }, [practice, recipient]);
 
-  return <Context.Provider value={{ openFunding, arrivals }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ available, openFunding, arrivals }}>{children}</Context.Provider>;
 }

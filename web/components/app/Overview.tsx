@@ -126,7 +126,7 @@ export function Overview() {
 
   const amount = parseUsdg(amountText);
   const suggestedFunding = amount ?? 25_000_000n;
-  const { openFunding: openFundingWindow, arrivals } = useFunding();
+  const { available: canFund, openFunding: openFundingWindow, arrivals } = useFunding();
   const openFunding = () => {
     if (funds) openFundingWindow(funds.usdg, fundsNeeded, suggestedFunding);
   };
@@ -260,7 +260,7 @@ export function Overview() {
               address={session?.address ?? ""}
               funds={funds}
               onGetFunds={getTestFunds}
-              onFund={funds && funds.usdg < suggestedFunding ? openFunding : undefined}
+              onFund={canFund && funds && funds.usdg < suggestedFunding ? openFunding : undefined}
               onDeposit={onDeposit}
               onHide={hideOnboard}
               onFinished={finishGuide}
@@ -461,7 +461,7 @@ export function Overview() {
         title={funds && fundsNeeded !== null && fundsNeeded > funds.usdg ? "Your wallet needs more USDG" : "Your wallet needs a little ETH"}
         lead={fundsNeeded !== null ? `To deposit ${formatUsdg(fundsNeeded)} USDG, your wallet must hold that much USDG and about 0.0005 ETH for gas, both on Robinhood Chain.` : ""}
       >
-        <AddFunds address={session?.address ?? ""} funds={funds} onFund={funds && fundsNeeded && funds.usdg < fundsNeeded ? openFunding : undefined} />
+        <AddFunds address={session?.address ?? ""} funds={funds} onFund={canFund && funds && fundsNeeded && funds.usdg < fundsNeeded ? openFunding : undefined} />
       </Dialog>
       <RiskNotice
         open={riskOpen}
