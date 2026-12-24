@@ -90,7 +90,7 @@ that makes HTTP calls only, so ws is not reachable. The same `ws`/`underscore` o
 | Each piece's price limit comes from a fresh Uniswap quote | Clients quote QuoterV2 at the Router's tier for every piece (1% below by default); each relayer quotes again and refuses a minimum more than 5% below its own quote, or any piece it cannot quote | `sdk/src/quote.ts` + `sdk/test/quote.test.ts`; `relayer/src/bound.js` + `relayer/test/bound.test.js`. Testnet uses a stand-in quoter for the fixed-price mock (`MockQuoterV2`); testnet run in [testnet.md](testnet.md) |
 | Two relayers; one that is down or refuses does not stop a piece | Same code, own key and gas float each; clients pick one at random per piece and send the same signed piece to the other when the first fails | `relayer/wrangler.jsonc` (env `second`), `sdk/src/relayer.ts` + `sdk/test/relayer.test.ts`; failover piece on testnet in [testnet.md](testnet.md) |
 | Fee is 0.10 USDG per piece today | The larger of 0.10 USDG and gas + 20% | `relayer/src/fee.js`; live at `/quote` |
-| Every deposit is screened; up to 1,000 USDG each, 25,000 in total | OFAC list, the issuer's blocklist, our denylist, beta caps; the depositor and, one hop back, the senders of its USDG (refused at 10% of the deposit or more) | `asp/src/screen.js`, `asp/src/trace.js` + tests. Fails closed: if a list or a source trace cannot be read, no root is posted (`asp/src/worker.js`). Every set: [approved-sets](https://github.com/nuluviumhq/approved-sets) |
+| Every deposit is screened; on testnet also capped at 1,000 USDG each, 25,000 in total (no cap on mainnet) | OFAC list, the issuer's blocklist, our denylist, testnet caps; the depositor and, one hop back, the senders of its USDG (refused at 10% of the deposit or more) | `asp/src/screen.js`, `asp/src/trace.js` + tests. Fails closed: if a list or a source trace cannot be read, no root is posted (`asp/src/worker.js`). Every set: [approved-sets](https://github.com/nuluviumhq/approved-sets) |
 | A deposit can always be taken back by its depositor | `ragequit` is on the pool contract itself, which is not upgradeable | Privacy Pools `PrivacyPool.ragequit`; `sdk/src/exit.ts`; testnet ragequits in [testnet.md](testnet.md) |
 | Not offered in the US and restricted countries | Country check on the app and API | `web/lib/geo.ts` + test, `web/custom-worker.ts` (HTTP 451) |
 | Fails closed when the approved set cannot be read | Notes count as waiting, not approved | Web: `web/lib/chain.ts` (`readShieldedBalance`); MCP: `route_order` refuses (`mcp/src/server.ts`) |
@@ -128,5 +128,9 @@ tokens already on a fresh address stay under that address's key.
   risk notice before a wallet's first mainnet deposit. Practice mode keeps its caps.
 - Source-of-funds screening goes one hop back only: USDG that passed through a clean wallet first is not traced. It relies on Alchemy's transfers API (`alchemy_getAssetTransfers`); on another RPC the trace fails and deposits wait (fail closed).
 - Approved sets are pinned to IPFS through one service (Pinata, free plan: 500 files). Mainnet: a second pin (another service or our own node).
-- The ASP and the stats Worker keep one KV entry per deposit (the ASP's `scan`, the stats `deposits` list). That grows with deposits, not swaps, and deposits are capped; fine for the beta, not for open deposits.
+- The ASP and the stats Worker keep every deposit inside single KV values (the ASP's `scan` and `traces`,
+  the stats `deposits` list), and each approved set lists all approved deposits again. That grows with
+  deposits, not swaps, and mainnet deposits are not capped. Not a problem at today's size, but `traces`
+  can reach KV's 25 MB limit per value at a few thousand deposits. Saving then fails and no new deposit
+  is approved (fail closed; deposits already approved keep working), so split the storage before that.
 - The public history starts on 2026-11-16 with one commit: earlier work was in a private repository.
