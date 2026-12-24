@@ -37,13 +37,6 @@ export function AddFunds({ address, funds, onFund }: { address: string; funds: W
 
   return (
     <div className="add-funds">
-      <div className="add-funds-row">
-        <span className="mono">Your wallet on Robinhood Chain</span>
-        <span className="addr-full">{address}</span>
-        <button className="button" type="button" onClick={() => void copy()}>
-          <span aria-live="polite">{copied === "yes" ? "Copied" : copied === "failed" ? "Select it to copy" : "Copy address"}</span>
-        </button>
-      </div>
       <dl className="add-funds-now" aria-live="polite">
         <div><dt>USDG</dt><dd>{funds ? formatUsdg(funds.usdg) : "…"}</dd></div>
         <div><dt>ETH for gas</dt><dd>{funds ? formatEth(funds.eth) : "…"}</dd></div>
@@ -51,9 +44,16 @@ export function AddFunds({ address, funds, onFund }: { address: string; funds: W
       {onFund && (
         <div className="add-funds-row">
           <button type="button" className="button" onClick={onFund}>Add USDG with Spice Flow</button>
-          <p>Use funds from another chain to send USDG to this wallet. Deposit separately when it arrives.</p>
+          <p>Pay with funds you hold on another chain. USDG arrives in this wallet; you deposit it after that.</p>
         </div>
       )}
+      <div className="add-funds-row">
+        <span className="mono">{onFund ? "Or send USDG to your wallet on Robinhood Chain" : "Your wallet on Robinhood Chain"}</span>
+        <span className="addr-full">{address}</span>
+        <button className={onFund ? "button outline" : "button"} type="button" onClick={() => void copy()}>
+          <span aria-live="polite">{copied === "yes" ? "Copied" : copied === "failed" ? "Select it to copy" : "Copy address"}</span>
+        </button>
+      </div>
       <p>
         {onFund ? "Across also supports" : "Holding USDC or ETH on another chain? Bridge it with Across:"} <a className="text-link" href={BRIDGE_LINKS.usdg} target="_blank" rel="noreferrer">USDC to USDG</a> and{" "}
         <a className="text-link" href={BRIDGE_LINKS.eth} target="_blank" rel="noreferrer">ETH for gas</a>. Set the address above as the recipient. More routes are in{" "}

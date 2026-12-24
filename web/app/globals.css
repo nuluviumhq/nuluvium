@@ -1996,6 +1996,8 @@ html[data-reveal-ready] .tape-screen:not(.revealed) .tape-lines li { opacity: 0;
 .add-funds-row { display: grid; justify-items: start; gap: 0.5rem; }
 .add-funds-row .mono, .add-funds-now dt { color: var(--green-70); }
 .add-funds-row .addr-full { color: var(--green); font-size: 0.9375rem; user-select: all; }
+.add-usdg { box-shadow: inset 0 0 0 1px var(--green-20); }
+.add-funds-row .button.outline { box-shadow: inset 0 0 0 1px var(--green-20); }
 .add-funds-now { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 0; }
 .add-funds-now > div { display: flex; align-items: baseline; gap: 0.6rem; }
 .add-funds-now dt { font-size: 0.875rem; }

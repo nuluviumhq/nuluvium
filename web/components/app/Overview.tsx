@@ -73,7 +73,10 @@ export function Overview() {
   const fundsShort = !funds || funds.usdg === 0n || funds.eth === 0n;
   const [fundsNeeded, setFundsNeeded] = useState<bigint | null>(null);
   const closeFundsNeeded = useCallback(() => setFundsNeeded(null), []);
-  const watchFunds = fundsShort || fundsNeeded !== null;
+  // "Add USDG" in the Deposit card: the same options, opened by hand at any balance.
+  const [addingFunds, setAddingFunds] = useState(false);
+  const closeAddingFunds = useCallback(() => setAddingFunds(false), []);
+  const watchFunds = fundsShort || fundsNeeded !== null || addingFunds;
   useEffect(() => {
     if (!session) return;
     const readIfVisible = () => {
@@ -412,6 +415,7 @@ export function Overview() {
                 </div>
                 <button className="button full" type="submit" disabled={Boolean(working)}>{working ? "Working…" : "Deposit"}</button>
               </form>
+              {practice ? null : <button className="button outline full add-usdg" type="button" onClick={() => setAddingFunds(true)}>Add USDG to your wallet</button>}
               {working ? <p className="reason" aria-live="polite">{working}</p> : null}
               {/* Deposit-size guidance: an odd amount is easier to pick out while few people use the pool. */}
               {sizeAdvice && !sizeAdvice.common ? (
@@ -462,6 +466,14 @@ export function Overview() {
         lead={fundsNeeded !== null ? `To deposit ${formatUsdg(fundsNeeded)} USDG, your wallet must hold that much USDG and about 0.0005 ETH for gas, both on Robinhood Chain.` : ""}
       >
         <AddFunds address={session?.address ?? ""} funds={funds} onFund={canFund && funds && fundsNeeded && funds.usdg < fundsNeeded ? openFunding : undefined} />
+      </Dialog>
+      <Dialog
+        open={addingFunds}
+        onClose={closeAddingFunds}
+        title="Add USDG to your wallet"
+        lead="Bring USDG to your wallet on Robinhood Chain first. Then deposit it into your shielded balance."
+      >
+        <AddFunds address={session?.address ?? ""} funds={funds} onFund={canFund && funds ? openFunding : undefined} />
       </Dialog>
       <RiskNotice
         open={riskOpen}
