@@ -6,7 +6,6 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatUsdg, parseUsdg, readWalletFunds, unitsToInput, type ShieldedNote } from "@/lib/chain";
-import { fundingRequest, origins, type FundingRequest } from "@/lib/fundingWindow";
 import { requestTestFunds } from "@/lib/faucet";
 import { ragequitDeposit } from "@/lib/exits";
 import { STATUS_CLASS, STATUS_LABEL, marble } from "@/lib/format";
@@ -14,6 +13,7 @@ import { isOpen, orderStatus, piecesDone } from "@/lib/orders";
 import { shortAddress, type WalletStep } from "@/lib/wallet";
 import { AddFunds, type WalletFunds } from "./AddFunds";
 import { Dialog } from "./Dialog";
+import { useFunding } from "./FundingProvider";
 import { MarketHours } from "./MarketHours";
 import { OnboardGuide } from "./OnboardGuide";
 import { RecoveryPhraseButton } from "./RecoveryPhrase";
@@ -126,52 +126,14 @@ export function Overview() {
 
   const amount = parseUsdg(amountText);
   const suggestedFunding = amount ?? 25_000_000n;
-  // The checkout stays open while the guide advances or the shortfall dialog closes.
-  const checkout = useRef<{ popup: Window; request: FundingRequest } | null>(null);
-  const recipient = session?.address;
+  const { openFunding: openFundingWindow, arrivals } = useFunding();
   const openFunding = () => {
-    if (practice || !recipient || !funds) return;
-    const request = fundingRequest(recipient, funds.usdg, fundsNeeded, suggestedFunding);
-    if (!request) return;
-    const origin = origins.find((pair) => pair.app === window.location.origin)?.checkout;
-    if (!origin) return toast("Spice Flow is unavailable on this site. Use the funding links below.");
-    if (checkout.current && !checkout.current.popup.closed) {
-      const previous = checkout.current.request;
-      if (previous.amount !== request.amount || previous.target !== request.target) {
-        return toast("Close your previous Spice Flow window before reviewing a different amount.");
-      }
-      return checkout.current.popup.focus();
-    }
-    const popup = window.open(`${origin}/fund`, "_blank", "popup,width=520,height=810");
-    if (!popup) return toast("Allow pop-ups for Nuluvium to open Spice Flow.");
-    checkout.current = { popup, request };
+    if (funds) openFundingWindow(funds.usdg, fundsNeeded, suggestedFunding);
   };
+  // The funding window reported a delivery: show the new balance without waiting for the timer.
   useEffect(() => {
-    if (practice || !recipient) return;
-    const origin = origins.find((pair) => pair.app === window.location.origin)?.checkout;
-    const receive = async (event: MessageEvent) => {
-      const opened = checkout.current;
-      if (!opened || event.origin !== origin || event.source !== opened.popup || opened.request.recipient !== recipient) return;
-      if (event.data === "nuluvium:funded") return readFunds();
-      const port = event.ports[0];
-      if (event.data !== "nuluvium:funding-request" || !port) return;
-      const { target, amount } = opened.request;
-      try {
-        const balance = target === null ? 0n : (await readWalletFunds(recipient)).usdg;
-        const current = fundingRequest(recipient, balance, target, amount);
-        port.postMessage(checkout.current === opened && current?.amount === amount ? current : null);
-      } catch {
-        port.postMessage(null);
-      } finally {
-        port.close();
-      }
-    };
-    window.addEventListener("message", receive);
-    return () => {
-      window.removeEventListener("message", receive);
-      checkout.current = null;
-    };
-  }, [practice, recipient, readFunds]);
+    if (arrivals > 0) readFunds();
+  }, [arrivals, readFunds]);
 
   const sizeAdvice = amount ? depositSizeAdvice(amount) : null;
   // Mainnet: the risk notice comes once per wallet before the first deposit (RiskNotice.tsx).
