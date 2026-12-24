@@ -8,6 +8,7 @@ import { useState } from "react";
 import { formatUsdg } from "@/lib/chain";
 import { BRIDGE_LINKS, SPICE_FLOW_CHAINS } from "@/lib/funding";
 import { switchNetwork } from "@/lib/network";
+import { shortAddress } from "@/lib/wallet";
 
 export interface WalletFunds {
   usdg: bigint;
@@ -23,50 +24,66 @@ function formatEth(wei: bigint): string {
   return `${micro / 1_000_000n}${decimals ? `.${decimals}` : ""}`;
 }
 
-export function AddFunds({ address, funds, onFund }: { address: string; funds: WalletFunds | null; onFund?: () => void }) {
+export function AddFunds({ address, funds, onFund, showFunds = true }: { address: string; funds: WalletFunds | null; onFund?: () => void; showFunds?: boolean }) {
   const [copied, setCopied] = useState<"yes" | "failed" | null>(null);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(address);
       setCopied("yes");
+      window.setTimeout(() => setCopied(null), 3000);
     } catch {
-      setCopied("failed");
+      setCopied("failed"); // the full address shows instead, to select by hand
     }
-    window.setTimeout(() => setCopied(null), 3000);
   };
 
   return (
     <div className="add-funds">
-      <dl className="add-funds-now" aria-live="polite">
-        <div><dt>USDG</dt><dd>{funds ? formatUsdg(funds.usdg) : "…"}</dd></div>
-        <div><dt>ETH for gas</dt><dd>{funds ? formatEth(funds.eth) : "…"}</dd></div>
-      </dl>
-      {onFund && (
-        <div className="add-funds-row">
-          <button type="button" className="button" onClick={onFund}>Add USDG with Spice Flow</button>
-          <p>Pay with funds you hold on another chain. USDG arrives in this wallet; you deposit it after that.</p>
-          <ul className="chain-list" aria-label="Chains you can pay from">
-            {SPICE_FLOW_CHAINS.map((chain) => (
-              <li key={chain.id}><img src={chain.logo} alt="" width={20} height={20} />{chain.name}</li>
-            ))}
-          </ul>
-        </div>
+      {showFunds && (
+        <dl className="add-funds-now" aria-live="polite">
+          <div><dt>USDG</dt><dd>{funds ? formatUsdg(funds.usdg) : "…"}</dd></div>
+          <div><dt>ETH for gas</dt><dd>{funds ? formatEth(funds.eth) : "…"}</dd></div>
+        </dl>
       )}
-      <div className="add-funds-row">
-        <span className="mono">{onFund ? "Or send USDG to your wallet on Robinhood Chain" : "Your wallet on Robinhood Chain"}</span>
-        <span className="addr-full">{address}</span>
+      {onFund && (
+        <>
+          <div className="add-funds-pay">
+            <button type="button" className="button full" onClick={onFund}>Pay from another chain</button>
+            <div className="add-funds-chains">
+              <ChainLogos />
+              <small>with Spice Flow</small>
+            </div>
+          </div>
+          <span className="add-funds-or">or send USDG on Robinhood Chain</span>
+        </>
+      )}
+      <div className="add-funds-address">
+        <div>
+          {onFund ? null : <span className="mono">Your wallet on Robinhood Chain</span>}
+          <span className="addr-full" title={address}>{copied === "failed" ? address : shortAddress(address)}</span>
+        </div>
         <button className={onFund ? "button outline" : "button"} type="button" onClick={() => void copy()}>
           <span aria-live="polite">{copied === "yes" ? "Copied" : copied === "failed" ? "Select it to copy" : "Copy address"}</span>
         </button>
       </div>
       <p>
-        {onFund ? "Across also supports" : "Holding USDC or ETH on another chain? Bridge it with Across:"} <a className="text-link" href={BRIDGE_LINKS.usdg} target="_blank" rel="noreferrer">USDC to USDG</a> and{" "}
-        <a className="text-link" href={BRIDGE_LINKS.eth} target="_blank" rel="noreferrer">ETH for gas</a>. Set the address above as the recipient. More routes are in{" "}
-        <a className="text-link" href={BRIDGE_LINKS.official} target="_blank" rel="noreferrer">Robinhood Chain's bridge list</a>.
+        Bridging with Across? Set this address as the recipient: <a className="text-link" href={BRIDGE_LINKS.usdg} target="_blank" rel="noreferrer">USDG</a>, <a className="text-link" href={BRIDGE_LINKS.eth} target="_blank" rel="noreferrer">ETH for gas</a>. <a className="text-link" href={BRIDGE_LINKS.official} target="_blank" rel="noreferrer">Other bridges</a>
       </p>
-      <p>
-        No funds yet? <button className="text-link" type="button" onClick={() => switchNetwork("practice")}>Try it with free test funds</button>
-      </p>
+      {funds?.usdg === 0n && (
+        <p>
+          No funds yet? <button className="text-link" type="button" onClick={() => switchNetwork("practice")}>Try it with free test funds</button>
+        </p>
+      )}
     </div>
+  );
+}
+
+/** The chains Spice Flow takes funds from, as a row of logos. The names are read out and shown on hover. */
+export function ChainLogos() {
+  return (
+    <span className="chain-logos" role="img" aria-label={SPICE_FLOW_CHAINS.map((chain) => chain.name).join(", ")}>
+      {SPICE_FLOW_CHAINS.map((chain) => (
+        <img key={chain.id} src={chain.logo} alt="" title={chain.name} width={22} height={22} />
+      ))}
+    </span>
   );
 }

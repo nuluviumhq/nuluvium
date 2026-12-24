@@ -11,7 +11,7 @@ import { ragequitDeposit } from "@/lib/exits";
 import { STATUS_CLASS, STATUS_LABEL, marble } from "@/lib/format";
 import { isOpen, orderStatus, piecesDone } from "@/lib/orders";
 import { shortAddress, type WalletStep } from "@/lib/wallet";
-import { AddFunds, type WalletFunds } from "./AddFunds";
+import { AddFunds, ChainLogos, type WalletFunds } from "./AddFunds";
 import { Dialog } from "./Dialog";
 import { useFunding } from "./FundingProvider";
 import { MarketHours } from "./MarketHours";
@@ -415,7 +415,7 @@ export function Overview() {
                 </div>
                 <button className="button full" type="submit" disabled={Boolean(working)}>{working ? "Working…" : "Deposit"}</button>
               </form>
-              {practice ? null : <button className="button outline full add-usdg" type="button" onClick={() => setAddingFunds(true)}>Add USDG to your wallet</button>}
+              {practice ? null : <button className="button outline full add-usdg" type="button" onClick={() => setAddingFunds(true)}>{canFund ? <>Add USDG from another chain<ChainLogos /></> : "Add USDG to your wallet"}</button>}
               {working ? <p className="reason" aria-live="polite">{working}</p> : null}
               {/* Deposit-size guidance: an odd amount is easier to pick out while few people use the pool. */}
               {sizeAdvice && !sizeAdvice.common ? (
@@ -463,7 +463,7 @@ export function Overview() {
         open={fundsNeeded !== null}
         onClose={closeFundsNeeded}
         title={funds && fundsNeeded !== null && fundsNeeded > funds.usdg ? "Your wallet needs more USDG" : "Your wallet needs a little ETH"}
-        lead={fundsNeeded !== null ? `To deposit ${formatUsdg(fundsNeeded)} USDG, your wallet must hold that much USDG and about 0.0005 ETH for gas, both on Robinhood Chain.` : ""}
+        lead={fundsNeeded !== null ? `Depositing ${formatUsdg(fundsNeeded)} USDG takes that much USDG and about 0.0005 ETH for gas in your wallet, on Robinhood Chain.` : ""}
       >
         <AddFunds address={session?.address ?? ""} funds={funds} onFund={canFund && funds && fundsNeeded && funds.usdg < fundsNeeded ? openFunding : undefined} />
       </Dialog>
@@ -471,9 +471,9 @@ export function Overview() {
         open={addingFunds}
         onClose={closeAddingFunds}
         title="Add USDG to your wallet"
-        lead="Bring USDG to your wallet on Robinhood Chain first. Then deposit it into your shielded balance."
+        lead="It arrives in your wallet. You deposit it after that."
       >
-        <AddFunds address={session?.address ?? ""} funds={funds} onFund={canFund && funds ? openFunding : undefined} />
+        <AddFunds address={session?.address ?? ""} funds={funds} showFunds={funds?.eth === 0n} onFund={canFund && funds ? openFunding : undefined} />
       </Dialog>
       <RiskNotice
         open={riskOpen}

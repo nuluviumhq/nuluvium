@@ -1991,21 +1991,34 @@ html[data-reveal-ready] .tape-screen:not(.revealed) .tape-lines li { opacity: 0;
 .guide-wait .pulse { position: relative; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--green); animation: now-pulse 2s ease-out infinite; }
 /* Funds step and "needs funds" dialog (2026-12-23, web components/app/AddFunds.tsx). */
 .guide-body.wide { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-.add-funds { display: grid; gap: 1rem; }
+.add-funds { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .modal-card .add-funds { margin-top: 1.25rem; }
-.add-funds-row { display: grid; justify-items: start; gap: 0.5rem; }
-.add-funds-row .mono, .add-funds-now dt { color: var(--green-70); }
-.add-funds-row .addr-full { color: var(--green); font-size: 0.9375rem; user-select: all; }
 .add-usdg { box-shadow: inset 0 0 0 1px var(--green-20); }
-.add-funds-row .button.outline { box-shadow: inset 0 0 0 1px var(--green-20); }
-/* Chains the Spice Flow checkout takes funds from: logo and name. */
-.chain-list { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 0.25rem 0 0; padding: 0; list-style: none; font-size: 0.8125rem; color: var(--green); }
-.chain-list li { display: inline-flex; align-items: center; gap: 0.4rem; }
-.chain-list img { width: 1.25rem; height: 1.25rem; border-radius: 50%; object-fit: contain; }
-.chain-list img[src$="elysium.svg"] { padding: 0.2rem; background: var(--ink); }
+/* Paying from another chain comes first, then the wallet address on one line. */
+/* The checkout window (app/fund) shows the full address on its own row. */
+.add-funds-row { display: grid; justify-items: start; gap: 0.5rem; }
+.add-funds-row .mono { color: var(--green-70); }
+.add-funds-row .addr-full { color: var(--green); font-size: 0.9375rem; user-select: all; }
+.add-funds-pay { display: grid; gap: 0.75rem; }
+.add-funds-chains { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem 0.5rem; }
+.add-funds-chains small { font-size: 0.8125rem; color: var(--green-70); white-space: nowrap; }
+.chain-logos { display: inline-flex; gap: 0.25rem; }
+.chain-logos img { width: 1.25rem; height: 1.25rem; border-radius: 50%; object-fit: contain; }
+.chain-logos img[src$="elysium.svg"] { padding: 0.2rem; background: var(--ink); }
+.add-funds-or { display: flex; align-items: center; gap: 0.75rem; font-size: 0.8125rem; color: var(--green-70); }
+.add-funds-or::before, .add-funds-or::after { content: ""; flex: 1; height: 1px; background: var(--green-20); }
+.add-funds-address { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.add-funds-address > div { display: grid; gap: 0.35rem; min-width: 0; }
+.add-funds-address .mono { color: var(--green-70); }
+.add-funds-address .addr-full { color: var(--green); font-size: 0.9375rem; }
+.add-funds-address .button.outline { box-shadow: inset 0 0 0 1px var(--green-20); }
+.guide .add-funds { max-width: 32rem; }
+/* The Deposit card button carries the logos, so the option shows at any balance. */
+.add-usdg { display: grid; justify-items: center; gap: 0.6rem; }
+.add-usdg .chain-logos img { width: 1.125rem; height: 1.125rem; }
 .add-funds-now { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 0; }
 .add-funds-now > div { display: flex; align-items: baseline; gap: 0.6rem; }
-.add-funds-now dt { font-size: 0.875rem; }
+.add-funds-now dt { font-size: 0.875rem; color: var(--green-70); }
 .add-funds-now dd { margin: 0; font-family: var(--serif); font-size: 1.25rem; color: var(--green); }
 .add-funds p { margin-top: 0; font-size: 0.9375rem; color: var(--green-70); }
 .add-funds button.text-link { text-transform: none; }
