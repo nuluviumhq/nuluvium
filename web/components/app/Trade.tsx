@@ -5,12 +5,14 @@
 // transaction. Pieces go out from this browser while the tab is open.
 
 import { crowdAdvice } from "@nuluvium/sdk/crowd";
+import { tokenNotices } from "@nuluvium/sdk/token-status";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatUsdg, parseUsdg, protocolFeeOf, quoteOut, readPieceFee, readRecentPieces, unitsToInput, type PublicPiece } from "@/lib/chain";
 import { STATUS_CLASS, STATUS_LABEL, marble } from "@/lib/format";
 import { isOpen, orderStatus, piecesDone } from "@/lib/orders";
 import { orderLimits } from "@/lib/orderLimits";
+import { type TokenStatus, readListedTokenStatus } from "@/lib/tokenStatus";
 import { useNetwork } from "@/lib/useNetwork";
 import { explorerTx, shortAddress } from "@/lib/wallet";
 import { Choice } from "./Choice";
@@ -68,6 +70,19 @@ export function Trade() {
     readRecentPieces().then(setRecent, () => setRecent([]));
   }, []);
 
+  // Paused tokens, price feeds and coming splits, for every listed token; read again each minute.
+  const [tokenStatus, setTokenStatus] = useState<Map<string, TokenStatus> | null>(null);
+  useEffect(() => {
+    let current = true;
+    const read = () => readListedTokenStatus().then((status) => current && setTokenStatus(status));
+    void read();
+    const timer = window.setInterval(read, 60_000);
+    return () => {
+      current = false;
+      window.clearInterval(timer);
+    };
+  }, []);
+
   // Falls back to the first token when the network changed after the first render (hydration).
   const token = tokens.find((item) => item.symbol === symbol) ?? tokens[0]!;
   const amount = parseUsdg(amountText) ?? 0n;
@@ -106,12 +121,14 @@ export function Trade() {
   // How many wallets a piece hides among; shown before routing while that number is small (never blocks).
   const crowd = balance.value?.crowd ? crowdAdvice(balance.value.crowd) : null;
   const chosenWindow = WINDOWS.find((item) => item.label === windowLabel)!;
+  const notices = tokenNotices(token.symbol, tokenStatus?.get(token.address.toLowerCase()), Math.floor(Date.now() / 1000) + START_DELAY_SECONDS + chosenWindow.seconds);
+  const paused = notices.find((notice) => notice.level === "blocked");
   const gapSeconds = Math.min(30, Math.floor(chosenWindow.seconds / Math.max(1, pieces - 1)));
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     if (amount <= 0n) return toast("Enter an amount above zero.");
-    if (blocker) return;
+    if (blocker || paused) return;
     // Logged out: the login modal opens first, then the order is placed.
     requireLogin(async () => {
       setSending(true);
@@ -269,8 +286,10 @@ export function Trade() {
                   </div>
                 ) : null}
               </div>
-              <button className="button full" type="submit" disabled={sending || Boolean(blocker)}>{sending ? "Planning…" : loggedIn ? "Route order" : "Log in to route"}</button>
-              {blocker === "waiting" ? (
+              <button className="button full" type="submit" disabled={sending || Boolean(blocker) || Boolean(paused)}>{sending ? "Planning…" : loggedIn ? "Route order" : "Log in to route"}</button>
+              {paused ? (
+                <p className="reason" aria-live="polite">{paused.message}</p>
+              ) : blocker === "waiting" ? (
                 <p className="reason" aria-live="polite">Your deposit is waiting for the clean-funds check, usually under a minute. The button unlocks by itself.</p>
               ) : blocker === "empty" ? (
                 <p className="reason" aria-live="polite">Your shielded balance is empty. <Link className="text-link" href="/app">Deposit on Overview</Link> first; it can be spent once approved, usually within a minute.</p>
@@ -286,6 +305,16 @@ export function Trade() {
                 </p>
           ) : blocker === "small" ? (
             <p className="reason" aria-live="polite">Each piece is at least {formatUsdg(MIN_PIECE)} {usdg}: {pieces} pieces need {formatUsdg(minAmount)} or more. Raise the amount or pick fewer pieces.</p>
+              ) : null}
+              {!paused && notices.length > 0 ? (
+                <ul className="risk-points" aria-live="polite">
+                  {notices.map((notice) => (
+                    <li key={notice.level}>
+                      <CrowdIcon alert />
+                      <span>{notice.message}</span>
+                    </li>
+                  ))}
+                </ul>
               ) : null}
               {loggedIn && crowd?.message ? (
                 <ul className="risk-points" aria-live="polite">

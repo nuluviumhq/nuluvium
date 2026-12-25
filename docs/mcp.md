@@ -47,7 +47,16 @@ holds the USDG and at least 0.00001 ETH; otherwise it answers with what to send 
   shortly. The approved set is checked against its CID and the root on chain (one retry). v1 limit: an order cannot exceed the largest note.
 - Before each piece the note is rebuilt from the chain (`recoverNotes`), so a restart, a crash or a
   piece sent elsewhere cannot desync it. Pieces of one note run one after another.
-- Each piece is retried up to 3 times (20 s apart), then marked failed.
+- Each piece is retried up to 3 times (20 s apart), then marked failed. Before every try, and before it
+  is marked failed, the piece is looked for on chain: the nonce of its signed order comes from the
+  secret, the order and the piece number, so a piece that landed while the relayer's answer or an RPC
+  read was lost is found by it and never bought twice, also after a restart (`sdk/src/piece.ts`).
+- Stock tokens can be paused by their issuer. `route_order` and `sell` refuse a paused token; a piece or
+  sell that comes due during a pause waits and is tried again every 5 to 15 minutes until the token is
+  unpaused or the order is cancelled (`waiting` in the replies). A paused price feed, or a split that
+  falls inside the order, comes back as `tokenNotices` and stops nothing. The status is read for all
+  listed tokens in one call, so the read does not show which one is traded. Trading halts that exist
+  only in Robinhood's API are not checked.
 - Orders live in `~/.nuluvium/orders-<network>.json` (atomic writes). No secrets in it, but it links
   the fresh addresses of an order: local only.
 - Only allowlisted tokens (mainnet: the 21 stock tokens with a Uniswap v3 USDG pool,

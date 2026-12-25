@@ -42,6 +42,15 @@ export interface Note {
   ragequitTx?: Hex;
 }
 
+/** One private withdrawal of a deposit, as found on chain. */
+export interface NoteWithdrawal {
+  depositIndex: bigint;
+  /** Position within the deposit, from 0. */
+  number: number;
+  amount: bigint;
+  tx: Hex;
+}
+
 /** Hash the pool records when a note is spent (Poseidon of the nullifier, as in the circuit). */
 export const nullifierHash = (nullifier: bigint): bigint => poseidon1([nullifier]);
 
@@ -79,7 +88,7 @@ export async function recoverNotes(
   config: NetworkConfig,
   keys: UserKeys,
   { gapLimit = 10 }: { gapLimit?: number } = {},
-): Promise<{ spendable: Note[]; spent: Note[]; deposits: PoolDeposit[] }> {
+): Promise<{ spendable: Note[]; spent: Note[]; deposits: PoolDeposit[]; withdrawals: NoteWithdrawal[] }> {
   // One scan for all three event types.
   const logs = await poolLogs(client, config, ["Deposited", "Withdrawn", "Ragequit"]);
   const deposits = logs.filter((log) => log.eventName === "Deposited");
@@ -91,6 +100,7 @@ export async function recoverNotes(
 
   const spendable: Note[] = [];
   const spent: Note[] = [];
+  const made: NoteWithdrawal[] = [];
   let misses = 0;
   for (let index = 0n; misses < gapLimit; index++) {
     // One index sequence for both key versions: try the current one, then the older one.
@@ -130,6 +140,7 @@ export async function recoverNotes(
       if (next.commitment !== withdrawal.args._newCommitment) {
         throw new Error(`Note chain of deposit ${index} does not match the chain (withdrawal ${note.withdrawals})`);
       }
+      made.push({ depositIndex: index, number: note.withdrawals, amount: withdrawal.args._value as bigint, tx: withdrawal.transactionHash });
       note = next;
     }
 
@@ -141,5 +152,5 @@ export async function recoverNotes(
   }
   // Every deposit in the pool (label and wallet), for the crowd count; read in the same scan.
   const poolDeposits = deposits.map((log) => ({ label: log.args._label as bigint, depositor: log.args._depositor as string }));
-  return { spendable, spent, deposits: poolDeposits };
+  return { spendable, spent, deposits: poolDeposits, withdrawals: made };
 }

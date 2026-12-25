@@ -18,6 +18,7 @@ import { LoginScreen, type PhraseStep } from "./LoginScreen";
 import { OrderEngine } from "@/lib/engine";
 import { activeNetwork } from "@/lib/network";
 import { isOpen, type Order } from "@/lib/orders";
+import { requireTradable } from "@/lib/tokenStatus";
 import { SLIPPAGE_BPS, tradableTokens } from "@/lib/tokens";
 import { WalletError, depositToPool, explorerTx, setActiveProvider, shortAddress, unlockWithWallet, type Eip1193Provider, type WalletStep } from "@/lib/wallet";
 
@@ -347,6 +348,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     if (!session || !current) throw new Error("Log in first.");
     if (!tradableTokens().some((item) => item.symbol === token)) throw new Error(`${token} is not tradable on this network.`);
     if (amount < MIN_PIECE * BigInt(pieces)) throw new Error(`Each piece must be at least 1 ${activeNetwork().usdg}. Lower the pieces or raise the amount.`);
+
+    await requireTradable(token);
 
     // One order is paid from one approved note: the smallest free one that covers it.
     const busyNotes = new Set(orders.filter(isOpen).map((order) => order.depositIndex));

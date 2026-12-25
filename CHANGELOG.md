@@ -3,6 +3,16 @@
 What changed in Nuluvium, newest first. Until 2026-12-01 everything ran on Robinhood Chain testnet with test tokens.
 Package versions on npm are named where a release went out with the change.
 
+## 2026-12-25
+
+- **@nuluvium/mcp 0.6.3 and the app: a piece is never bought twice.** When a piece landed but the relayer's answer or an RPC read was
+  lost, the app and the MCP server could send it again from the change note. They now look for the piece
+  on chain before every try, by a nonce only the user's keys can derive. This also covers a restart, a
+  second tab and a restored backup.
+- **Paused stock tokens.** New orders and sells of a token its issuer has paused are refused with the
+  reason; pieces of a running order wait and go out after it is unpaused. A paused price feed or a split
+  during the order is shown as a notice.
+
 ## 2026-12-23
 
 - **@nuluvium/mcp 0.6.2**: `init` refuses to make a new secret when its output is not a terminal, so an

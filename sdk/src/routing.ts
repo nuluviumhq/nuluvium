@@ -65,6 +65,8 @@ export async function executePiece(
   pieceNumber: number,
   amount: bigint,
   target: BuyTarget,
+  /** Order nonce; piece.ts passes one that marks the piece on chain. */
+  { nonce = randomNonce() }: { nonce?: bigint } = {},
 ): Promise<{ result: Omit<PieceResult, "number" | "attempts" | "sentAt">; next: Note }> {
   const { config, keys, client, prover } = ctx;
   const quote = await getQuote(config, client);
@@ -96,7 +98,7 @@ export async function executePiece(
     amountIn: amount,
     minAmountOut: await target.minAmountOut(amount - quote.fee - protocolFee),
     maxFee: quote.fee * 2n, // room for the quote to move before the relayer sends
-    nonce: randomNonce(),
+    nonce,
     deadline,
   };
   const [orderSignature, permit] = await Promise.all([

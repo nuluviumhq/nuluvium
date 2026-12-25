@@ -10,7 +10,8 @@
     "./config": "./src/config.ts",
     "./node": "./src/node.ts",
     "./sizes": "./src/sizes.ts",
-    "./crowd": "./src/crowd.ts"
+    "./crowd": "./src/crowd.ts",
+    "./token-status": "./src/token-status.ts"
   },
   "engines": {
     "node": ">=22.18"

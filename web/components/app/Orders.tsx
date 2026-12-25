@@ -33,6 +33,12 @@ export function Orders() {
   const visible = orders.filter((order) => matches(order, filter));
   const fills = orders.flatMap((order) => order.pieces.filter((piece) => piece.status === "done").map((piece) => ({ order, piece })));
 
+  // Pieces waiting because the issuer paused the token: said in the open, since nothing moves meanwhile.
+  const held = orders.flatMap((order) => {
+    const count = order.pieces.filter((piece) => piece.status === "scheduled" && piece.held).length;
+    return count > 0 ? [{ order, count }] : [];
+  });
+
   const cancel = async (order: Order) => {
     const cancelled = await cancelOrder(order.id);
     toast(`Order ${order.id}: ${cancelled} piece${cancelled === 1 ? "" : "s"} cancelled. ${piecesDone(order)} of ${order.pieces.length} had gone out and stay done.`);
@@ -104,6 +110,11 @@ export function Orders() {
               </tbody>
             </table>
           </div>
+          {held.map(({ order, count }) => (
+            <p key={order.id} className="reason" aria-live="polite">
+              Order {order.id}: {order.token} is paused by its issuer, so {count} piece{count === 1 ? " waits" : "s wait"}. Nothing was sent. The app tries again every 5 to 15 minutes while this tab is open; cancel the order if you do not want to wait.
+            </p>
+          ))}
           <p className="empty" hidden={visible.length > 0}>{orders.length === 0 ? "No orders yet." : "No orders with this status."} <Link className="text-link" href="/app/trade">Start a private order</Link></p>
         </section>
 

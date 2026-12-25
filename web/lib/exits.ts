@@ -8,6 +8,7 @@
 import type { UserKeys } from "@nuluvium/sdk";
 import { parseAbi, toHex } from "viem";
 import { browserConfig, sdk } from "./chain";
+import { requireTradable } from "./tokenStatus";
 import { SLIPPAGE_BPS, tradableTokens, type TradableToken } from "./tokens";
 import { ensureNetwork, walletClient } from "./wallet";
 
@@ -66,6 +67,7 @@ export async function readHoldings(keys: UserKeys): Promise<{ holdings: Holding[
  * The relayer pays the gas and takes its fee from the tUSDG.
  */
 export async function sellHolding(keys: UserKeys, holding: Holding, token: TradableToken): Promise<{ tx: `0x${string}`; fee: bigint }> {
+  await requireTradable(token.symbol);
   const { freshAccount, publicClientFor, sellAtQuote } = await sdk();
   const config = await browserConfig();
   const client = publicClientFor(config);

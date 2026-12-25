@@ -18,6 +18,10 @@ export interface StoredPiece {
   fee?: string; // relayer gas fee, USDG units
   protocolFee?: string; // Router v2 protocol fee, USDG units
   sentAt?: number;
+  /** Sent (or tried) with the nonce derived from the order, so it can be found on chain by it. */
+  marked?: boolean;
+  /** Why it waits past its planned time: the token is paused by its issuer. */
+  held?: string;
   error?: string;
 }
 

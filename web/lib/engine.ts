@@ -1,17 +1,17 @@
 // Sends the pieces of orders from this browser while the tab is open (same rules as the agent MCP
 // server, mcp/src/engine.ts): each piece at its time, pieces of one note one after another, the note
-// rebuilt from the chain before every piece, up to 3 attempts per piece. After a reload and unlock,
-// pieces still scheduled resume; one whose time has passed goes out at once.
+// rebuilt from the chain before every piece, up to 3 attempts per piece. The piece itself is looked for
+// on chain before every attempt, so a lost answer, a reload or a second tab never buys twice (the
+// SDK's piece.ts). After a reload and unlock, pieces still scheduled resume; one whose time has passed
+// goes out at once. A piece of a token its issuer has paused waits and is tried again later.
 
 import type { Note, RoutingContext, UserKeys } from "@nuluvium/sdk";
-import { parseAbi } from "viem";
 import { browserConfig, sdk } from "./chain";
 import { loadOrders, saveOrders, type Order, type Piece } from "./orders";
 import { tradableTokens } from "./tokens";
 
-const balanceAbi = parseAbi(["function balanceOf(address) view returns (uint256)"]);
-const MAX_ATTEMPTS = 3;
-const RETRY_DELAY_MS = 20_000;
+/** A held piece is tried again after 5 to 15 minutes; random, so held pieces do not all go out at the same moment. */
+const holdSeconds = () => 300 + Math.floor(Math.random() * 600);
 
 export class OrderEngine {
   orders: Order[] = [];
@@ -38,7 +38,7 @@ export class OrderEngine {
     this.emit();
     for (const order of this.orders) {
       for (const piece of order.pieces) {
-        // A piece caught mid-send by a reload is tried again: the note rebuild shows if it landed.
+        // A piece caught mid-send by a reload is looked for on chain first, then tried again.
         if (piece.status === "scheduled" || piece.status === "sending") this.arm(order.id, piece.number);
       }
     }
@@ -132,45 +132,51 @@ export class OrderEngine {
     const token = tradableTokens().find((item) => item.symbol === order.token);
     if (!token) return void (await this.update(orderId, number, { status: "failed", error: `unknown token ${order.token}` }));
 
-    for (let attempt = 1; ; attempt++) {
-      await this.update(orderId, number, { status: "sending" });
-      try {
-        const { executePiece, quotedBuy } = await sdk();
-        const ctx = await this.context();
-        const note = (await this.notes()).find((item) => item.depositIndex === BigInt(order.depositIndex));
-        if (!note) throw new Error("The note for this order is no longer in your balance.");
-        const amount = BigInt(piece.amount);
-        if (amount > note.value) throw new Error("Your note holds less than this piece.");
+    // Left mid-send by an earlier version of the app, which gave pieces random nonces.
+    const sentWithRandomNonce = piece.status === "sending" && !piece.marked;
+    await this.update(orderId, number, { status: "sending", held: undefined, ...(sentWithRandomNonce ? {} : { marked: true }) });
 
-        // A fresh quote for every piece, less the order's slippage.
-        const target = quotedBuy(ctx.client, ctx.config, token.address, order.slippageBps);
-        const { result } = await executePiece(ctx, note, number, amount, target);
-        const receipt = await ctx.client.waitForTransactionReceipt({ hash: result.tx });
-        const received = await ctx.client.readContract({
-          address: token.address,
-          abi: balanceAbi,
-          functionName: "balanceOf",
-          args: [result.fresh],
-          blockNumber: receipt.blockNumber,
-        });
+    try {
+      const { sendPieceOnce } = await sdk();
+      const outcome = await sendPieceOnce(
+        await this.context(),
+        {
+          orderId,
+          number,
+          amount: BigInt(piece.amount),
+          depositIndex: BigInt(order.depositIndex),
+          token: token.address,
+          slippageBps: order.slippageBps,
+          sentWithRandomNonce,
+        },
+        {
+          listedTokens: tradableTokens().map((item) => item.address),
+          claimed: () => this.orders.flatMap((item) => item.pieces.flatMap((other) => (other.tx ? [other.tx] : []))),
+          stopped: () => this.stopped,
+        },
+      );
+      if (outcome.type === "done") {
         await this.update(orderId, number, {
           status: "done",
-          tx: result.tx,
-          fresh: result.fresh,
-          fee: result.fee.toString(),
-          protocolFee: result.protocolFee.toString(),
-          received: received.toString(),
+          tx: outcome.tx,
+          fresh: outcome.fresh,
+          fee: outcome.fee.toString(),
+          protocolFee: outcome.protocolFee.toString(),
+          received: outcome.received.toString(),
           sentAt: Math.floor(Date.now() / 1000),
           error: undefined,
         });
         this.onPieceDone();
-        return;
-      } catch (error) {
-        const reason = (error as { shortMessage?: string }).shortMessage ?? (error instanceof Error ? error.message : String(error));
-        if (this.stopped) return;
-        if (attempt >= MAX_ATTEMPTS) return void (await this.update(orderId, number, { status: "failed", error: reason }));
-        await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+      } else if (outcome.type === "held" && !this.stopped) {
+        await this.update(orderId, number, { status: "scheduled", held: true, at: Math.floor(Date.now() / 1000) + holdSeconds() });
+        // Locked while saving: the timers are gone, the piece resumes after the next unlock.
+        if (!this.stopped) this.arm(orderId, number);
+      } else if (outcome.type === "failed" && !this.stopped) {
+        await this.update(orderId, number, { status: "failed", error: outcome.error });
       }
+    } catch (error) {
+      // The SDK or the circuit files could not be loaded; nothing was sent.
+      if (!this.stopped) await this.update(orderId, number, { status: "failed", error: error instanceof Error ? error.message : String(error) });
     }
   }
 }

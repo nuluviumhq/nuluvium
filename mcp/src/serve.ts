@@ -4,12 +4,12 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { formatUnits } from "viem";
 import { z } from "zod";
-import { depositAccount, depositSizeAdvice, depositUsdg, erc20Abi, freshAccount, keysFromMnemonic, planPieces, sellAtQuote, walletClientFor } from "../../sdk/src/index.ts";
+import { depositAccount, depositSizeAdvice, depositUsdg, erc20Abi, freshAccount, keysFromMnemonic, planPieces, sellAtQuote, tokenNotices, walletClientFor } from "../../sdk/src/index.ts";
 import { noteApproval, pickNote } from "./approval.ts";
 import { crowdReport } from "./crowd.ts";
 import { ensureArtifacts } from "./artifacts.ts";
 import { depositProblem, formatUsdg } from "./deposit.ts";
-import { Engine } from "./engine.ts";
+import { Engine, holdSeconds } from "./engine.ts";
 import { type Holding, planSellTimes, readHoldings, totalHeld } from "./holdings.ts";
 import type { TradableToken } from "./networks.ts";
 import { artifacts, home, network, networkName } from "./config.ts";
@@ -85,11 +85,19 @@ function describe(order: StoredOrder) {
       amount: usdg(piece.amount),
       scheduledFor: clock(piece.at),
       status: piece.status,
+      ...(piece.status === "scheduled" && piece.held ? { waiting: piece.held } : {}),
       ...(piece.error ? { error: piece.error } : {}),
     })),
     routed: usdg(done.reduce((sum, piece) => sum + BigInt(piece.amount), 0n)),
     createdAt: clock(order.createdAt),
   };
+}
+
+/** Pause and split notices for a trade of `token` that ends at `until`; `blocked` when it cannot trade now. */
+async function tokenCheck(token: TradableToken, until: number): Promise<{ blocked?: string; notices: string[] }> {
+  const status = await engine.tokenStatus();
+  const notices = tokenNotices(token.symbol, status?.get(token.address.toLowerCase()), until);
+  return { blocked: notices.find((notice) => notice.level === "blocked")?.message, notices: notices.map((notice) => notice.message) };
 }
 
 /** USDG and ETH in the deposit wallet. */
@@ -104,7 +112,7 @@ async function walletFunds() {
 
 const depositCapText = network.depositCap ? ` Up to ${usdgPlain(network.depositCap)} USDG per deposit on this network.` : "";
 
-const server = new McpServer({ name: "nuluvium", version: "0.6.2" });
+const server = new McpServer({ name: "nuluvium", version: "0.6.3" });
 
 server.registerTool(
   "get_balance",
@@ -172,7 +180,7 @@ server.registerTool(
     title: "Route a private buy order",
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
     description:
-      "Buys a stock token with shielded USDG, split into pieces of random size sent at random times inside the window. Each piece goes to its own fresh address, so the trades do not trace back to the agent's wallet. Returns at once; pieces are sent in the background (check with get_orders / get_fills). Privacy is from other readers of the chain, not from Robinhood. The reply has `crowd`: how many wallets have approved deposits in the pool. While it is small the pieces are easy to narrow down, and `crowd.warning` says so: pass that warning on to your owner.",
+      "Buys a stock token with shielded USDG, split into pieces of random size sent at random times inside the window. Each piece goes to its own fresh address, so the trades do not trace back to the agent's wallet. An order for a token its issuer has paused is refused; if it is paused during the order, the remaining pieces wait (`waiting` in get_orders) until it is unpaused or you cancel. `tokenNotices` in the reply (paused price feed, a split during the order) are for your owner. Returns at once; pieces are sent in the background (check with get_orders / get_fills). Privacy is from other readers of the chain, not from Robinhood. The reply has `crowd`: how many wallets have approved deposits in the pool. While it is small the pieces are easy to narrow down, and `crowd.warning` says so: pass that warning on to your owner.",
     inputSchema: {
       token: z.string().describe("Symbol of an allowlisted stock token, e.g. NVDA on mainnet or MSTK on testnet (see get_balance)"),
       usdgAmount: z.number().positive().describe("Total USDG to spend"),
@@ -186,6 +194,8 @@ server.registerTool(
     if (!target) return failure(`${token} is not tradable here. Tradable: ${Object.keys(network.tokens).join(", ")}`);
     const amount = BigInt(Math.round(usdgAmount * 1e6));
     if (amount < MIN_PIECE * BigInt(pieces)) return failure(`Each piece must be at least ${usdg(MIN_PIECE)}; lower the piece count or raise the amount.`);
+    const check = await tokenCheck(target, Math.floor(Date.now() / 1000) + START_DELAY_SECONDS + Math.round(windowMinutes * 60));
+    if (check.blocked) return failure(`${check.blocked} No order was placed.`);
 
     // Pay from the smallest approved, free note that covers the order.
     const busy = new Set(store.all().filter((order) => ["scheduled", "routing"].includes(orderStatus(order))).map((order) => order.depositIndex));
@@ -212,7 +222,7 @@ server.registerTool(
     };
     store.add(order);
     for (const piece of order.pieces) engine.arm(order, piece.number);
-    return reply({ ...describe(order), paidFromNote: Number(note.depositIndex), noteBalanceAfter: usdg(note.value - amount), crowd: crowdReport(deposits, set, depositWallet.address) });
+    return reply({ ...describe(order), paidFromNote: Number(note.depositIndex), noteBalanceAfter: usdg(note.value - amount), ...(check.notices.length ? { tokenNotices: check.notices } : {}), crowd: crowdReport(deposits, set, depositWallet.address) });
   }),
 );
 
@@ -296,6 +306,8 @@ interface SellRecord {
   fee?: bigint;
   quoted?: bigint;
   error?: string;
+  /** Why it waits past its planned time. */
+  held?: string;
 }
 const sells: SellRecord[] = [];
 
@@ -311,6 +323,7 @@ function describeSell(sell: SellRecord) {
     ...(sell.quoted === undefined ? {} : { quotedUsdg: usdg(sell.quoted) }),
     ...(sell.fee === undefined ? {} : { relayerFee: usdg(sell.fee) }),
     ...(sell.tx ? { transaction: `${network.explorer}/tx/${sell.tx}` } : {}),
+    ...(sell.status === "scheduled" && sell.held ? { waiting: sell.held } : {}),
     ...(sell.error ? { error: sell.error } : {}),
   };
 }
@@ -318,7 +331,16 @@ function describeSell(sell: SellRecord) {
 async function sendSell(sell: SellRecord): Promise<void> {
   if (sell.status !== "scheduled") return;
   sell.status = "sending";
+  sell.held = undefined;
   try {
+    const { blocked } = await tokenCheck(sell.token, sell.at);
+    if (blocked) {
+      // Like a paused buy: not failed, tried again later.
+      const wait = holdSeconds();
+      Object.assign(sell, { status: "scheduled", at: Math.floor(Date.now() / 1000) + wait, held: `${blocked} Nothing was sent; it is tried again at the scheduled time.` });
+      sell.timer = setTimeout(() => void sendSell(sell), wait * 1000);
+      return;
+    }
     const fresh = freshAccount(keys, sell.holding.depositIndex, sell.holding.piece);
     // The balance may have changed since the plan (a sell from the web app with the same keys).
     const balance = (await engine.ctx.client.readContract({ address: sell.token.address, abi: erc20Abi, functionName: "balanceOf", args: [fresh.address] })) as bigint;
@@ -382,6 +404,8 @@ server.registerTool(
   safe(async ({ token, percent, windowMinutes, maxSlippagePercent }) => {
     const target = network.tokens[token.toUpperCase()];
     if (!target) return failure(`${token} is not tradable here. Tradable: ${Object.keys(network.tokens).join(", ")}`);
+    const check = await tokenCheck(target, Math.floor(Date.now() / 1000) + START_DELAY_SECONDS + Math.round(windowMinutes * 60));
+    if (check.blocked) return failure(`${check.blocked} Nothing was sold.`);
     const pending = new Set(sells.filter((sell) => sell.status === "scheduled" || sell.status === "sending").map((sell) => `${sell.token.symbol}:${sell.holding.address}`));
     const { holdings } = await readHoldings(engine.ctx.client, network.config, keys, [target]);
     const sources = holdings.filter((holding) => (holding.tokens[target.symbol] ?? 0n) > 0n && !pending.has(`${target.symbol}:${holding.address}`));
@@ -409,6 +433,7 @@ server.registerTool(
       token: target.symbol,
       selling: tokenAmount(total, target),
       sells: planned.filter((sell) => sell.amount > 0n).map(describeSell),
+      ...(check.notices.length ? { tokenNotices: check.notices } : {}),
       // A flat relayer fee per sell: many small holdings lose a large share of their value to it.
       fees: `${planned.filter((sell) => sell.amount > 0n).length} sells; each pays one relayer fee in USDG, so a small holding loses a larger share. A holding worth less than the fee is skipped with an error.`,
       next: "Check progress with get_holdings. cancel_sell stops sells not sent yet.",

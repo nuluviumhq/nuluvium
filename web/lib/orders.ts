@@ -20,6 +20,10 @@ export interface Piece {
   fee?: string; // relayer gas fee, tUSDG units
   protocolFee?: string; // Router v2 protocol fee (0.1%), tUSDG units; absent on earlier pieces
   sentAt?: number;
+  /** Sent (or tried) with the nonce derived from the order, so it can be found on chain by it. */
+  marked?: boolean;
+  /** Waits past its planned time because the token is paused by its issuer. */
+  held?: boolean;
   error?: string;
 }
 

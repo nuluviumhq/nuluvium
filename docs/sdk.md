@@ -46,6 +46,8 @@ no secrets but links the fresh addresses of one order, so it never goes to a ser
 | `relayer` | `getQuote` (first relayer that answers, random order), `quoteFrom`, `signOrder` (EIP-712), `signPermit` (EIP-2612, token's own domain), `sendPiece` / `sendSell` with failover to the other relayers |
 | `quote` | `quoteSwap` (QuoterV2 `quoteExactInputSingle` at the Router's `poolFee` tier, eth_call), `quotedBuy` (a fresh quote per piece less slippage), `quotedSellMinimum`, `withSlippage` |
 | `routing` | `executePiece` (one piece end to end), `runPlan` (pieces on schedule, retries up to 3 times when the ASP root or state tree moved) |
+| `piece` | `sendPieceOnce`: one piece at most once; looks for it on chain (by `pieceNonce`) before every try |
+| `token-status` | `readTokenStatus` (pause, price feed and pending split of all listed tokens in one call), `tokenNotices` |
 | `deposit` | `depositUsdg` under the next unused deposit index (`walletClientFor` in `chain` signs locally) |
 | `exit` | `ragequitNote` (commitment proof, simulated, then sent by the depositing wallet), `sellAtQuote` (minimum from a fresh quote), `sellFromFresh` (order + permit signed by the fresh address, sent through the relayer's `POST /sell` to `Router.swap`; the USDG stays on that address) |
 
