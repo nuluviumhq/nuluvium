@@ -4,17 +4,18 @@
   "title": "Nuluvium",
   "description": "Trade Robinhood Chain stock tokens from an AI agent without the trades tracing back to it",
   "websiteUrl": "https://nuluvium.com",
+  "icons": [{ "src": "https://nuluvium.com/icon.png", "mimeType": "image/png", "sizes": ["192x192"] }],
   "repository": {
     "url": "https://github.com/nuluviumhq/nuluvium",
     "source": "github",
     "subfolder": "mcp"
   },
-  "version": "0.6.3",
+  "version": "0.6.4",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@nuluvium/mcp",
-      "version": "0.6.3",
+      "version": "0.6.4",
       "transport": { "type": "stdio" },
       "environmentVariables": [
         {

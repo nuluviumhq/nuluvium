@@ -5,6 +5,9 @@ Package versions on npm are named where a release went out with the change.
 
 ## 2026-12-26
 
+- **@nuluvium/mcp 0.6.4**: published by the release workflow on GitHub, so npm shows which commit and
+  workflow built it (provenance). The npm page has status badges and the MCP Registry entry has an icon.
+  The server itself works as in 0.6.3.
 - **Add USDG from another chain with Spice Flow.** The funding window by Spicenet is open to everyone on
   mainnet. The USDG arrives in the user's own wallet on Robinhood Chain; depositing it into Nuluvium is a
   separate step. ETH for gas still comes from a bridge.

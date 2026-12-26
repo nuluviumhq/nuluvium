@@ -1,5 +1,11 @@
 # @nuluvium/mcp
 
+[![npm](https://img.shields.io/npm/v/@nuluvium/mcp?label=npm&color=cb3837)](https://www.npmjs.com/package/@nuluvium/mcp)
+[![license](https://img.shields.io/badge/license-Apache--2.0-1f4d3a)](https://github.com/nuluviumhq/nuluvium/blob/main/LICENSE)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-com.nuluvium%2Fmcp-2563eb)](https://registry.modelcontextprotocol.io/v0/servers?search=com.nuluvium/mcp)
+[![nuluviumhq/nuluvium MCP server](https://glama.ai/mcp/servers/nuluviumhq/nuluvium/badges/score.svg)](https://glama.ai/mcp/servers/nuluviumhq/nuluvium)
+[![Nuluvium on mcptry](https://mcptry.com/badge/com.nuluvium/mcp)](https://mcptry.com/servers/com.nuluvium/mcp)
+
 MCP server that lets an AI agent trade stock tokens on Robinhood Chain without its trades tracing
 back to it. The agent keeps a shielded USDG balance; each order is split into pieces of random size,
 sent at random times, each bought from a fresh address through the Nuluvium relayer.
