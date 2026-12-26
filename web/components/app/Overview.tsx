@@ -129,7 +129,9 @@ export function Overview() {
 
   const amount = parseUsdg(amountText);
   const suggestedFunding = amount ?? 25_000_000n;
-  const { available: canFund, openFunding: openFundingWindow, arrivals } = useFunding();
+  const { openFunding: openFundingWindow, arrivals } = useFunding();
+  // Spice Flow brings real USDG, so practice mode does not offer it.
+  const canFund = !practice;
   const openFunding = () => {
     if (funds) openFundingWindow(funds.usdg, fundsNeeded, suggestedFunding);
   };
@@ -415,7 +417,7 @@ export function Overview() {
                 </div>
                 <button className="button full" type="submit" disabled={Boolean(working)}>{working ? "Working…" : "Deposit"}</button>
               </form>
-              {practice ? null : <button className="button outline full add-usdg" type="button" onClick={() => setAddingFunds(true)}>{canFund ? <>Add USDG from another chain<ChainLogos /></> : "Add USDG to your wallet"}</button>}
+              {practice ? null : <button className="button outline full add-usdg" type="button" onClick={() => setAddingFunds(true)}>Add USDG from another chain<ChainLogos /></button>}
               {working ? <p className="reason" aria-live="polite">{working}</p> : null}
               {/* Deposit-size guidance: an odd amount is easier to pick out while few people use the pool. */}
               {sizeAdvice && !sizeAdvice.common ? (

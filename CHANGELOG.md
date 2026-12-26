@@ -3,6 +3,12 @@
 What changed in Nuluvium, newest first. Until 2026-12-01 everything ran on Robinhood Chain testnet with test tokens.
 Package versions on npm are named where a release went out with the change.
 
+## 2026-12-26
+
+- **Add USDG from another chain with Spice Flow.** The funding window by Spicenet is open to everyone on
+  mainnet. The USDG arrives in the user's own wallet on Robinhood Chain; depositing it into Nuluvium is a
+  separate step. ETH for gas still comes from a bridge.
+
 ## 2026-12-25
 
 - **@nuluvium/mcp 0.6.3 and the app: a piece is never bought twice.** When a piece landed but the relayer's answer or an RPC read was
