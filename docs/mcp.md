@@ -129,9 +129,13 @@ From a clone of this repository, the root `.mcp.json` runs the server from sourc
   deposit cap on mainnet (testnet keeps 1,000 USDG, now a per-network `depositCap`); mainnet links
   go to Blockscout.
 - Next version: bump `version` in `mcp/package.json` **and** both versions in `mcp/server.json`, then
-  `npm publish --access public` from `mcp/` (the account owner runs it: npm asks for 2FA, and must be
-  logged in as `nuluvium`: a logged-out publish fails with a misleading 404), then publish to the
+  commit, push main and push the tag `mcp-v<version>` (`ai-sdk-v<version>` for `@nuluvium/ai-sdk`).
+  `.github/workflows/release.yml` checks that the tag matches the version and is on main, runs the
+  tests and publishes to npm with provenance. npm trusts that workflow (Trusted publishing in the
+  package settings on npmjs.com), so nobody logs in and no token is stored. Then publish to the
   registry (below).
+- By hand, if the workflow cannot be used: `npm publish` from `mcp/`, logged in as `nuluvium` with 2FA.
+  A logged-out or expired login fails with a misleading 404.
 
 ## Official MCP Registry (`com.nuluvium/mcp`, live since 2026-11-20)
 - Entry: `mcp/server.json`; check with

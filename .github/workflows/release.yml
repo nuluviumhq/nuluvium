@@ -1,0 +1,63 @@
+# Publishes a package to npm when its version tag is pushed: mcp-v0.6.3 or ai-sdk-v0.2.1.
+# npm trusts this file by name (package Settings > Trusted publishing on npmjs.com), so no npm login or
+# token is stored anywhere. Renaming this file breaks releases until npmjs.com is changed too.
+name: Release
+
+on:
+  push:
+    tags: ["mcp-v*", "ai-sdk-v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  # Installs and tests everything first, without the right to publish.
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      package: ${{ steps.tag.outputs.package }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: the tag matches the version, on main
+        id: tag
+        run: |
+          package="${GITHUB_REF_NAME%-v*}"
+          version="${GITHUB_REF_NAME##*-v}"
+          test "$(node -p "require('./$package/package.json').version")" = "$version"
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          echo "package=$package" >> "$GITHUB_OUTPUT"
+      # The MCP server imports the SDK's source, and the ai-sdk tests run the MCP server from source.
+      - run: for folder in sdk mcp ai-sdk; do (cd "$folder" && npm ci) || exit 1; done
+      - run: for folder in sdk mcp ai-sdk; do (cd "$folder" && npm run typecheck && npm test) || exit 1; done
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # proves to npm that this workflow is publishing
+    env:
+      PACKAGE: ${{ needs.check.outputs.package }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false # never build a release from a cache
+      # Install scripts could use the right to publish, and nothing here needs them.
+      - run: for folder in sdk "$PACKAGE"; do (cd "$folder" && npm ci --ignore-scripts) || exit 1; done
+      - run: npm publish
+        working-directory: ${{ env.PACKAGE }}
