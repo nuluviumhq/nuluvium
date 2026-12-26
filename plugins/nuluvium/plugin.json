@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "nuluvium",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "description": "Trade Robinhood Chain stock tokens from an agent without the trades tracing back to its wallet: a shielded USDG balance, orders split into pieces bought from fresh addresses. Runs the Nuluvium MCP server locally and adds a skill for setup and safe use.",
   "author": {
     "name": "Nuluvium",

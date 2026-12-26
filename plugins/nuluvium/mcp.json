@@ -4,7 +4,7 @@
     "nuluvium": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@nuluvium/mcp@0.6.2"],
+      "args": ["-y", "@nuluvium/mcp@0.6.3"],
       "env": {
         "NULUVIUM_MNEMONIC": "${NULUVIUM_MNEMONIC}",
         "NULUVIUM_NETWORK": "${NULUVIUM_NETWORK}",
