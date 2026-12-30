@@ -24,7 +24,7 @@ export default function Page() {
       </DocSection>
       <DocSection n={4} title="Route">
         <p>A relayer sends the proof to the Nuluvium Router in one transaction. The pool releases the piece&#39;s USDG, the Router swaps it on a public Uniswap v3 pool, and the stock tokens go straight to the fresh address. The order is signed by the fresh address, so the relayer cannot change it. The relayer pays the gas and takes its fee in USDG. On mainnet that is the only fee; in practice mode the Router also takes a 0.1% protocol fee from the piece, half for that relayer and half for the treasury Safe.</p>
-        <p>On mainnet the app uses Nuluvium&#39;s two relayers; in practice mode it picks from the relayer registry, where each relayer has bonded tNLV, a test token. It tries another if one does not answer. Pieces of one order go through different relayers at random, so no relayer is sure to see them all. You never hold or pay NLV; the bond is the relayer&#39;s.</p>
+        <p>On mainnet the app uses Nuluvium&#39;s two relayers; in practice mode it picks from the relayer registry, where each relayer has bonded tNLV, a test token. It tries another if one does not answer. Each piece picks a relayer at random. Nuluvium runs both mainnet relayers today, so treat them as one party. You never hold or pay NLV; the bond is the relayer&#39;s.</p>
       </DocSection>
       <DocSection n={5} title="What the chain shows, and what stays with you">
         <CompareCard sides={[
@@ -39,7 +39,7 @@ export default function Page() {
             ["Order schedule", "In your browser, encrypted with your keys"],
           ] },
         ]} />
-        <Footnote>To find your notes, the app reads every pool event and picks out yours in the browser, so the services it calls do not learn which deposits are yours. The relayer sees one piece at a time, with no link to the others; its logs are off.</Footnote>
+        <Footnote>To find your notes, the app reads every pool event and picks out yours in the browser, so those reads do not show which deposits are yours. The relayer gets each piece&#39;s fresh address, token and amount together with your IP address, so pieces sent from the same connection can be grouped. Our chain proxy sees the balances the app looks up, including those of your fresh addresses. Logs are off on both.</Footnote>
       </DocSection>
     </DocsPage>
   );
