@@ -285,7 +285,7 @@ export function registerTools(server: McpServer, env: Env) {
           setup: `npx -y ${LOCAL_PACKAGE} init`,
           claudeCode: `claude mcp add nuluvium -- npx -y ${LOCAL_PACKAGE}`,
           config: { mcpServers: { nuluvium: { command: "npx", args: ["-y", LOCAL_PACKAGE] } } },
-          secret: "The user runs init in their own terminal, never the agent: init prints the secret, and anything an agent prints or reads goes to its model provider and stays in the chat. An agent must not run init or open ~/.nuluvium/secret. init makes a new secret for the agent and keeps it in ~/.nuluvium/secret on its machine. Nuluvium's servers never see it, or the link between the agent and its fresh addresses.",
+          secret: "The user runs init in their own terminal, never the agent: init prints the secret, and anything an agent prints or reads goes to its model provider and stays in the chat. An agent must not run init or open ~/.nuluvium/secret. init makes a new secret for the agent and keeps it in ~/.nuluvium/secret on its machine. Nuluvium's servers never see it. The relayers, both run by Nuluvium, do receive each piece's fresh address, token and amount with the machine's IP address, and the RPC service can tie the fresh addresses to the deposit wallet.",
         },
         steps: [
           "Ask the user to run init in a separate terminal, outside the chat, and to write the twelve words down offline. They share only the deposit wallet address, never the words.",

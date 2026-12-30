@@ -10,6 +10,8 @@ Package versions on npm are named where a release went out with the change.
 - **Plugin**: the Claude Code config is pinned too, and the README now says what the relayer, the RPC
   service and the approved-set provider can see. It said before that fresh addresses are not sent to a
   server, which was wrong: the relayer and the RPC service receive them.
+- **Docs, terms, the agents page and the read-only connector** now say the same: relayers get each piece
+  with your IP address, so pieces from one connection can be grouped, and Nuluvium runs both mainnet relayers.
 
 ## 2026-12-26
 

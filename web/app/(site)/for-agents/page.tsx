@@ -78,7 +78,7 @@ export default function Page() {
                 <div className="form-rows flush">
                   <div><span className="name"><span className="n">01</span>Its secret</span><span className="claim-state yes">Only on its machine</span></div>
                   <div><span className="name"><span className="n">02</span>Its order schedule</span><span className="claim-state yes">Only on its machine</span></div>
-                  <div><span className="name"><span className="n">03</span>What Nuluvium sees</span><span className="claim-state yes">One piece at a time</span></div>
+                  <div><span className="name"><span className="n">03</span>What Nuluvium sees</span><span className="claim-state yes">Each piece and its IP address</span></div>
                   <div><span className="name"><span className="n">04</span>Access to your wallet</span><span className="claim-state yes">None</span></div>
                 </div>
                 <Link className="button outline" href="/app/agents">Set up an agent</Link>

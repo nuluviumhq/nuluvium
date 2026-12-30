@@ -13,7 +13,7 @@ export default function Page() {
     <>
       <SiteHeader solid />
       <LegalPage
-        draft="Updated · 4 Dec 2026"
+        draft="Updated · 30 Dec 2026"
         title="Terms of use"
         lead="The rules for using Nuluvium, in plain words."
         notice="Written in plain words, not by a lawyer. It is not legal advice."
@@ -23,7 +23,7 @@ export default function Page() {
           { title: "Screening", text: <>A deposit can only be spent after it is approved. It is refused when the wallet that made it, or the wallet that sent it the USDG, is on the OFAC sanctions list, is blocked by the stock token issuer, or is on our own denylist. A refused deposit can only be taken back. We may refuse any deposit.</> },
           { title: "Your shielded balance", text: <>USDG you deposit sits in the shielded pool contract. The contracts are not audited and deposits are not capped on mainnet: deposit only what you can afford to lose. You can always take back the part of a deposit you have not spent, from the wallet that made it, without our help. Practice mode uses test tokens on the testnet; they have no value.</> },
           { title: "Your orders", text: <>An order is split into pieces sent within the window you choose. Each piece is a normal swap on a public pool and is final once it lands. Prices can move between pieces, and each swap pays the pool&#39;s own fee and any price impact. Cancelling stops only the pieces that have not gone out. Pieces are sent only while the app or the agent is running.</> },
-          { title: "Your keys and your agents", text: <>Your Nuluvium keys, notes and fresh addresses stay on your device or your agent&#39;s machine. We cannot see them and cannot recover them: if you lose your recovery phrase, your agent&#39;s mnemonic or your login wallet, we cannot restore your balance. An agent that trades for you acts as you, and you are responsible for its orders.</> },
+          { title: "Your keys and your agents", text: <>Your Nuluvium keys and notes stay on your device or your agent&#39;s machine. We cannot see them and cannot recover them. Our services do receive your fresh addresses when they send your orders or read balances, as the <a className="text-link" href="/privacy">privacy page</a> explains. Keep your own backup: if you lose your recovery phrase, your agent&#39;s mnemonic or your login wallet, we cannot restore your balance. An agent that trades for you acts as you, and you are responsible for its orders.</> },
           { title: "Fees", text: <>Each piece pays a relayer fee in USDG, at least 0.10 USDG, shown before you route the order. The relayer pays the gas. There is no protocol fee on mainnet today. You never need the NLV token to use Nuluvium.</> },
           { title: "Your responsibilities", text: <>Use only funds that are lawfully yours. Do not use Nuluvium to get around sanctions or any law that applies to you. You are responsible for your own taxes.</> },
           { title: "Risks and limits", text: <>Stock tokens and USDG are issued by third parties that can pause, block or burn them. Robinhood runs the chain and can see every address. Smart contracts, relayers and the chain can fail or stop. You can lose money. Nuluvium is not affiliated with Robinhood.</> },
