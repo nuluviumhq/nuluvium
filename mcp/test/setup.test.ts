@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { newMnemonic } from "../../sdk/src/index.ts";
 import { MIN_GAS_WEI } from "../src/deposit.ts";
 import { canShowSecret, claudeCodeCommand, clientConfig, defaultSecretPath, nextStep, readSecretFile, secretSource, writeSecretFile } from "../src/setup.ts";
+import { PINNED_PACKAGE } from "../src/version.ts";
 
 const wallet = "0x0000000000000000000000000000000000000001";
 const tempHome = () => mkdtempSync(join(tmpdir(), "nuluvium-setup-"));
@@ -61,11 +62,11 @@ test("the secret comes from the environment, then the named file, then the defau
 
 test("client config carries no secret; testnet adds only the network", () => {
   const mainnet = JSON.parse(clientConfig("robinhood-mainnet"));
-  assert.deepEqual(mainnet, { mcpServers: { nuluvium: { command: "npx", args: ["-y", "@nuluvium/mcp"] } } });
+  assert.deepEqual(mainnet, { mcpServers: { nuluvium: { command: "npx", args: ["-y", PINNED_PACKAGE] } } });
   const testnet = JSON.parse(clientConfig("robinhood-testnet"));
   assert.deepEqual(testnet.mcpServers.nuluvium.env, { NULUVIUM_NETWORK: "robinhood-testnet" });
   assert.doesNotMatch(clientConfig("robinhood-testnet"), /MNEMONIC/);
-  assert.equal(claudeCodeCommand("robinhood-mainnet"), "claude mcp add nuluvium -- npx -y @nuluvium/mcp");
+  assert.equal(claudeCodeCommand("robinhood-mainnet"), `claude mcp add nuluvium -- npx -y ${PINNED_PACKAGE}`);
   assert.match(claudeCodeCommand("robinhood-testnet"), /-e NULUVIUM_NETWORK=robinhood-testnet --/);
 });
 

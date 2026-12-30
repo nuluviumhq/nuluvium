@@ -14,6 +14,7 @@ import { type Holding, planSellTimes, readHoldings, totalHeld } from "./holdings
 import type { TradableToken } from "./networks.ts";
 import { artifacts, home, network, networkName } from "./config.ts";
 import { readSecretFile, secretSource } from "./setup.ts";
+import { PINNED_PACKAGE, VERSION } from "./version.ts";
 import { OrderStore, orderStatus, type StoredOrder } from "./store.ts";
 
 const USDG = 1_000_000n;
@@ -22,7 +23,7 @@ const START_DELAY_SECONDS = 30;
 
 const source = secretSource(process.env, home);
 if (source.kind === "none") {
-  throw new Error(`No secret found. The user runs "npx -y @nuluvium/mcp init" once in their own terminal (not through an agent), or sets NULUVIUM_MNEMONIC or NULUVIUM_MNEMONIC_FILE.`);
+  throw new Error(`No secret found. The user runs "npx -y ${PINNED_PACKAGE} init" once in their own terminal (not through an agent), or sets NULUVIUM_MNEMONIC or NULUVIUM_MNEMONIC_FILE.`);
 }
 const mnemonic = source.kind === "env" ? (process.env.NULUVIUM_MNEMONIC as string) : readSecretFile(source.path);
 const keys = keysFromMnemonic(mnemonic);
@@ -112,7 +113,7 @@ async function walletFunds() {
 
 const depositCapText = network.depositCap ? ` Up to ${usdgPlain(network.depositCap)} USDG per deposit on this network.` : "";
 
-const server = new McpServer({ name: "nuluvium", version: "0.6.4" });
+const server = new McpServer({ name: "nuluvium", version: VERSION });
 
 server.registerTool(
   "get_balance",

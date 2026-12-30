@@ -3,6 +3,14 @@
 What changed in Nuluvium, newest first. Until 2026-12-01 everything ran on Robinhood Chain testnet with test tokens.
 Package versions on npm are named where a release went out with the change.
 
+## 2026-12-30
+
+- **@nuluvium/mcp 0.6.5**: setup commands and configs printed by `init`, `status` and error messages name
+  the exact version, so a later run does not install a newer one unasked. Update by changing the number.
+- **Plugin**: the Claude Code config is pinned too, and the README now says what the relayer, the RPC
+  service and the approved-set provider can see. It said before that fresh addresses are not sent to a
+  server, which was wrong: the relayer and the RPC service receive them.
+
 ## 2026-12-26
 
 - **@nuluvium/mcp 0.6.4**: published by the release workflow on GitHub, so npm shows which commit and

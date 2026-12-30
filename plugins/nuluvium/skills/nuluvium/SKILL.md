@@ -16,7 +16,10 @@ sent at random times, and each piece is bought from a fresh address through a re
 from other readers of the chain, not from Robinhood.
 
 Everything runs on the agent's own machine through the `@nuluvium/mcp` server: the secret, the notes
-and the order schedule never leave it.
+and the order schedule never leave it. The services it calls do see some things: the relayer sees each
+piece's fresh address, token, amount and the IP address, and the RPC service can tie the fresh
+addresses to the deposit wallet. Say so if the user asks who can see their trades, and never promise
+privacy from those services.
 
 ## Rules before you act
 
@@ -45,7 +48,7 @@ Needs Node.js 22.18 or newer.
 1. **The user does this step, not you.** Ask them to open a separate terminal, outside this chat,
    and run:
    ```sh
-   npx -y @nuluvium/mcp@0.6.3 init
+   npx -y @nuluvium/mcp@0.6.5 init
    ```
    It makes the agent's secret, saves it to `~/.nuluvium/secret`, shows the twelve words once,
    downloads the circuit files (about 23 MB) and prints the deposit wallet. Ask them to write the
@@ -55,12 +58,12 @@ Needs Node.js 22.18 or newer.
    on Robinhood Chain.
 3. Add the server to the client. Skip this if the Nuluvium plugin is installed (Hermes Agent or
    Claude Code): the plugin already adds it. No secret goes in the config; the server reads the file.
-   - Claude Code: `claude mcp add nuluvium -- npx -y @nuluvium/mcp@0.6.3`
+   - Claude Code: `claude mcp add nuluvium -- npx -y @nuluvium/mcp@0.6.5`
    - Claude Desktop, Cursor, Codex and other JSON configs:
      ```json
-     { "mcpServers": { "nuluvium": { "command": "npx", "args": ["-y", "@nuluvium/mcp@0.6.3"] } } }
+     { "mcpServers": { "nuluvium": { "command": "npx", "args": ["-y", "@nuluvium/mcp@0.6.5"] } } }
      ```
-4. Check: `npx -y @nuluvium/mcp@0.6.3 status` shows the wallet's USDG and ETH and says what is
+4. Check: `npx -y @nuluvium/mcp@0.6.5 status` shows the wallet's USDG and ETH and says what is
    missing. You may run this one: it never prints the secret.
 
 Settings (environment): `NULUVIUM_NETWORK` (`robinhood-mainnet` default, `robinhood-testnet` to

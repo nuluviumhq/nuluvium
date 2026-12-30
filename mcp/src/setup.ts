@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { isValidMnemonic } from "../../sdk/src/index.ts";
 import { MIN_GAS_WEI, formatUsdg } from "./deposit.ts";
+import { PINNED_PACKAGE } from "./version.ts";
 
 /** Default secret location: `<NULUVIUM_HOME>/secret`. */
 export function defaultSecretPath(home: string): string {
@@ -62,7 +63,7 @@ export const INIT_NEEDS_TERMINAL = [
 
 /** MCP client config with no secret in it: the server reads the secret file itself. */
 export function clientConfig(networkName: string): string {
-  const server: Record<string, unknown> = { command: "npx", args: ["-y", "@nuluvium/mcp"] };
+  const server: Record<string, unknown> = { command: "npx", args: ["-y", PINNED_PACKAGE] };
   if (networkName !== "robinhood-mainnet") server.env = { NULUVIUM_NETWORK: networkName };
   return JSON.stringify({ mcpServers: { nuluvium: server } }, null, 2);
 }
@@ -70,7 +71,7 @@ export function clientConfig(networkName: string): string {
 /** Claude Code one-liner that adds the same server. */
 export function claudeCodeCommand(networkName: string): string {
   const env = networkName === "robinhood-mainnet" ? "" : ` -e NULUVIUM_NETWORK=${networkName}`;
-  return `claude mcp add nuluvium${env} -- npx -y @nuluvium/mcp`;
+  return `claude mcp add nuluvium${env} -- npx -y ${PINNED_PACKAGE}`;
 }
 
 /** Suggested first deposit: a common size, small, since the contracts are not audited. */

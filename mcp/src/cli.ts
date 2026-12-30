@@ -21,6 +21,7 @@ import {
   secretSource,
   writeSecretFile,
 } from "./setup.ts";
+import { PINNED_PACKAGE } from "./version.ts";
 
 export interface CliContext {
   network: Network;
@@ -103,7 +104,7 @@ async function init({ network, networkName, home, artifacts, importSecret }: Cli
   for (const line of clientConfig(networkName).split("\n")) print(`   ${line}`);
   print();
   print("3. Check the wallet and get your first prompt:");
-  print(`   npx -y @nuluvium/mcp status${networkName === "robinhood-mainnet" ? "" : ` (with NULUVIUM_NETWORK=${networkName})`}`);
+  print(`   npx -y ${PINNED_PACKAGE} status${networkName === "robinhood-mainnet" ? "" : ` (with NULUVIUM_NETWORK=${networkName})`}`);
   print();
   print("Not for US persons or people in the EU, UK, Canada, Switzerland or the issuer's prohibited");
   print("countries. Terms: https://nuluvium.com/terms");
@@ -111,7 +112,7 @@ async function init({ network, networkName, home, artifacts, importSecret }: Cli
 
 async function status({ network, networkName, home }: CliContext): Promise<void> {
   const source = secretSource(process.env, home);
-  if (source.kind === "none") throw new Error(`no secret yet: the user runs "npx -y @nuluvium/mcp init" in their own terminal first (not through an agent)`);
+  if (source.kind === "none") throw new Error(`no secret yet: the user runs "npx -y ${PINNED_PACKAGE} init" in their own terminal first (not through an agent)`);
   const mnemonic = source.kind === "env" ? (process.env.NULUVIUM_MNEMONIC as string) : readSecretFile(source.path);
   delete process.env.NULUVIUM_MNEMONIC;
   const wallet = depositAccount(keysFromMnemonic(mnemonic)).address;

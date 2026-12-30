@@ -11,7 +11,9 @@ back to it. The agent keeps a shielded USDG balance; each order is split into pi
 sent at random times, each bought from a fresh address through the Nuluvium relayer.
 
 It runs **on the agent's own machine**: the secret, the notes and the order schedule never leave it.
-Privacy is from other readers of the chain, not from Robinhood.
+Privacy is from other readers of the chain, not from Robinhood. The relayer sees each piece it sends and
+your IP address, and the RPC service can tie the fresh addresses to the deposit wallet:
+[who can see what](https://github.com/nuluviumhq/nuluvium/tree/main/plugins/nuluvium#who-can-see-what).
 
 **Runs on Robinhood Chain mainnet with real USDG** (since 0.3.0). Open to everyone, no deposit cap.
 Testnet stays available as a practice mode with test tokens (see [Practice on testnet](#practice-on-testnet)).
